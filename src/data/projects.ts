@@ -41,6 +41,7 @@ export const PROFILE = {
   phone3dUrl: 'https://phone3d.popcornnn.xyz/',
   portToolsUrl: 'https://port-tools.popcornnn.xyz/',
   linkgetUrl: 'https://linkget.popcornnn.xyz/',
+  specpackUrl: 'https://specpack.popcornnn.xyz/',
 };
 
 export const FALLBACK_BRIEF = {
@@ -154,13 +155,16 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     name: 'SpecPack',
     tagline: 'Open-source the recipe, not only the compiled artifact',
     description:
-      'A portable pack format combining spec, dead-end decisions, goldens, tests, and evals so coding agents can rebuild small software cleanly.',
+      'A portable pack format combining core invariants, hard-won dead ends, Guided Taste Interviews, and black-box evals so coding agents rebuild personal software cleanly.',
     platform: 'AI Tooling',
-    stack: 'Python',
+    stack: 'Python + Astro 5',
+    version: 'v0.2',
     license: 'MIT',
-    primaryUrl: 'https://github.com/Popcornnnnnnnn/specpack',
-    primaryLabel: 'Read the spec',
+    primaryUrl: 'https://specpack.popcornnn.xyz/',
+    primaryLabel: 'Visit microsite',
     repoUrl: 'https://github.com/Popcornnnnnnnn/specpack',
+    secondaryUrl: 'https://github.com/Popcornnnnnnnn/specpack',
+    secondaryLabel: 'Source',
     accent: 'cobalt',
   },
   {
