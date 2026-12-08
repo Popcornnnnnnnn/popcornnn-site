@@ -208,7 +208,7 @@ export const UTILITY_TOOLS: UtilityTool[] = [
     name: 'WeChat MCP',
     kind: 'MCP · Python',
     summary: 'Pure-Python SQLCipher 4 decryptor and macOS WeChat 4.x MCP server with dossiers, timeline, privacy redaction, forward-ZIP import, on-demand OCR/STT, and draft-safe send guardrails.',
-    version: 'v0.4.0',
+    version: 'v0.4.1',
     license: 'GPL-3.0',
     installCmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
     repoUrl: 'https://github.com/Popcornnnnnnnn/wechat-mcp',
