@@ -223,6 +223,15 @@ export const UTILITY_TOOLS: UtilityTool[] = [
     repoUrl: 'https://github.com/Popcornnnnnnnn/wechat-send-bridge',
   },
   {
+    id: 'ai-slop',
+    name: 'AI-SLOP',
+    kind: 'Extension · Chrome MV3',
+    summary: 'Real-time Chrome extension stamping a giant transparent SLOP seal on Xiaohongshu & X AI slop, clickbait covers, and shill replies using Gemini Decision 1 or TypeSafe Jev.',
+    version: 'v0.3.0',
+    license: 'MIT',
+    repoUrl: 'https://github.com/Popcornnnnnnnn/ai-slop',
+  },
+  {
     id: 'photo-search',
     name: 'Photo Search',
     kind: 'App · Swift',
