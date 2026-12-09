@@ -227,7 +227,7 @@ export const UTILITY_TOOLS: UtilityTool[] = [
     name: 'SlopStamp',
     kind: 'Extension · Chrome MV3',
     summary: 'Real-time Chrome extension stamping a giant transparent SLOP seal on Xiaohongshu, Bilibili & X AI slop, soft ads, product promos, and shill replies using Gemini Decision 1 or TypeSafe Jev.',
-    version: 'v0.4.0',
+    version: 'v0.4.1',
     license: 'MIT',
     repoUrl: 'https://github.com/Popcornnnnnnnn/ai-slop',
   },
