@@ -225,10 +225,11 @@ export const UTILITY_TOOLS: UtilityTool[] = [
   {
     id: 'ai-slop',
     name: 'SlopStamp',
-    kind: 'Extension · Chrome MV3',
-    summary: 'Real-time Chrome extension stamping a giant transparent SLOP seal with reason tags (soft ads, clickbait, fluff, shills) across Xiaohongshu, Bilibili & X while sparing high-effort AI works — BYOK Gemini Decision 1 / Jev.',
-    version: 'v0.4.3',
+    kind: 'Extension · Chrome / Edge / Firefox / Safari',
+    summary: 'Real-time browser extension stamping a giant transparent SLOP seal with reason tags (soft ads, clickbait, fluff, shills) across Xiaohongshu, Bilibili & X while sparing high-effort AI works — BYOK Gemini Decision 1 / Jev.',
+    version: 'v0.4.4',
     license: 'MIT',
+    websiteUrl: 'https://chromewebstore.google.com/detail/slopstamp/hhikcjbcchcnapdbiacnopnbojhpaogk',
     repoUrl: 'https://github.com/Popcornnnnnnnn/ai-slop',
   },
   {
