@@ -173,14 +173,15 @@ export function initMuseumRail(): void {
     { passive: true },
   );
 
-  // Also translate horizontal trackpad swipes (deltaX) into vertical scroll on desktop
+  // Capture ALL horizontal trackpad swipes (deltaX) immediately so Chrome never triggers Back/Forward history navigation
   window.addEventListener(
     'wheel',
     (e) => {
       if (!isDesktop()) return;
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+      if (Math.abs(e.deltaX) > 0 && Math.abs(e.deltaX) >= Math.abs(e.deltaY)) {
         e.preventDefault();
-        window.scrollBy({ top: e.deltaX, behavior: 'auto' });
+        const nextTop = Math.max(0, Math.min(maxTranslate, window.scrollY + e.deltaX));
+        window.scrollTo({ top: nextTop, behavior: 'auto' });
       }
     },
     { passive: false },
@@ -351,13 +352,15 @@ export function initMuseumRail(): void {
 
   // ---------------- Plate Micro-Interactions ----------------
 
-  // 1. Earprint clean toggle (Front / 28-Day Rings)
+  // 1. Earprint 3D tilting & 180° flipping graded slab
   const earprintPlate = document.querySelector<HTMLElement>('[data-earprint-plate]');
   const earprintBtn = document.querySelector<HTMLButtonElement>('[data-earprint-toggle]');
+  const earprintSlab = document.querySelector<HTMLElement>('[data-earprint-slab]');
   if (earprintPlate && earprintBtn) {
     const toggleEarprint = () => {
       const flipped = earprintPlate.getAttribute('data-flipped') === 'true';
       const next = !flipped;
+      earprintSlab?.classList.remove('is-tilting');
       earprintPlate.setAttribute('data-flipped', String(next));
       earprintBtn.textContent = next
         ? earprintBtn.getAttribute('data-label-front') || 'Front'
@@ -373,6 +376,27 @@ export function initMuseumRail(): void {
         toggleEarprint();
       }
     });
+
+    if (earprintSlab && !isReduced()) {
+      earprintPlate.addEventListener('pointermove', (e) => {
+        const rect = earprintSlab.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+        earprintSlab.classList.add('is-tilting');
+        earprintSlab.style.setProperty('--tilt-y', `${(nx * 14).toFixed(2)}deg`);
+        earprintSlab.style.setProperty('--tilt-x', `${(-ny * 11).toFixed(2)}deg`);
+        earprintSlab.style.setProperty('--glare-x', `${((nx * 0.5 + 0.5) * 100).toFixed(1)}%`);
+        earprintSlab.style.setProperty('--glare-y', `${((ny * 0.5 + 0.5) * 100).toFixed(1)}%`);
+        earprintSlab.style.setProperty('--glare-o', '1');
+      });
+
+      earprintPlate.addEventListener('pointerleave', () => {
+        earprintSlab.classList.remove('is-tilting');
+        earprintSlab.style.setProperty('--tilt-y', '0deg');
+        earprintSlab.style.setProperty('--tilt-x', '0deg');
+        earprintSlab.style.setProperty('--glare-o', '0');
+      });
+    }
   }
 
   // 2. Daily Brief live JSON hydration (cleanly separates Issue № into masthead)

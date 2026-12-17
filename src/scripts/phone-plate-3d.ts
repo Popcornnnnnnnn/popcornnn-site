@@ -147,14 +147,18 @@ export function initPhonePlate3D(): void {
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
   camera.position.set(0, 0.1, 5.95);
 
-  // Subtle neutral key + soft rim light
-  const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.8);
+  // Studio 3-point softbox lighting so both front screen & rear titanium cameras gleam cleanly on 360° spin
+  const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.85);
   keyLight.position.set(3.5, 5.5, 4.5);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xf3f5f8, 0.75);
+  const fillLight = new THREE.DirectionalLight(0xf3f5f8, 0.85);
   fillLight.position.set(-4, 2, 3);
   scene.add(fillLight);
+
+  const rearRimLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  rearRimLight.position.set(-2.5, 3.8, -5.0);
+  scene.add(rearRimLight);
 
   // Soft floor contact shadow plane
   const shadowMat = new THREE.MeshBasicMaterial({
@@ -222,38 +226,46 @@ export function initPhonePlate3D(): void {
     },
   );
 
-  // Interactive drag + gentle hover tilt
-  let targetRotY = -0.26;
-  let targetRotX = -0.06;
-  let rotY = targetRotY;
-  let rotX = targetRotX;
+  // Full 360° free model inspection with smooth flick inertia (never snaps back on hover)
+  const DEFAULT_Y = -0.26;
+  const DEFAULT_X = -0.06;
+  let targetRotY = DEFAULT_Y;
+  let targetRotX = DEFAULT_X;
+  let rotY = DEFAULT_Y;
+  let rotX = DEFAULT_X;
+  let velY = 0;
+  let velX = 0;
   let dragging = false;
+  let userHasInteracted = false;
   let lastX = 0;
   let lastY = 0;
   let visible = true;
 
+  canvas.style.touchAction = 'none';
+
   canvas.addEventListener('pointerdown', (e) => {
     dragging = true;
+    userHasInteracted = true;
+    velY = 0;
+    velX = 0;
     lastX = e.clientX;
     lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
+    e.stopPropagation();
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (dragging) {
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      targetRotY += dx * 0.01;
-      targetRotX = Math.max(-0.55, Math.min(0.55, targetRotX + dy * 0.008));
-    } else if (!isReduced) {
-      const rect = canvas.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      targetRotY = -0.26 + nx * 0.32;
-      targetRotX = -0.06 + ny * 0.18;
-    }
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    const stepY = dx * 0.012;
+    const stepX = dy * 0.009;
+    targetRotY += stepY;
+    targetRotX = Math.max(-1.15, Math.min(1.15, targetRotX + stepX));
+    velY = stepY * 0.72;
+    velX = stepX * 0.55;
   });
 
   const endDrag = () => {
@@ -261,6 +273,19 @@ export function initPhonePlate3D(): void {
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+
+  const resetView = () => {
+    velY = 0;
+    velX = 0;
+    userHasInteracted = false;
+    // Normalize targetRotY to nearest equivalent angle so reset takes the shortest path
+    const turns = Math.round((rotY - DEFAULT_Y) / (Math.PI * 2));
+    targetRotY = DEFAULT_Y + turns * Math.PI * 2;
+    targetRotX = DEFAULT_X;
+  };
+
+  canvas.addEventListener('dblclick', resetView);
+  document.querySelector('[data-phone3d-reset]')?.addEventListener('click', resetView);
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
@@ -298,11 +323,24 @@ export function initPhonePlate3D(): void {
     window.requestAnimationFrame(animate);
     if (!visible) return;
     t += 0.012;
-    rotY += (targetRotY - rotY) * 0.09;
-    rotX += (targetRotX - rotX) * 0.09;
-    pivot.rotation.y = rotY + (dragging ? 0 : Math.sin(t * 0.7) * 0.05);
+
+    if (!dragging) {
+      if (Math.abs(velY) > 0.0004 || Math.abs(velX) > 0.0004) {
+        targetRotY += velY;
+        targetRotX = Math.max(-1.15, Math.min(1.15, targetRotX + velX));
+        velY *= 0.94;
+        velX *= 0.9;
+      } else if (!userHasInteracted) {
+        // Gentle slow studio showcase rotation before user grabs it
+        targetRotY += 0.0032;
+      }
+    }
+
+    rotY += (targetRotY - rotY) * (dragging ? 0.28 : 0.12);
+    rotX += (targetRotX - rotX) * (dragging ? 0.28 : 0.12);
+    pivot.rotation.y = rotY;
     pivot.rotation.x = rotX;
-    pivot.position.y = 0.08 + Math.sin(t) * 0.035;
+    pivot.position.y = 0.08 + Math.sin(t) * 0.032;
     const s = 1 - (pivot.position.y - 0.08) * 0.45;
     shadowPlane.scale.set(s, s, 1);
     renderer.render(scene, camera);

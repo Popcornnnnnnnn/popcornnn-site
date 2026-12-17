@@ -43,6 +43,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -50,6 +51,7 @@ body {
   background: var(--wall);
   color: var(--ink);
   overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 /* Subtle archival grain over gallery wall */
@@ -230,6 +232,7 @@ body::after {
   display: flex;
   align-items: center;
   overflow: hidden;
+  overscroll-behavior-x: none;
 }
 
 .rail-track {
@@ -503,43 +506,123 @@ body::after {
   gap: 1rem;
 }
 
-.earprint-device {
+.earprint-slab-stage {
   position: relative;
-  height: calc(var(--plate-h) - clamp(3.2rem, 6.5vw, 5.5rem));
-  aspect-ratio: 9 / 19.3;
-  border-radius: 26px;
-  overflow: hidden;
-  border: 1px solid rgba(10, 10, 10, 0.12);
-  background: #f6f7f9;
-  box-shadow: 0 22px 46px -24px rgba(10, 10, 10, 0.22);
+  height: calc(var(--plate-h) - clamp(3.4rem, 6.4vw, 5.4rem));
+  aspect-ratio: 380 / 714;
+  perspective: 1150px;
   transform: translate3d(var(--px, 0px), 0, 0);
   will-change: transform;
 }
 
-.earprint-img {
+.earprint-slab {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--tilt-y, 0deg) + var(--flip-y, 0deg)));
+  transition: transform 640ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  will-change: transform;
+}
+
+.earprint-slab.is-tilting {
+  transition: transform 90ms linear;
+}
+
+.plate-earprint[data-flipped='true'] .earprint-slab {
+  --flip-y: 180deg;
+}
+
+.earprint-slab__face {
   position: absolute;
   inset: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: #f9fafb;
+  box-shadow:
+    0 0 0 1px rgba(10, 10, 10, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 48px -22px rgba(10, 10, 10, 0.24),
+    0 6px 14px -8px rgba(10, 10, 10, 0.12);
+}
+
+.earprint-slab__front img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition:
-    opacity 360ms var(--ease-museum),
-    transform 420ms var(--ease-museum);
+  display: block;
 }
 
-.earprint-img--back {
-  opacity: 0;
-  transform: scale(0.97);
+.earprint-slab__back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem 1.05rem;
+  background: #ffffff;
 }
 
-.plate-earprint[data-flipped='true'] .earprint-img--front {
-  opacity: 0;
-  transform: scale(0.97);
+.slab-back__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
-.plate-earprint[data-flipped='true'] .earprint-img--back {
-  opacity: 1;
-  transform: scale(1);
+.slab-back__rings {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin: auto 0;
+  display: block;
+}
+
+.slab-back__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.slab-back__stats span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.slab-back__stats strong {
+  display: block;
+  margin-top: 0.12rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.earprint-slab__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--glare-o, 0);
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 30%),
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.14) 28%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 260ms ease;
 }
 
 .plate-inline-btn {
@@ -617,6 +700,16 @@ body::after {
   font-size: 0.68rem;
   color: var(--muted);
   pointer-events: none;
+}
+
+.phone3d-controls {
+  position: absolute;
+  bottom: 1.05rem;
+  right: 1.15rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 /* ---------------- PLATE 04: Daily Brief (Live Editorial Broadsheet) ---------------- */
@@ -1325,9 +1418,8 @@ body::after {
     display: none;
   }
 
-  .earprint-device {
+  .earprint-slab-stage {
     height: calc(var(--plate-h) - 8.5rem);
-    border-radius: 18px;
   }
 
   :lang(zh) .plate-intro__heading {

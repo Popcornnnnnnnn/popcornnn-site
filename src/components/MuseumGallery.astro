@@ -112,20 +112,41 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
             </div>
           </div>
 
-          <div class="earprint-device" data-parallax-depth="0.9">
-            <img
-              class="earprint-img earprint-img--front"
-              src="/showcase/earprint-dossier.webp"
-              alt="Earprint graded 3D headphone card"
-              decoding="async"
-            />
-            <img
-              class="earprint-img earprint-img--back"
-              src="/showcase/earprint-rings.webp"
-              alt="Earprint 28-day acoustic listening rings"
-              loading="lazy"
-              decoding="async"
-            />
+          <div class="earprint-slab-stage" data-parallax-depth="0.9" data-earprint-slab-stage>
+            <div class="earprint-slab" data-earprint-slab>
+              <div class="earprint-slab__face earprint-slab__front">
+                <img
+                  src="/showcase/earprint-slab-front.webp"
+                  alt="Earprint graded 3D headphone collectible slab"
+                  decoding="async"
+                />
+                <div class="earprint-slab__glare" aria-hidden="true"></div>
+              </div>
+              <div class="earprint-slab__face earprint-slab__back">
+                <div class="slab-back__head">
+                  <span>28-DAY EARPRINT</span>
+                  <span>ON-DEVICE</span>
+                </div>
+                <img
+                  class="slab-back__rings"
+                  src="/showcase/earprint-slab-rings.webp"
+                  alt="Earprint 28-day acoustic listening rings"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="slab-back__stats">
+                  <div>
+                    <span>LIFETIME</span>
+                    <strong>188h 22m</strong>
+                  </div>
+                  <div>
+                    <span>AVG LEVEL</span>
+                    <strong>70 dB</strong>
+                  </div>
+                </div>
+                <div class="earprint-slab__glare" aria-hidden="true"></div>
+              </div>
+            </div>
           </div>
         </div>
       </article>
@@ -141,15 +162,19 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
         <div class="plate-canvas plate-phone3d" data-phone3d-plate>
           <canvas class="phone3d-canvas" id="phone3d-plate-canvas" aria-label={content.phone3d.plaque}></canvas>
-          <span class="phone3d-hint">{content.phone3d.dragHint}</span>
-          <a
-            class="plate-corner-btn plate-corner-btn--light"
-            href={content.phone3d.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open ↗
-          </a>
+          <span class="phone3d-hint">360° · {content.phone3d.dragHint}</span>
+          <div class="phone3d-controls">
+            <button type="button" class="plate-inline-btn" data-phone3d-reset>Reset</button>
+            <a
+              class="plate-inline-btn"
+              href={content.phone3d.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              style="text-decoration:none;"
+            >
+              Open ↗
+            </a>
+          </div>
         </div>
       </article>
 
