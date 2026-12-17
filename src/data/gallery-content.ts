@@ -250,6 +250,8 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       city: 'Shanghai',
       links: [
         { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
+        { label: 'X', href: 'https://x.com/MaxWard383615' },
+        { label: 'Xiaohongshu', href: 'https://www.xiaohongshu.com/user/profile/630ef4f3000000000f005084' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/weizhi-wang-dev/' },
         { label: 'Daily Brief', href: 'https://brief.popcornnn.xyz/' },
       ],
@@ -264,7 +266,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'watchpost', label: 'Watchpost', caption: 'Coding agent bridge', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'ai-tooling', label: 'SpecPack & Skills', caption: 'Reproducible AI workflows', href: 'https://github.com/Popcornnnnnnnn/specpack' },
       { id: 'utilities', label: 'Utilities', caption: '5 CLI & macOS tools', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
-      { id: 'contact', label: 'Contact', caption: 'GitHub · LinkedIn · Brief', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'contact', label: 'Contact', caption: 'GitHub · X · Xiaohongshu', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },
   zh: {
@@ -403,6 +405,8 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       city: '上海',
       links: [
         { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
+        { label: 'X', href: 'https://x.com/MaxWard383615' },
+        { label: '小红书', href: 'https://www.xiaohongshu.com/user/profile/630ef4f3000000000f005084' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/weizhi-wang-dev/' },
         { label: '每日晨报', href: 'https://brief.popcornnn.xyz/' },
       ],
@@ -417,7 +421,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'watchpost', label: 'Watchpost', caption: '编码 Agent 本地后台桥', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'ai-tooling', label: 'SpecPack & Skills', caption: '可复现 AI 工作流', href: 'https://github.com/Popcornnnnnnnn/specpack' },
       { id: 'utilities', label: '效率工具', caption: '5 款开源 CLI 与工具', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
-      { id: 'contact', label: '联系与关注', caption: 'GitHub · LinkedIn · 晨报', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'contact', label: '联系与关注', caption: 'GitHub · X · 小红书', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },
 };
