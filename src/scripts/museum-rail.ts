@@ -526,6 +526,28 @@ export function initMuseumRail(): void {
     });
   });
 
+  // 5b. WeChat Official Account copy button
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-wechat]').forEach((btn) => {
+    let resetTimer = 0;
+    const hint = btn.querySelector<HTMLElement>('[data-wechat-hint]');
+    btn.addEventListener('click', async () => {
+      const account = btn.getAttribute('data-copy-wechat');
+      if (!account || !hint) return;
+      try {
+        await navigator.clipboard.writeText(account);
+        btn.setAttribute('data-copied', 'true');
+        hint.textContent = btn.getAttribute('data-label-copied') || 'Copied';
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          btn.setAttribute('data-copied', 'false');
+          hint.textContent = btn.getAttribute('data-label-default') || 'Copy ID';
+        }, 2000);
+      } catch {
+        /* ignore clipboard restrictions */
+      }
+    });
+  });
+
   // 6. Locale switcher remembers choice
   document.querySelectorAll<HTMLAnchorElement>('[data-locale-switch]').forEach((link) => {
     link.addEventListener('click', () => {

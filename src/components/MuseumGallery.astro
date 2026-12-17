@@ -403,6 +403,27 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
                 </li>
               ))
             }
+            {
+              content.colophon.wechat && (
+                <li>
+                  <button
+                    type="button"
+                    class="colophon-wechat-btn"
+                    data-copy-wechat={content.colophon.wechat.account}
+                    data-label-default={content.colophon.wechat.copyHint}
+                    data-label-copied={content.colophon.wechat.copiedHint}
+                  >
+                    <span class="colophon-wechat__left">
+                      <span class="colophon-link__label">{content.colophon.wechat.label}</span>
+                      <span class="colophon-wechat__name">{content.colophon.wechat.account}</span>
+                    </span>
+                    <span class="colophon-wechat__hint" data-wechat-hint>
+                      {content.colophon.wechat.copyHint}
+                    </span>
+                  </button>
+                </li>
+              )
+            }
           </ul>
           <div class="colophon-bottom">
             <span class="colophon-year">{content.colophon.year}</span>

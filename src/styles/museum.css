@@ -1057,19 +1057,53 @@ body::after {
   border-bottom: 1px solid var(--hairline);
 }
 
-.colophon-links a {
+.colophon-links a,
+.colophon-wechat-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-block: 0.56rem;
+  padding: 0.5rem 0;
   font-family: var(--font-sans);
-  font-size: clamp(1.15rem, 2vw, 1.62rem);
+  font-size: clamp(1.08rem, 1.75vw, 1.45rem);
   font-weight: 450;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.025em;
   color: var(--ink);
   text-decoration: none;
   transition: color 180ms ease, padding-left 260ms var(--ease-museum);
+}
+
+.colophon-wechat__left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.colophon-wechat__name {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.86em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.colophon-wechat__hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 180ms ease;
 }
 
 .colophon-link__arrow {
@@ -1078,9 +1112,15 @@ body::after {
   transition: transform 240ms var(--ease-museum), color 180ms ease;
 }
 
-.colophon-links a:hover {
+.colophon-links a:hover,
+.colophon-wechat-btn:hover {
   color: var(--accent);
   padding-left: 0.35rem;
+}
+
+.colophon-wechat-btn:hover .colophon-wechat__hint,
+.colophon-wechat-btn[data-copied='true'] .colophon-wechat__hint {
+  color: var(--accent);
 }
 
 .colophon-links a:hover .colophon-link__arrow {

@@ -107,6 +107,12 @@ export interface GalleryContent {
     plaque: string;
     year: string;
     city: string;
+    wechat?: {
+      label: string;
+      account: string;
+      copyHint: string;
+      copiedHint: string;
+    };
     links: { label: string; href: string }[];
   };
   plates: PlateMeta[];
@@ -248,6 +254,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       plaque: 'Contact',
       year: '2026',
       city: 'Shanghai',
+      wechat: {
+        label: 'WeChat',
+        account: 'Not Quite Tomorrow',
+        copyHint: 'Copy ID',
+        copiedHint: 'Copied · Search WeChat',
+      },
       links: [
         { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
         { label: 'X', href: 'https://x.com/MaxWard383615' },
@@ -403,6 +415,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       plaque: '联系与关注',
       year: '2026',
       city: '上海',
+      wechat: {
+        label: '公众号',
+        account: 'Not Quite Tomorrow',
+        copyHint: '复制名称',
+        copiedHint: '已复制 · 微信搜一搜',
+      },
       links: [
         { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
         { label: 'X', href: 'https://x.com/MaxWard383615' },
