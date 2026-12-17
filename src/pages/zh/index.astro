@@ -1,8 +1,8 @@
 ---
-import StudioLayout from '../../layouts/StudioLayout.astro';
-import { getSiteContent } from '../../data/site-content';
+import MuseumLayout from '../../layouts/MuseumLayout.astro';
+import { getGalleryContent } from '../../data/gallery-content';
 
-const content = getSiteContent('zh');
+const content = getGalleryContent('zh');
 ---
 
-<StudioLayout content={content} />
+<MuseumLayout content={content} />

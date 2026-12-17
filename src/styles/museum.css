@@ -1,0 +1,1087 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+
+:root {
+  --wall: #ededed;
+  --plate: #ffffff;
+  --plate-paper: #faf8f4;
+  --plate-ink: #111111;
+  --ink: #0a0a0a;
+  --ink-2: #525252;
+  --muted: #8a8a8a;
+  --hairline: rgba(10, 10, 10, 0.11);
+  --hairline-strong: rgba(10, 10, 10, 0.24);
+  --accent: #ff4400;
+  --accent-soft: #ffea00;
+  --green: #16a34a;
+
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, sans-serif;
+  --font-serif: 'Fraunces Variable', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Gallery plate geometry */
+  --plate-h: min(64vh, 38rem);
+  --plate-w: min(74vw, 62rem);
+  --plate-gap: clamp(1rem, 2.2vw, 2rem);
+  --ease-museum: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+/* Subtle archival grain over gallery wall */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------------- Quiet Top Museum Chrome & Ruler Scrubber ---------------- */
+.museum-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 4.5rem;
+  padding-inline: clamp(1.25rem, 3vw, 2.75rem);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  pointer-events: none;
+}
+
+.museum-topbar__left,
+.museum-topbar__right,
+.ruler-scrubber {
+  pointer-events: auto;
+}
+
+.museum-topbar__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+}
+
+.studio-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.studio-mark__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.museum-topbar__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15rem;
+  justify-self: end;
+}
+
+.quiet-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--ink-2);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.quiet-action:hover {
+  color: var(--ink);
+}
+
+/* Rauno-inspired minimalist Ruler Tick-Scrubber */
+.ruler-scrubber {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.45rem 0.6rem;
+  justify-self: center;
+}
+
+.ruler-tick {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ruler-tick__bar {
+  display: block;
+  width: 1px;
+  height: 15px;
+  background: rgba(10, 10, 10, 0.34);
+  transition:
+    width 280ms var(--ease-museum),
+    height 280ms var(--ease-museum),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.ruler-tick:hover .ruler-tick__bar {
+  background: var(--ink);
+  height: 18px;
+}
+
+.ruler-tick[aria-current='true'] .ruler-tick__bar {
+  width: 28px;
+  height: 15px;
+  background: transparent;
+  border: 1px solid rgba(10, 10, 10, 0.55);
+}
+
+/* ---------------- Horizontal Museum Rail Viewport ---------------- */
+.rail-scroll-spacer {
+  position: relative;
+  width: 100%;
+  /* Height dynamically calibrated in museum-rail.ts on desktop */
+  height: 100vh;
+}
+
+.rail-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.rail-track {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--plate-gap);
+  padding-inline: calc((100vw - var(--plate-w)) / 2);
+  will-change: transform;
+}
+
+/* Individual Exhibition Plate */
+.plate-unit {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.plate-unit--standard {
+  width: var(--plate-w);
+}
+
+.plate-unit--narrow {
+  width: min(44vw, 34rem);
+}
+
+.plate-unit--medium {
+  width: min(58vw, 48rem);
+}
+
+.plate-plaque {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 1.15rem;
+  padding-inline: 1px;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+.plate-plaque__title {
+  font-weight: 500;
+  color: #555555;
+}
+
+.plate-plaque__caption {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.plate-plaque__link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.74rem;
+  transition: color 160ms ease;
+}
+
+.plate-plaque__link:hover {
+  color: var(--ink);
+}
+
+/* Crisp 0px-radius Swiss museum poster plate */
+.plate-canvas {
+  position: relative;
+  width: 100%;
+  height: var(--plate-h);
+  background: var(--plate);
+  border-radius: 0;
+  overflow: hidden;
+  border: 1px solid rgba(10, 10, 10, 0.04);
+}
+
+.plate-canvas--ink {
+  background: var(--plate-ink);
+  color: #f4f4f2;
+  border-color: transparent;
+}
+
+.plate-canvas--paper {
+  background: var(--plate-paper);
+}
+
+/* Bottom subtle status bar (desktop) */
+.museum-footbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 3.25rem;
+  padding-inline: clamp(1.25rem, 3vw, 2.75rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.museum-footbar__counter {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+/* ---------------- PLATE 01: Intro Monograph ---------------- */
+.plate-intro {
+  display: flex;
+  align-items: center;
+  padding: clamp(2rem, 4.5vw, 4.25rem);
+  isolation: isolate;
+}
+
+.plate-intro__orb {
+  position: absolute;
+  right: clamp(-3rem, 3vw, 4.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(46vh, 27rem);
+  height: min(46vh, 27rem);
+  border-radius: 9999px;
+  background: var(--accent);
+  z-index: 0;
+  transition: transform 600ms var(--ease-museum);
+}
+
+.plate-intro:hover .plate-intro__orb {
+  transform: translateY(-50%) scale(1.025);
+}
+
+.plate-intro__cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.plate-intro__cross::before,
+.plate-intro__cross::after {
+  content: '';
+  position: absolute;
+  background: rgba(10, 10, 10, 0.55);
+}
+
+.plate-intro__cross::before {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.plate-intro__cross::after {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.plate-intro__heading {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.9rem, 3.6vw, 3.35rem);
+  font-weight: 450;
+  line-height: 1.18;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+}
+
+:lang(zh) .plate-intro__heading {
+  font-size: clamp(1.75rem, 3.35vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+}
+
+.plate-intro__line {
+  display: block;
+}
+
+.plate-intro__line:nth-child(2) {
+  padding-left: clamp(1.25rem, 2.8vw, 2.75rem);
+}
+.plate-intro__line:nth-child(4) {
+  padding-left: clamp(1.6rem, 3.4vw, 3.4rem);
+}
+.plate-intro__line:nth-child(6) {
+  padding-left: clamp(2rem, 4vw, 4rem);
+}
+
+/* ---------------- PLATE 02: Earprint (Clean Dual-Face Exhibition) ---------------- */
+.plate-earprint {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  background: #141415;
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  cursor: pointer;
+}
+
+.earprint-stage {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.earprint-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition:
+    opacity 380ms var(--ease-museum),
+    transform 420ms var(--ease-museum);
+}
+
+.earprint-img--back {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.plate-earprint[data-flipped='true'] .earprint-img--front {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.plate-earprint[data-flipped='true'] .earprint-img--back {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.plate-corner-btn {
+  position: absolute;
+  bottom: 1.15rem;
+  right: 1.15rem;
+  z-index: 4;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(17, 17, 17, 0.65);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 0.42rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.plate-corner-btn:hover {
+  background: #ffffff;
+  color: var(--ink);
+  border-color: #ffffff;
+}
+
+.plate-corner-btn--light {
+  border-color: var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+}
+
+.plate-corner-btn--light:hover {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+/* ---------------- PLATE 03: Phone 3D UI Studio (Daylight Studio 3D iPhone) ---------------- */
+.plate-phone3d {
+  background: #f5f5f3;
+  display: grid;
+  place-items: center;
+}
+
+.phone3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.phone3d-canvas:active {
+  cursor: grabbing;
+}
+
+.phone3d-hint {
+  position: absolute;
+  bottom: 1.15rem;
+  left: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* ---------------- PLATE 04: Daily Brief (Live Editorial Broadsheet) ---------------- */
+.plate-brief {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.75rem, 3.6vw, 3.25rem);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brief-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.brief-masthead__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.brief-headline {
+  margin: auto 0;
+  padding-block: 1.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3.4vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  max-width: 24ch;
+  transition: color 180ms ease;
+}
+
+:lang(zh) .brief-headline {
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.plate-brief:hover .brief-headline {
+  color: var(--accent);
+}
+
+.brief-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-2);
+}
+
+/* ---------------- PLATE 05: WordTail (Live Ghost-Text Typography Plate) ---------------- */
+.plate-wordtail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.75rem, 3.6vw, 3.25rem);
+  cursor: pointer;
+}
+
+.wordtail-editor {
+  margin: auto 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.65rem, 3.1vw, 2.85rem);
+  font-weight: 450;
+  line-height: 1.28;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+
+.wordtail-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  vertical-align: -0.1em;
+  margin-inline: 1px;
+  background: var(--accent);
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+.wordtail-ghost {
+  color: rgba(10, 10, 10, 0.25);
+  transition: color 220ms ease;
+}
+
+.wordtail-ghost.is-accepted {
+  color: var(--ink);
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.wordtail-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.wordtail-key {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink);
+  font-size: 0.68rem;
+}
+
+/* ---------------- PLATE 06: Port Tools (Dieter Rams Socket Plate) ---------------- */
+.plate-porttools {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.porttools-list {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--hairline);
+}
+
+.porttools-row {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  width: 100%;
+  padding: 1.15rem 0.25rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background-color 150ms ease, padding-left 200ms var(--ease-museum);
+}
+
+.porttools-row:hover,
+.porttools-row[aria-expanded='true'] {
+  background: rgba(10, 10, 10, 0.025);
+  padding-left: 0.65rem;
+}
+
+.porttools-port {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.porttools-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--green);
+}
+
+.porttools-name {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.porttools-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.porttools-row[aria-expanded='true'] .porttools-meta {
+  color: var(--accent);
+}
+
+/* ---------------- PLATE 07: Watchpost (Bold Editorial Image Plate) ---------------- */
+.plate-watchpost {
+  display: block;
+  text-decoration: none;
+  background: #111112;
+}
+
+.plate-watchpost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 600ms var(--ease-museum);
+}
+
+.plate-watchpost:hover img {
+  transform: scale(1.025);
+}
+
+/* ---------------- PLATE 08: AI Tooling (Swiss Typographic Split Poster) ---------------- */
+.plate-split {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+
+.split-half {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 180ms ease;
+}
+
+.split-half + .split-half {
+  border-top: 1px solid var(--hairline);
+}
+
+.split-half:hover {
+  background: #f7f7f5;
+}
+
+.split-half__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.split-half__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+/* ---------------- PLATE 09: CLI & Homebrew Utilities (5-Line Museum Index) ---------------- */
+.plate-utilities {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.25rem, 2.8vw, 2.5rem);
+}
+
+.util-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.util-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-block: clamp(0.7rem, 1.5vh, 1.05rem);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.util-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.util-row__name {
+  font-size: 0.95rem;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.util-row__main:hover .util-row__name {
+  color: var(--accent);
+}
+
+.util-row__gloss {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.util-row__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.util-copy-btn {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  padding: 0.28rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.util-copy-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.util-copy-btn[data-copied='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.util-arrow {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.util-arrow:hover {
+  color: var(--ink);
+}
+
+/* ---------------- PLATE 10: Colophon / Contact Poster (Rauno-inspired) ---------------- */
+.plate-colophon {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+
+.colophon-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.colophon-links a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+  font-weight: 450;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 160ms ease, transform 200ms var(--ease-museum);
+}
+
+.colophon-links a:hover {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
+.colophon-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.colophon-city {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------------- Quiet ⌘K Index Modal ---------------- */
+.index-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(237, 237, 237, 0.86);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.index-modal[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.index-panel {
+  width: min(100%, 34rem);
+  max-height: 80vh;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid var(--hairline-strong);
+  padding: 1.25rem 1.5rem;
+}
+
+.index-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.index-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.index-list button {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  width: 100%;
+  padding: 0.75rem 0.25rem;
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background-color 140ms ease;
+}
+
+.index-list button:hover {
+  background: #f6f6f6;
+}
+
+.index-list__num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.index-list__title {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.index-list__cap {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* ---------------- Mobile Native Horizontal Gallery (< 768px) ---------------- */
+@media (max-width: 767px) {
+  :root {
+    --plate-w: calc(100vw - 2rem);
+    --plate-h: min(60dvh, 29rem);
+    --plate-gap: 0.85rem;
+  }
+
+  .museum-topbar {
+    height: 3.75rem;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+  }
+
+  .ruler-scrubber {
+    gap: 4px;
+    padding: 0.25rem;
+  }
+
+  .ruler-tick[aria-current='true'] .ruler-tick__bar {
+    width: 20px;
+  }
+
+  .rail-scroll-spacer {
+    height: 100dvh !important;
+  }
+
+  .rail-viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .rail-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-track {
+    padding-inline: 1rem;
+    transform: none !important;
+  }
+
+  .plate-unit,
+  .plate-unit--standard,
+  .plate-unit--narrow,
+  .plate-unit--medium {
+    width: var(--plate-w);
+    scroll-snap-align: center;
+  }
+
+  .plate-plaque__caption {
+    display: none;
+  }
+
+  .plate-intro__orb {
+    width: 14rem;
+    height: 14rem;
+    right: -2.25rem;
+  }
+
+  .plate-intro__heading {
+    font-size: clamp(1.55rem, 6.8vw, 2.2rem);
+  }
+
+  :lang(zh) .plate-intro__heading {
+    font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  }
+
+  .index-list button {
+    grid-template-columns: 2rem 1fr;
+  }
+
+  .index-list__cap {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-intro__orb,
+  .earprint-img,
+  .plate-watchpost img,
+  .ruler-tick__bar,
+  .colophon-links a {
+    transition: none;
+  }
+
+  .wordtail-caret {
+    animation: none;
+  }
+}

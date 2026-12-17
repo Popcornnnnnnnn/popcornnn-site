@@ -1,0 +1,402 @@
+export type Locale = 'en' | 'zh';
+
+export interface PlateMeta {
+  id: string;
+  label: string;
+  caption: string;
+  href?: string;
+}
+
+export interface UtilityRow {
+  name: string;
+  gloss: string;
+  installCmd?: string;
+  href: string;
+}
+
+export interface GalleryContent {
+  locale: Locale;
+  htmlLang: string;
+  otherLocale: Locale;
+  otherLocalePath: string;
+  otherLocaleLabel: string;
+  meta: {
+    title: string;
+    description: string;
+  };
+  chrome: {
+    studioName: string;
+    indexBtn: string;
+    indexTitle: string;
+    indexClose: string;
+    scrollHint: string;
+    copied: string;
+    copyBrew: string;
+  };
+  intro: {
+    plaque: string;
+    lines: string[];
+  };
+  earprint: {
+    plaque: string;
+    caption: string;
+    flipLabel: string;
+    flipBackLabel: string;
+    href: string;
+  };
+  phone3d: {
+    plaque: string;
+    caption: string;
+    dragHint: string;
+    href: string;
+  };
+  brief: {
+    plaque: string;
+    caption: string;
+    liveTag: string;
+    fallbackDate: string;
+    fallbackTitle: string;
+    feedUrl: string;
+    href: string;
+    readLabel: string;
+  };
+  wordtail: {
+    plaque: string;
+    caption: string;
+    prefix: string;
+    ghost: string;
+    nextPrefix: string;
+    nextGhost: string;
+    tabHint: string;
+    href: string;
+  };
+  porttools: {
+    plaque: string;
+    caption: string;
+    rows: { port: string; project: string; stack: string; pid: string }[];
+    href: string;
+  };
+  watchpost: {
+    plaque: string;
+    caption: string;
+    href: string;
+  };
+  aiTooling: {
+    plaque: string;
+    caption: string;
+    specpackDesc: string;
+    specpackHref: string;
+    skillsDesc: string;
+    skillsHref: string;
+  };
+  utilities: {
+    plaque: string;
+    caption: string;
+    items: UtilityRow[];
+  };
+  colophon: {
+    plaque: string;
+    year: string;
+    city: string;
+    links: { label: string; href: string }[];
+  };
+  plates: PlateMeta[];
+}
+
+export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
+  en: {
+    locale: 'en',
+    htmlLang: 'en',
+    otherLocale: 'zh',
+    otherLocalePath: '/zh/',
+    otherLocaleLabel: '中文',
+    meta: {
+      title: 'Weizhi Wang — Independent Studio',
+      description:
+        'Weizhi Wang builds local-first software, Apple apps, 3D interfaces, and AI workflows in Shanghai.',
+    },
+    chrome: {
+      studioName: 'Weizhi Wang',
+      indexBtn: 'Index',
+      indexTitle: 'Exhibition Index',
+      indexClose: 'Esc',
+      scrollHint: 'Scroll or drag',
+      copied: 'Copied',
+      copyBrew: 'brew',
+    },
+    intro: {
+      plaque: 'Weizhi Wang',
+      lines: [
+        'Weizhi Wang',
+        'builds local-first',
+        'software, Apple apps,',
+        '3D interfaces,',
+        'and AI workflows',
+        'in Shanghai',
+      ],
+    },
+    earprint: {
+      plaque: 'Earprint',
+      caption: '3D headphone cards from Apple Health',
+      flipLabel: 'Flip',
+      flipBackLabel: 'Front',
+      href: 'https://earprint.popcornnn.xyz/',
+    },
+    phone3d: {
+      plaque: 'Phone 3D UI Studio',
+      caption: '120 Hz browser 3D iPhone physics playground',
+      dragHint: 'Drag to tilt',
+      href: 'https://phone3d.popcornnn.xyz/',
+    },
+    brief: {
+      plaque: 'Daily Brief',
+      caption: 'Automated morning technical broadsheet',
+      liveTag: 'Live Issue',
+      fallbackDate: '2026-12-17',
+      fallbackTitle: 'Perplexity Pacing and Prompt Supply-Chain Leaks',
+      feedUrl: 'https://brief.popcornnn.xyz/feed.json',
+      href: 'https://brief.popcornnn.xyz/',
+      readLabel: 'Read issue',
+    },
+    wordtail: {
+      plaque: 'WordTail',
+      caption: 'Zero-LLM inline ghost autocomplete for macOS',
+      prefix: 'Local software should feel ',
+      ghost: 'instant at every keystroke.',
+      nextPrefix: 'Zero cloud calls, ',
+      nextGhost: 'bilingual CJK spacing built in.',
+      tabHint: 'Tab or click',
+      href: 'https://github.com/Popcornnnnnnnn/word-tail',
+    },
+    porttools: {
+      plaque: 'Port Tools',
+      caption: 'Map localhost ports to real repositories',
+      rows: [
+        { port: ':4321', project: 'popcornnn-site', stack: 'Astro', pid: 'PID 48210' },
+        { port: ':5173', project: 'phone-3d-ui-studio', stack: 'Three.js', pid: 'PID 51904' },
+        { port: ':8787', project: 'watchpost', stack: 'Python', pid: 'PID 30412' },
+      ],
+      href: 'https://port-tools.popcornnn.xyz/',
+    },
+    watchpost: {
+      plaque: 'Watchpost',
+      caption: 'Local background bridge for coding agents',
+      href: 'https://watchpost.popcornnn.xyz/',
+    },
+    aiTooling: {
+      plaque: 'AI Tooling',
+      caption: 'Portable specs and reusable agent skills',
+      specpackDesc: 'Open-source the recipe, not only the binary.',
+      specpackHref: 'https://github.com/Popcornnnnnnnn/specpack',
+      skillsDesc: 'Modular workflows and guardrails for coding agents.',
+      skillsHref: 'https://github.com/Popcornnnnnnnn/personal-skills',
+    },
+    utilities: {
+      plaque: 'Utilities',
+      caption: 'CLI tools & Homebrew tap',
+      items: [
+        {
+          name: 'Linkget',
+          gloss: 'Save social media & web articles locally',
+          installCmd: 'brew install Popcornnnnnnnn/tap/linkget',
+          href: 'https://linkget.popcornnn.xyz/',
+        },
+        {
+          name: 'Feishu Doc Grabber',
+          gloss: 'Export Feishu & Lark docs to Markdown',
+          installCmd: 'brew install Popcornnnnnnnn/tap/feishu-grab',
+          href: 'https://github.com/Popcornnnnnnnn/feishu-doc-grabber',
+        },
+        {
+          name: 'WeChat MCP',
+          gloss: 'Local macOS WeChat history MCP server',
+          installCmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
+          href: 'https://github.com/Popcornnnnnnnn/wechat-mcp',
+        },
+        {
+          name: 'Photo Search',
+          gloss: 'Offline semantic search for Apple Photos',
+          href: 'https://github.com/Popcornnnnnnnn/photo-search',
+        },
+        {
+          name: 'Homebrew Tap',
+          gloss: 'Formulae and casks in one tap',
+          installCmd: 'brew tap Popcornnnnnnnn/tap',
+          href: 'https://github.com/Popcornnnnnnnn/homebrew-tap',
+        },
+      ],
+    },
+    colophon: {
+      plaque: 'Contact',
+      year: '2026',
+      city: 'Shanghai',
+      links: [
+        { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
+        { label: 'LinkedIn', href: 'https://www.linkedin.com/in/weizhi-wang-dev/' },
+        { label: 'Daily Brief', href: 'https://brief.popcornnn.xyz/' },
+        { label: 'RSS', href: 'https://brief.popcornnn.xyz/rss.xml' },
+      ],
+    },
+    plates: [
+      { id: 'intro', label: 'Weizhi Wang', caption: 'Independent Studio · Shanghai' },
+      { id: 'earprint', label: 'Earprint', caption: '3D headphone cards · iOS', href: 'https://earprint.popcornnn.xyz/' },
+      { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '120 Hz WebGL physics', href: 'https://phone3d.popcornnn.xyz/' },
+      { id: 'brief', label: 'Daily Brief', caption: 'Morning technical broadsheet', href: 'https://brief.popcornnn.xyz/' },
+      { id: 'wordtail', label: 'WordTail', caption: 'Ghost autocomplete · macOS', href: 'https://github.com/Popcornnnnnnnn/word-tail' },
+      { id: 'porttools', label: 'Port Tools', caption: 'Localhost port mapper · macOS', href: 'https://port-tools.popcornnn.xyz/' },
+      { id: 'watchpost', label: 'Watchpost', caption: 'Coding agent bridge', href: 'https://watchpost.popcornnn.xyz/' },
+      { id: 'ai-tooling', label: 'SpecPack & Skills', caption: 'Reproducible AI workflows', href: 'https://github.com/Popcornnnnnnnn/specpack' },
+      { id: 'utilities', label: 'Utilities', caption: '5 CLI & macOS tools', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
+      { id: 'contact', label: 'Contact', caption: 'GitHub · LinkedIn · RSS', href: 'https://github.com/Popcornnnnnnnn' },
+    ],
+  },
+  zh: {
+    locale: 'zh',
+    htmlLang: 'zh-CN',
+    otherLocale: 'en',
+    otherLocalePath: '/',
+    otherLocaleLabel: 'EN',
+    meta: {
+      title: '王维之 — 独立软件工作室',
+      description: '王维之在上海打造本地优先软件、Apple 原生应用、3D 交互界面与 AI 工作流。',
+    },
+    chrome: {
+      studioName: '王维之',
+      indexBtn: '目录',
+      indexTitle: '展品目录',
+      indexClose: 'Esc',
+      scrollHint: '滚动或拖动浏览',
+      copied: '已复制',
+      copyBrew: '复制命令',
+    },
+    intro: {
+      plaque: '王维之',
+      lines: [
+        '王维之',
+        '在上海做',
+        '本地优先软件、',
+        'Apple 原生应用、',
+        '3D 交互体验',
+        '与 AI 工作流',
+      ],
+    },
+    earprint: {
+      plaque: 'Earprint',
+      caption: '用 Apple 健康数据生成 3D 耳机卡',
+      flipLabel: '翻面',
+      flipBackLabel: '正面',
+      href: 'https://earprint.popcornnn.xyz/',
+    },
+    phone3d: {
+      plaque: 'Phone 3D UI Studio',
+      caption: '浏览器直玩的 120Hz 3D iPhone 物理实验场',
+      dragHint: '拖拽旋转',
+      href: 'https://phone3d.popcornnn.xyz/',
+    },
+    brief: {
+      plaque: 'Daily Brief',
+      caption: '每日自动编译的一手技术晨报',
+      liveTag: '今日最新',
+      fallbackDate: '2026-12-17',
+      fallbackTitle: 'Perplexity Pacing and Prompt Supply-Chain Leaks',
+      feedUrl: 'https://brief.popcornnn.xyz/feed.json',
+      href: 'https://brief.popcornnn.xyz/',
+      readLabel: '阅读本期',
+    },
+    wordtail: {
+      plaque: 'WordTail',
+      caption: '零 LLM 的 macOS 行内幽灵补全',
+      prefix: '本地软件的每一次击键，',
+      ghost: '都应该在毫秒内响应。',
+      nextPrefix: '无需联网，',
+      nextGhost: '原生内置中英文自动空格。',
+      tabHint: '按 Tab 或点击',
+      href: 'https://github.com/Popcornnnnnnnn/word-tail',
+    },
+    porttools: {
+      plaque: 'Port Tools',
+      caption: '把本机端口直接映射成项目仓库',
+      rows: [
+        { port: ':4321', project: 'popcornnn-site', stack: 'Astro', pid: 'PID 48210' },
+        { port: ':5173', project: 'phone-3d-ui-studio', stack: 'Three.js', pid: 'PID 51904' },
+        { port: ':8787', project: 'watchpost', stack: 'Python', pid: 'PID 30412' },
+      ],
+      href: 'https://port-tools.popcornnn.xyz/',
+    },
+    watchpost: {
+      plaque: 'Watchpost',
+      caption: '面向编码 Agent 的本地后台消息桥',
+      href: 'https://watchpost.popcornnn.xyz/',
+    },
+    aiTooling: {
+      plaque: 'AI 工具链',
+      caption: '便携软件规格与可复用 Agent 技能',
+      specpackDesc: '开源软件配方本身，而不只是编译产物。',
+      specpackHref: 'https://github.com/Popcornnnnnnnn/specpack',
+      skillsDesc: '面向编码 Agent 的模块化工作流与护栏。',
+      skillsHref: 'https://github.com/Popcornnnnnnnn/personal-skills',
+    },
+    utilities: {
+      plaque: '效率工具',
+      caption: '命令行工具与 Homebrew 软件源',
+      items: [
+        {
+          name: 'Linkget',
+          gloss: '离线归档社媒图集、实况照片与网页长文',
+          installCmd: 'brew install Popcornnnnnnnn/tap/linkget',
+          href: 'https://linkget.popcornnn.xyz/',
+        },
+        {
+          name: 'Feishu Doc Grabber',
+          gloss: '飞书与 Lark 云文档本地离线导出器',
+          installCmd: 'brew install Popcornnnnnnnn/tap/feishu-grab',
+          href: 'https://github.com/Popcornnnnnnnn/feishu-doc-grabber',
+        },
+        {
+          name: 'WeChat MCP',
+          gloss: 'macOS 微信本地聊天检索 MCP 服务',
+          installCmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
+          href: 'https://github.com/Popcornnnnnnnn/wechat-mcp',
+        },
+        {
+          name: 'Photo Search',
+          gloss: 'Apple 照片图库端侧语义搜索应用',
+          href: 'https://github.com/Popcornnnnnnnn/photo-search',
+        },
+        {
+          name: 'Homebrew Tap',
+          gloss: '统一分发命令行与 macOS 桌面应用',
+          installCmd: 'brew tap Popcornnnnnnnn/tap',
+          href: 'https://github.com/Popcornnnnnnnn/homebrew-tap',
+        },
+      ],
+    },
+    colophon: {
+      plaque: '联系与订阅',
+      year: '2026',
+      city: '上海',
+      links: [
+        { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
+        { label: 'LinkedIn', href: 'https://www.linkedin.com/in/weizhi-wang-dev/' },
+        { label: '每日晨报', href: 'https://brief.popcornnn.xyz/' },
+        { label: 'RSS', href: 'https://brief.popcornnn.xyz/rss.xml' },
+      ],
+    },
+    plates: [
+      { id: 'intro', label: '王维之', caption: '独立软件工作室 · 上海' },
+      { id: 'earprint', label: 'Earprint', caption: '3D 耳机收藏卡 · iOS', href: 'https://earprint.popcornnn.xyz/' },
+      { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '120Hz WebGL 物理实验场', href: 'https://phone3d.popcornnn.xyz/' },
+      { id: 'brief', label: 'Daily Brief', caption: '每日自动编译技术晨报', href: 'https://brief.popcornnn.xyz/' },
+      { id: 'wordtail', label: 'WordTail', caption: '行内幽灵补全 · macOS', href: 'https://github.com/Popcornnnnnnnn/word-tail' },
+      { id: 'porttools', label: 'Port Tools', caption: '本机端口映射 · macOS', href: 'https://port-tools.popcornnn.xyz/' },
+      { id: 'watchpost', label: 'Watchpost', caption: '编码 Agent 本地后台桥', href: 'https://watchpost.popcornnn.xyz/' },
+      { id: 'ai-tooling', label: 'SpecPack & Skills', caption: '可复现 AI 工作流', href: 'https://github.com/Popcornnnnnnnn/specpack' },
+      { id: 'utilities', label: '效率工具', caption: '5 款开源 CLI 与工具', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
+      { id: 'contact', label: '联系与订阅', caption: 'GitHub · LinkedIn · RSS', href: 'https://github.com/Popcornnnnnnnn' },
+    ],
+  },
+};
+
+export function getGalleryContent(locale: Locale): GalleryContent {
+  return GALLERY_CONTENT[locale];
+}

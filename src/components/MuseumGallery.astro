@@ -1,0 +1,388 @@
+---
+import type { GalleryContent } from '../data/gallery-content';
+
+interface Props {
+  content: GalleryContent;
+}
+
+const { content } = Astro.props;
+const homeHref = content.locale === 'zh' ? '/zh/' : '/';
+---
+
+<header class="museum-topbar" aria-label="Gallery navigation">
+  <div class="museum-topbar__left">
+    <a class="studio-mark" href={homeHref} data-jump-plate="0">
+      <span class="studio-mark__dot" aria-hidden="true"></span>
+      <span>{content.chrome.studioName}</span>
+    </a>
+  </div>
+
+  <nav class="ruler-scrubber" aria-label="Exhibition plates" data-ruler-scrubber>
+    {
+      content.plates.map((plate, idx) => (
+        <button
+          type="button"
+          class="ruler-tick"
+          data-ruler-tick={idx}
+          aria-label={`${String(idx + 1).padStart(2, '0')} ${plate.label}`}
+          aria-current={idx === 0 ? 'true' : 'false'}
+          title={plate.label}
+        >
+          <span class="ruler-tick__bar" aria-hidden="true"></span>
+        </button>
+      ))
+    }
+  </nav>
+
+  <div class="museum-topbar__right">
+    <button type="button" class="quiet-action" data-index-open>
+      {content.chrome.indexBtn}
+    </button>
+    <a
+      class="quiet-action"
+      href={content.otherLocalePath}
+      data-locale-switch={content.otherLocale}
+      hreflang={content.otherLocale === 'zh' ? 'zh-CN' : 'en'}
+    >
+      {content.otherLocaleLabel}
+    </a>
+  </div>
+</header>
+
+<div class="rail-scroll-spacer" data-rail-spacer>
+  <main class="rail-viewport" data-rail-viewport>
+    <div class="rail-track" data-rail-track>
+      <!-- PLATE 01: Intro Monograph -->
+      <article class="plate-unit plate-unit--standard" data-plate-index="0" data-plate-id="intro">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.intro.plaque}</span>
+          <span class="plate-plaque__caption">popcornnn.xyz</span>
+        </div>
+        <div class="plate-canvas plate-intro">
+          <div class="plate-intro__orb" aria-hidden="true"></div>
+          <div class="plate-intro__cross" aria-hidden="true"></div>
+          <h1 class="plate-intro__heading">
+            {content.intro.lines.map((line) => <span class="plate-intro__line">{line}</span>)}
+          </h1>
+        </div>
+      </article>
+
+      <!-- PLATE 02: Earprint -->
+      <article class="plate-unit plate-unit--standard" data-plate-index="1" data-plate-id="earprint">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.earprint.plaque}</span>
+          <span class="plate-plaque__caption">{content.earprint.caption}</span>
+          <a class="plate-plaque__link" href={content.earprint.href} target="_blank" rel="noopener noreferrer">
+            earprint.popcornnn.xyz ↗
+          </a>
+        </div>
+        <div
+          class="plate-canvas plate-earprint"
+          data-earprint-plate
+          data-flipped="false"
+          role="button"
+          tabindex="0"
+          aria-label={`${content.earprint.plaque} — ${content.earprint.flipLabel}`}
+        >
+          <div class="earprint-stage">
+            <img
+              class="earprint-img earprint-img--front"
+              src="/showcase/earprint-hero.webp"
+              alt="Earprint 3D headphone collectible cards"
+              decoding="async"
+            />
+            <img
+              class="earprint-img earprint-img--back"
+              src="/showcase/earprint-rings.webp"
+              alt="Earprint 28-day acoustic listening rings"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <button
+            type="button"
+            class="plate-corner-btn"
+            data-earprint-toggle
+            data-label-flip={content.earprint.flipLabel}
+            data-label-front={content.earprint.flipBackLabel}
+          >
+            {content.earprint.flipLabel}
+          </button>
+        </div>
+      </article>
+
+      <!-- PLATE 03: Phone 3D UI Studio (Real Daylight Studio 3D iPhone) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="2" data-plate-id="phone3d">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.phone3d.plaque}</span>
+          <span class="plate-plaque__caption">{content.phone3d.caption}</span>
+          <a class="plate-plaque__link" href={content.phone3d.href} target="_blank" rel="noopener noreferrer">
+            phone3d.popcornnn.xyz ↗
+          </a>
+        </div>
+        <div class="plate-canvas plate-phone3d" data-phone3d-plate>
+          <canvas class="phone3d-canvas" id="phone3d-plate-canvas" aria-label={content.phone3d.plaque}></canvas>
+          <span class="phone3d-hint">{content.phone3d.dragHint}</span>
+          <a
+            class="plate-corner-btn plate-corner-btn--light"
+            href={content.phone3d.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open ↗
+          </a>
+        </div>
+      </article>
+
+      <!-- PLATE 04: Daily Brief (Live Morning Broadsheet) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="3" data-plate-id="brief">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.brief.plaque}</span>
+          <span class="plate-plaque__caption">{content.brief.caption}</span>
+          <a class="plate-plaque__link" href={content.brief.href} target="_blank" rel="noopener noreferrer">
+            brief.popcornnn.xyz ↗
+          </a>
+        </div>
+        <a
+          class="plate-canvas plate-canvas--paper plate-brief"
+          id="brief-plate-link"
+          href={content.brief.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-brief-feed={content.brief.feedUrl}
+        >
+          <div class="brief-masthead">
+            <span class="brief-masthead__live">
+              <span class="studio-mark__dot" aria-hidden="true"></span>
+              <span>{content.brief.liveTag}</span>
+            </span>
+            <time id="brief-plate-date" datetime={content.brief.fallbackDate}>
+              {content.brief.fallbackDate}
+            </time>
+          </div>
+
+          <h2 class="brief-headline" id="brief-plate-title">
+            {content.brief.fallbackTitle}
+          </h2>
+
+          <div class="brief-foot">
+            <span>{content.brief.readLabel} →</span>
+            <span>RSS · JSON · llms.txt</span>
+          </div>
+        </a>
+      </article>
+
+      <!-- PLATE 05: WordTail (Live Ghost-Text Typography Plate) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="wordtail">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.wordtail.plaque}</span>
+          <span class="plate-plaque__caption">{content.wordtail.caption}</span>
+          <a class="plate-plaque__link" href={content.wordtail.href} target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+          </a>
+        </div>
+        <div
+          class="plate-canvas plate-wordtail"
+          data-wordtail-plate
+          data-prefix-a={content.wordtail.prefix}
+          data-ghost-a={content.wordtail.ghost}
+          data-prefix-b={content.wordtail.nextPrefix}
+          data-ghost-b={content.wordtail.nextGhost}
+          tabindex="0"
+          role="button"
+          aria-label={`${content.wordtail.plaque} — ${content.wordtail.tabHint}`}
+        >
+          <div class="wordtail-editor">
+            <span data-wt-prefix>{content.wordtail.prefix}</span><span class="wordtail-caret" aria-hidden="true"></span><span class="wordtail-ghost" data-wt-ghost>{content.wordtail.ghost}</span>
+          </div>
+          <div class="wordtail-foot">
+            <span>macOS · Swift</span>
+            <span class="wordtail-key">{content.wordtail.tabHint}</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- PLATE 06: Port Tools (Minimalist Socket Map) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="porttools">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.porttools.plaque}</span>
+          <span class="plate-plaque__caption">{content.porttools.caption}</span>
+          <a class="plate-plaque__link" href={content.porttools.href} target="_blank" rel="noopener noreferrer">
+            port-tools.popcornnn.xyz ↗
+          </a>
+        </div>
+        <div class="plate-canvas plate-porttools">
+          <div class="porttools-list" data-porttools-list>
+            {
+              content.porttools.rows.map((row, idx) => (
+                <button
+                  type="button"
+                  class="porttools-row"
+                  data-port-row
+                  aria-expanded={idx === 0 ? 'true' : 'false'}
+                  data-stack={row.stack}
+                  data-pid={row.pid}
+                >
+                  <span class="porttools-port">
+                    <span class="porttools-dot" aria-hidden="true"></span>
+                    <span>{row.port}</span>
+                  </span>
+                  <span class="porttools-name">{row.project}</span>
+                  <span class="porttools-meta" data-port-meta>
+                    {idx === 0 ? row.pid : row.stack}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+          <div class="wordtail-foot">
+            <span>macOS · Go + Swift</span>
+            <a class="plate-plaque__link" href={content.porttools.href} target="_blank" rel="noopener noreferrer">
+              port-tools.popcornnn.xyz ↗
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- PLATE 07: Watchpost -->
+      <article class="plate-unit plate-unit--standard" data-plate-index="6" data-plate-id="watchpost">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.watchpost.plaque}</span>
+          <span class="plate-plaque__caption">{content.watchpost.caption}</span>
+          <a class="plate-plaque__link" href={content.watchpost.href} target="_blank" rel="noopener noreferrer">
+            watchpost.popcornnn.xyz ↗
+          </a>
+        </div>
+        <a
+          class="plate-canvas plate-canvas--ink plate-watchpost"
+          href={content.watchpost.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            src="/showcase/watchpost-og.webp"
+            alt="Watchpost — Local background bridge for coding agents"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      </article>
+
+      <!-- PLATE 08: AI Tooling (SpecPack & Personal Skills) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="ai-tooling">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.aiTooling.plaque}</span>
+          <span class="plate-plaque__caption">{content.aiTooling.caption}</span>
+        </div>
+        <div class="plate-canvas plate-split">
+          <a class="split-half" href={content.aiTooling.specpackHref} target="_blank" rel="noopener noreferrer">
+            <h2 class="split-half__title">SpecPack</h2>
+            <div class="split-half__foot">
+              <span>{content.aiTooling.specpackDesc}</span>
+              <span>↗</span>
+            </div>
+          </a>
+          <a class="split-half" href={content.aiTooling.skillsHref} target="_blank" rel="noopener noreferrer">
+            <h2 class="split-half__title">Personal Skills</h2>
+            <div class="split-half__foot">
+              <span>{content.aiTooling.skillsDesc}</span>
+              <span>↗</span>
+            </div>
+          </a>
+        </div>
+      </article>
+
+      <!-- PLATE 09: Utilities (5-Line Museum Index) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="utilities">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.utilities.plaque}</span>
+          <span class="plate-plaque__caption">{content.utilities.caption}</span>
+        </div>
+        <div class="plate-canvas plate-utilities">
+          <ul class="util-list">
+            {
+              content.utilities.items.map((item) => (
+                <li class="util-row">
+                  <a class="util-row__main" href={item.href} target="_blank" rel="noopener noreferrer">
+                    <span class="util-row__name">{item.name}</span>
+                    <span class="util-row__gloss">{item.gloss}</span>
+                  </a>
+                  <div class="util-row__actions">
+                    {item.installCmd && (
+                      <button
+                        type="button"
+                        class="util-copy-btn"
+                        data-copy-brew={item.installCmd}
+                        data-label-default={content.chrome.copyBrew}
+                        data-label-copied={content.chrome.copied}
+                        title={item.installCmd}
+                      >
+                        {content.chrome.copyBrew}
+                      </button>
+                    )}
+                    <a class="util-arrow" href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
+                      ↗
+                    </a>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </article>
+
+      <!-- PLATE 10: Colophon / Contact -->
+      <article class="plate-unit plate-unit--narrow" data-plate-index="9" data-plate-id="contact">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.colophon.plaque}</span>
+        </div>
+        <div class="plate-canvas plate-colophon">
+          <ul class="colophon-links">
+            {
+              content.colophon.links.map((link) => (
+                <li>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    <span>{link.label}</span>
+                    <span style="font-size:0.6em;opacity:0.45;">↗</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="colophon-bottom">
+            <span>{content.colophon.year}</span>
+            <span class="colophon-city">{content.colophon.city}</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<footer class="museum-footbar" aria-hidden="true">
+  <span class="museum-footbar__counter" data-plate-counter>01 / 10</span>
+  <span>{content.chrome.scrollHint}</span>
+</footer>
+
+<!-- Quiet ⌘K Exhibition Index Modal -->
+<div class="index-modal" id="museum-index-modal" data-open="false" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="index-panel">
+    <div class="index-panel__head">
+      <span>{content.chrome.indexTitle}</span>
+      <button type="button" class="quiet-action" data-index-close>{content.chrome.indexClose}</button>
+    </div>
+    <ul class="index-list">
+      {
+        content.plates.map((plate, idx) => (
+          <li>
+            <button type="button" data-index-jump={idx}>
+              <span class="index-list__num">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="index-list__title">{plate.label}</span>
+              <span class="index-list__cap">{plate.caption}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,53 @@
+---
+import '../styles/museum.css';
+import type { GalleryContent } from '../data/gallery-content';
+import MuseumGallery from '../components/MuseumGallery.astro';
+
+interface Props {
+  content: GalleryContent;
+}
+
+const { content } = Astro.props;
+const siteOrigin = (Astro.site || new URL('https://popcornnn.xyz')).toString().replace(/\/$/, '');
+const canonicalPath = content.locale === 'zh' ? '/zh/' : '/';
+const canonicalUrl = `${siteOrigin}${canonicalPath}`;
+const enUrl = `${siteOrigin}/`;
+const zhUrl = `${siteOrigin}/zh/`;
+---
+
+<!doctype html>
+<html lang={content.htmlLang} data-locale={content.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>{content.meta.title}</title>
+    <meta name="description" content={content.meta.description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={content.meta.title} />
+    <meta property="og:description" content={content.meta.description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="popcornnn.xyz" />
+    <meta property="og:locale" content={content.locale === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:locale:alternate" content={content.locale === 'zh' ? 'en_US' : 'zh_CN'} />
+
+    <link rel="alternate" type="application/rss+xml" title="Daily Brief RSS" href="https://brief.popcornnn.xyz/rss.xml" />
+    <link rel="alternate" type="application/feed+json" title="Daily Brief JSON Feed" href="https://brief.popcornnn.xyz/feed.json" />
+  </head>
+  <body>
+    <MuseumGallery content={content} />
+
+    <script>
+      import { initMuseumRail } from '../scripts/museum-rail';
+      import { initPhonePlate3D } from '../scripts/phone-plate-3d';
+      initMuseumRail();
+      initPhonePlate3D();
+    </script>
+  </body>
+</html>
