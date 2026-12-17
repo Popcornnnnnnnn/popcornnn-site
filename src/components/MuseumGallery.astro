@@ -7,6 +7,67 @@ interface Props {
 
 const { content } = Astro.props;
 const homeHref = content.locale === 'zh' ? '/zh/' : '/';
+const totalPlates = String(content.plates.length).padStart(2, '0');
+
+const keyRows: { label: string; key: string; wide?: 'tab' | 'enter' | 'space' | 'mod' }[][] = [
+  [
+    { label: 'Tab', key: 'tab', wide: 'tab' },
+    { label: 'Q', key: 'q' },
+    { label: 'W', key: 'w' },
+    { label: 'E', key: 'e' },
+    { label: 'R', key: 'r' },
+    { label: 'T', key: 't' },
+    { label: 'Y', key: 'y' },
+    { label: 'U', key: 'u' },
+    { label: 'I', key: 'i' },
+    { label: 'O', key: 'o' },
+    { label: 'P', key: 'p' },
+  ],
+  [
+    { label: 'A', key: 'a' },
+    { label: 'S', key: 's' },
+    { label: 'D', key: 'd' },
+    { label: 'F', key: 'f' },
+    { label: 'G', key: 'g' },
+    { label: 'H', key: 'h' },
+    { label: 'J', key: 'j' },
+    { label: 'K', key: 'k' },
+    { label: 'L', key: 'l' },
+    { label: '↵', key: 'enter', wide: 'enter' },
+  ],
+  [
+    { label: 'Z', key: 'z' },
+    { label: 'X', key: 'x' },
+    { label: 'C', key: 'c' },
+    { label: 'V', key: 'v' },
+    { label: 'B', key: 'b' },
+    { label: 'N', key: 'n' },
+    { label: 'M', key: 'm' },
+    { label: 'Space', key: 'space', wide: 'space' },
+  ],
+];
+
+const patchPaths = [
+  'M 0 36 C 110 36, 150 108, 260 108',
+  'M 0 108 C 110 108, 150 36, 260 36',
+  'M 0 180 C 110 180, 150 252, 260 252',
+  'M 0 252 C 110 252, 150 180, 260 180',
+];
+const repoOrder = [1, 0, 3, 2];
+
+const polarTicks = Array.from({ length: 72 }, (_, i) => {
+  const angle = (i / 72) * Math.PI * 2 - Math.PI / 2;
+  const isMajor = i % 6 === 0;
+  const r1 = isMajor ? 164 : 170;
+  const r2 = 178;
+  return {
+    x1: (200 + Math.cos(angle) * r1).toFixed(2),
+    y1: (200 + Math.sin(angle) * r1).toFixed(2),
+    x2: (200 + Math.cos(angle) * r2).toFixed(2),
+    y2: (200 + Math.sin(angle) * r2).toFixed(2),
+    isMajor,
+  };
+});
 ---
 
 <header class="museum-topbar" aria-label="Gallery navigation">
@@ -55,176 +116,23 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
 <div class="rail-scroll-spacer" data-rail-spacer>
   <main class="rail-viewport" data-rail-viewport>
     <div class="rail-track" data-rail-track>
-      <!-- PLATE 01: Intro Monograph -->
-      <article class="plate-unit plate-unit--standard" data-plate-index="0" data-plate-id="intro">
+      <!-- PLATE 01: Compact Intro Monograph (lets Plate 02 3D iPhone peek immediately on load) -->
+      <article class="plate-unit plate-unit--intro-narrow" data-plate-index="0" data-plate-id="intro">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.intro.plaque}</span>
           <span class="plate-plaque__caption">{content.colophon.city}</span>
         </div>
         <div class="plate-canvas plate-intro" data-intro-plate>
-          <div class="plate-intro__orb" data-parallax-depth="1.2" data-intro-orb aria-hidden="true"></div>
+          <div class="plate-intro__orb" data-parallax-depth="1.1" data-intro-orb aria-hidden="true"></div>
           <div class="plate-intro__cross" aria-hidden="true"></div>
-          <h1 class="plate-intro__heading" data-parallax-depth="-0.35">
+          <h1 class="plate-intro__heading" data-parallax-depth="-0.3">
             {content.intro.lines.map((line) => <span class="plate-intro__line" set:html={line} />)}
           </h1>
         </div>
       </article>
 
-      <!-- PLATE 02: Earprint (Pure White Light-Mode Specimen) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="1" data-plate-id="earprint">
-        <div class="plate-plaque">
-          <span class="plate-plaque__title">{content.earprint.plaque}</span>
-          <span class="plate-plaque__caption">{content.earprint.caption}</span>
-          <a class="plate-plaque__link" href={content.earprint.href} target="_blank" rel="noopener noreferrer">
-            earprint.popcornnn.xyz ↗
-          </a>
-        </div>
-        <div
-          class="plate-canvas plate-earprint"
-          data-earprint-plate
-          data-flipped="false"
-          data-finish="purple"
-          role="button"
-          tabindex="0"
-          aria-label={`${content.earprint.plaque} — ${content.earprint.flipLabel}`}
-        >
-          <div class="earprint-copy">
-            <h2 class="earprint-title">Earprint</h2>
-            <p class="earprint-sub">{content.earprint.caption}</p>
-            <div class="earprint-finishes" data-stop-flip role="group" aria-label="Card finish">
-              <button type="button" class="finish-dot finish-dot--purple" data-finish-btn="purple" aria-pressed="true" title="Deep Purple"></button>
-              <button type="button" class="finish-dot finish-dot--holo" data-finish-btn="holo" aria-pressed="false" title="Holo"></button>
-              <button type="button" class="finish-dot finish-dot--gold" data-finish-btn="gold" aria-pressed="false" title="Gold"></button>
-            </div>
-            <div class="earprint-actions">
-              <button
-                type="button"
-                class="plate-inline-btn"
-                data-earprint-toggle
-                data-label-flip={content.earprint.flipLabel}
-                data-label-front={content.earprint.flipBackLabel}
-              >
-                {content.earprint.flipLabel}
-              </button>
-              <a
-                class="plate-plaque__link"
-                href={content.earprint.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-stop-flip
-              >
-                iOS 18+ ↗
-              </a>
-            </div>
-          </div>
-
-          <div class="earprint-slab-stage" data-parallax-depth="0.9" data-earprint-slab-stage>
-            <div class="earprint-slab" data-earprint-slab>
-              <!-- VECTOR RETINA FRONT: PSA Acrylic Slab + Deep Purple / Holo / Gold Brushed Foil -->
-              <div class="earprint-slab__face earprint-slab__front">
-                <div class="psa-header">
-                  <div class="psa-header__left">
-                    <span class="psa-header__kicker">EARPRINT · AUTHENTICATED</span>
-                    <strong class="psa-header__model">AirPods Pro 2 · USB-C</strong>
-                    <div class="psa-barcode-row">
-                      <svg class="psa-barcode" viewBox="0 0 84 12" fill="currentColor" aria-hidden="true">
-                        <rect x="0" y="0" width="2" height="12" /><rect x="4" y="0" width="1" height="12" /><rect x="7" y="0" width="3" height="12" />
-                        <rect x="13" y="0" width="1" height="12" /><rect x="16" y="0" width="2" height="12" /><rect x="21" y="0" width="3" height="12" />
-                        <rect x="26" y="0" width="1" height="12" /><rect x="29" y="0" width="2" height="12" /><rect x="33" y="0" width="1" height="12" />
-                        <rect x="37" y="0" width="3" height="12" /><rect x="42" y="0" width="1" height="12" /><rect x="45" y="0" width="2" height="12" />
-                        <rect x="50" y="0" width="2" height="12" /><rect x="54" y="0" width="1" height="12" /><rect x="58" y="0" width="3" height="12" />
-                        <rect x="63" y="0" width="1" height="12" /><rect x="66" y="0" width="2" height="12" /><rect x="71" y="0" width="1" height="12" />
-                        <rect x="75" y="0" width="3" height="12" /><rect x="80" y="0" width="2" height="12" />
-                      </svg>
-                      <span>#0042 · 2026</span>
-                    </div>
-                  </div>
-                  <div class="psa-header__grade">
-                    <span class="psa-grade__label">EAR GRADE</span>
-                    <strong class="psa-grade__num">9.5</strong>
-                    <span class="psa-grade__tier">GEM MINT</span>
-                  </div>
-                </div>
-
-                <div class="psa-foil-card">
-                  <div class="psa-foil__top">
-                    <span class="psa-foil__badge" data-finish-label>DEEP PURPLE · 400H+</span>
-                    <span class="psa-foil__id">#0042</span>
-                  </div>
-
-                  <!-- High-res official studio cutout floating above the brushed metallic foil -->
-                  <img
-                    class="psa-airpods-cutout"
-                    src="/showcase/airpods-pro-case.webp"
-                    alt="AirPods Pro 2 with charging case"
-                    width="640"
-                    height="640"
-                    decoding="async"
-                  />
-
-                  <div class="psa-foil__bottom">
-                    <span class="psa-foil__sub">AirPods Pro 2 · USB-C</span>
-                    <strong class="psa-foil__hours">428h 15m</strong>
-                    <div class="psa-foil__meta">
-                      <span>312 sessions</span>
-                      <span>since 2026.01</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="psa-footer">
-                  <span>EARPRINT GRADING</span>
-                  <span class="psa-seal" aria-hidden="true"></span>
-                </div>
-                <div class="earprint-slab__glare" aria-hidden="true"></div>
-              </div>
-
-              <!-- VECTOR RETINA BACK: Crisp Light Swiss Grading Certificate -->
-              <div class="earprint-slab__face earprint-slab__back">
-                <div class="cert-head">
-                  <div>
-                    <span class="cert-kicker">EARPRINT GRADING AUTHORITY</span>
-                    <strong class="cert-title">Certificate #0042</strong>
-                  </div>
-                  <div class="cert-grade-box">
-                    <span>GRADE</span>
-                    <strong>9.5</strong>
-                  </div>
-                </div>
-
-                <dl class="cert-grid">
-                  <div><dt>MANUFACTURER</dt><dd>Apple Inc.</dd></div>
-                  <div><dt>HARDWARE</dt><dd>A3047</dd></div>
-                  <div><dt>FIRMWARE</dt><dd>7E93</dd></div>
-                  <div><dt>SAMPLES READ</dt><dd>12,206</dd></div>
-                  <div><dt>AVG VOLUME</dt><dd>68 dB(A)</dd></div>
-                  <div><dt>PRIVACY</dt><dd>100% Local</dd></div>
-                </dl>
-
-                <div class="cert-foot">
-                  <svg class="cert-barcode" viewBox="0 0 180 18" fill="currentColor" aria-hidden="true">
-                    <rect x="0" y="0" width="3" height="18" /><rect x="6" y="0" width="1.5" height="18" /><rect x="11" y="0" width="4" height="18" />
-                    <rect x="19" y="0" width="2" height="18" /><rect x="24" y="0" width="1.5" height="18" /><rect x="29" y="0" width="5" height="18" />
-                    <rect x="38" y="0" width="2" height="18" /><rect x="43" y="0" width="3" height="18" /><rect x="50" y="0" width="1.5" height="18" />
-                    <rect x="55" y="0" width="4" height="18" /><rect x="63" y="0" width="2" height="18" /><rect x="69" y="0" width="3" height="18" />
-                    <rect x="76" y="0" width="1.5" height="18" /><rect x="81" y="0" width="5" height="18" /><rect x="90" y="0" width="2" height="18" />
-                    <rect x="96" y="0" width="3" height="18" /><rect x="103" y="0" width="1.5" height="18" /><rect x="108" y="0" width="4" height="18" />
-                    <rect x="116" y="0" width="2" height="18" /><rect x="122" y="0" width="4" height="18" /><rect x="130" y="0" width="1.5" height="18" />
-                    <rect x="135" y="0" width="3" height="18" /><rect x="142" y="0" width="2" height="18" /><rect x="148" y="0" width="5" height="18" />
-                    <rect x="157" y="0" width="2" height="18" /><rect x="163" y="0" width="3" height="18" /><rect x="170" y="0" width="2" height="18" />
-                    <rect x="176" y="0" width="4" height="18" />
-                  </svg>
-                  <span class="psa-seal" aria-hidden="true"></span>
-                </div>
-                <div class="earprint-slab__glare" aria-hidden="true"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- PLATE 03: Phone 3D UI Studio (Real Daylight Studio 3D iPhone) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="2" data-plate-id="phone3d">
+      <!-- PLATE 02: Phone 3D UI Studio (Lead Hero 360° WebGL Specimen) -->
+      <article class="plate-unit plate-unit--hero-wide" data-plate-index="1" data-plate-id="phone3d">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.phone3d.plaque}</span>
           <span class="plate-plaque__caption">{content.phone3d.caption}</span>
@@ -234,62 +142,91 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
         <div class="plate-canvas plate-phone3d" data-phone3d-plate>
           <canvas class="phone3d-canvas" id="phone3d-plate-canvas" aria-label={content.phone3d.plaque}></canvas>
-          <span class="phone3d-hint">360° · {content.phone3d.dragHint}</span>
-          <div class="phone3d-controls">
-            <button type="button" class="plate-inline-btn" data-phone3d-reset>Reset</button>
+          <span class="stage-hint">{content.phone3d.dragHint}</span>
+          <div class="stage-controls">
+            <button type="button" class="plate-inline-btn" data-phone3d-screen>
+              {content.phone3d.screenBtn}
+            </button>
+            <button type="button" class="plate-inline-btn" data-phone3d-reset>
+              {content.chrome.reset}
+            </button>
             <a
               class="plate-inline-btn"
               href={content.phone3d.href}
               target="_blank"
               rel="noopener noreferrer"
-              style="text-decoration:none;"
             >
-              Open ↗
+              {content.chrome.open}
             </a>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 04: Daily Brief (Live Morning Broadsheet) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="3" data-plate-id="brief">
+      <!-- PLATE 03: Earprint (100% Specimen Stage — 360° 3D AirPods Max + Dieter Rams Acoustic Scale) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="2" data-plate-id="earprint">
         <div class="plate-plaque">
-          <span class="plate-plaque__title">{content.brief.plaque}</span>
-          <span class="plate-plaque__caption">{content.brief.caption}</span>
-          <a class="plate-plaque__link" href={content.brief.href} target="_blank" rel="noopener noreferrer">
-            brief.popcornnn.xyz ↗
+          <span class="plate-plaque__title">{content.earprint.plaque}</span>
+          <span class="plate-plaque__caption">{content.earprint.caption}</span>
+          <a class="plate-plaque__link" href={content.earprint.href} target="_blank" rel="noopener noreferrer">
+            earprint.popcornnn.xyz ↗
           </a>
         </div>
-        <a
-          class="plate-canvas plate-brief"
-          id="brief-plate-link"
-          href={content.brief.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-brief-feed={content.brief.feedUrl}
-        >
-          <div class="brief-masthead">
-            <span class="brief-masthead__live">
-              <span class="studio-mark__dot" aria-hidden="true"></span>
-              <span id="brief-plate-issue">{content.brief.liveTag}</span>
-            </span>
-            <time id="brief-plate-date" datetime={content.brief.fallbackDate}>
-              {content.brief.fallbackDate}
-            </time>
-          </div>
+        <div class="plate-canvas plate-earprint-3d" data-earprint-plate>
+          <span class="stage-telemetry">{content.earprint.metric}</span>
 
-          <h2 class="brief-headline" id="brief-plate-title" data-parallax-depth="-0.4">
-            {content.brief.fallbackTitle}
-          </h2>
+          <!-- Crisp 1px Dieter Rams polar acoustic calibration dial behind the 3D hardware -->
+          <svg class="earprint-polar" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+            <circle cx="200" cy="200" r="178" stroke="currentColor" stroke-opacity="0.09" stroke-width="1" />
+            <circle cx="200" cy="200" r="142" stroke="currentColor" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="2 4" />
+            <circle cx="200" cy="200" r="98" stroke="currentColor" stroke-opacity="0.05" stroke-width="1" />
+            <!-- Safe listening arc (40 dB to 70 dB) highlighted in vermilion -->
+            <path
+              d="M 200 22 A 178 178 0 0 1 364 132"
+              stroke="var(--accent)"
+              stroke-width="1.6"
+              stroke-linecap="butt"
+              opacity="0.72"
+            />
+            <circle cx="364" cy="132" r="3" fill="var(--accent)" />
+            {
+              polarTicks.map((t) => (
+                <line
+                  x1={t.x1}
+                  y1={t.y1}
+                  x2={t.x2}
+                  y2={t.y2}
+                  stroke="currentColor"
+                  stroke-width={t.isMajor ? '1.15' : '0.75'}
+                  stroke-opacity={t.isMajor ? '0.26' : '0.12'}
+                />
+              ))
+            }
+            <text x="200" y="13" text-anchor="middle" class="polar-label">00 dB</text>
+            <text x="385" y="136" text-anchor="start" class="polar-label polar-label--accent">70 dB</text>
+            <text x="200" y="396" text-anchor="middle" class="polar-label">110 dB</text>
+          </svg>
 
-          <div class="brief-foot">
-            <span>{content.brief.readLabel} →</span>
-            <span>RSS · JSON · llms.txt</span>
+          <canvas class="earprint-3d-canvas" id="earprint-3d-canvas" aria-label={content.earprint.plaque}></canvas>
+
+          <span class="stage-hint">{content.earprint.dragHint}</span>
+          <div class="stage-controls">
+            <button type="button" class="plate-inline-btn" data-earprint-reset>
+              {content.chrome.reset}
+            </button>
+            <a
+              class="plate-inline-btn"
+              href={content.earprint.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {content.chrome.open}
+            </a>
           </div>
-        </a>
+        </div>
       </article>
 
-      <!-- PLATE 05: WeChat MCP (Dedicated Interactive MCP Protocol Specimen) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="wechat-mcp">
+      <!-- PLATE 04: WeChat MCP (SQLCipher 4 Optical X-Ray Decryption Loupe) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="3" data-plate-id="wechat-mcp">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.wechatMcp.plaque}</span>
           <span class="plate-plaque__caption">{content.wechatMcp.caption}</span>
@@ -297,69 +234,43 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
             GitHub ↗
           </a>
         </div>
-        <div class="plate-canvas plate-mcp" data-mcp-plate>
-          <div class="brief-masthead">
+        <div class="plate-canvas plate-mcp-loupe" data-mcp-plate>
+          <div class="mcp-top">
             <span class="brief-masthead__live">
               <span class="porttools-dot" aria-hidden="true"></span>
-              <span>{content.wechatMcp.status}</span>
+              <span>WECHAT 4.X · LOCAL MCP</span>
             </span>
             <span class="mcp-repo-stats" data-mcp-github-stats>{content.wechatMcp.fallbackMeta}</span>
           </div>
 
-          <div class="mcp-body">
-            <div class="mcp-tabs" role="tablist" aria-label="MCP Tools">
-              {
-                content.wechatMcp.tools.map((tool, idx) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    class="mcp-tab"
-                    data-mcp-tab={tool.id}
-                    aria-selected={idx === 0 ? 'true' : 'false'}
-                    data-call={tool.call}
-                    data-result={tool.result}
-                    data-latency={tool.latency}
-                  >
-                    {tool.label}
-                  </button>
-                ))
-              }
-            </div>
-
-            <div class="mcp-console">
-              <div class="mcp-console__line mcp-console__call">
-                <span class="mcp-console__arrow">→</span>
-                <code data-mcp-call>{content.wechatMcp.tools[0].call}</code>
-              </div>
-              <div class="mcp-console__line mcp-console__res">
-                <span class="mcp-console__arrow mcp-console__arrow--ok">✓</span>
-                <span data-mcp-result>{content.wechatMcp.tools[0].result}</span>
-              </div>
-              <div class="mcp-console__latency" data-mcp-latency>
-                {content.wechatMcp.tools[0].latency}
-              </div>
-            </div>
+          <div class="mcp-stage">
+            <canvas class="mcp-loupe-canvas" id="mcp-loupe-canvas" aria-label={content.wechatMcp.plaque}></canvas>
+            <script type="application/json" id="mcp-decoded-data" set:html={JSON.stringify(content.wechatMcp.decoded)} />
           </div>
 
-          <div class="brief-foot">
-            <button
-              type="button"
-              class="util-copy-btn"
-              data-copy-brew={content.wechatMcp.brewCmd}
-              data-label-default={`$ ${content.wechatMcp.brewCmd}`}
-              data-label-copied={content.chrome.copied}
-            >
-              $ {content.wechatMcp.brewCmd}
-            </button>
-            <a class="plate-plaque__link" href={content.wechatMcp.href} target="_blank" rel="noopener noreferrer">
-              GitHub ↗
-            </a>
+          <div class="mcp-foot">
+            <span class="mcp-hint">{content.wechatMcp.hint}</span>
+            <div class="mcp-foot__right">
+              <button
+                type="button"
+                class="util-copy-btn"
+                data-copy-brew={content.wechatMcp.brewCmd}
+                data-label-default={content.chrome.copyBrew}
+                data-label-copied={content.chrome.copied}
+                title={content.wechatMcp.brewCmd}
+              >
+                {content.chrome.copyBrew}
+              </button>
+              <a class="plate-inline-btn" href={content.wechatMcp.href} target="_blank" rel="noopener noreferrer">
+                {content.chrome.open}
+              </a>
+            </div>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 06: WordTail (Live Ghost-Text Typography Plate) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="wordtail">
+      <!-- PLATE 05: WordTail (Live Typing + 60% Mechanical Keycap Heatmap Matrix) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="wordtail">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.wordtail.plaque}</span>
           <span class="plate-plaque__caption">{content.wordtail.caption}</span>
@@ -368,28 +279,67 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
           </a>
         </div>
         <div
-          class="plate-canvas plate-wordtail"
+          class="plate-canvas plate-wordtail-mech"
           data-wordtail-plate
           data-prefix-a={content.wordtail.prefix}
           data-ghost-a={content.wordtail.ghost}
           data-prefix-b={content.wordtail.nextPrefix}
           data-ghost-b={content.wordtail.nextGhost}
-          tabindex="0"
-          role="button"
-          aria-label={`${content.wordtail.plaque} — ${content.wordtail.tabHint}`}
         >
-          <div class="wordtail-editor">
-            <span data-wt-prefix>{content.wordtail.prefix}</span><span class="wordtail-caret" aria-hidden="true"></span><span class="wordtail-ghost" data-wt-ghost>{content.wordtail.ghost}</span>
+          <div class="wt-top">
+            <span class="brief-masthead__live">
+              <span class="studio-mark__dot" aria-hidden="true"></span>
+              <span>{content.wordtail.badge}</span>
+            </span>
+            <span class="wt-hint">{content.wordtail.hint}</span>
           </div>
-          <div class="wordtail-foot">
-            <span>macOS · Swift</span>
-            <span class="wordtail-key">{content.wordtail.tabHint}</span>
+
+          <div class="wt-editor-box">
+            <div class="wt-editor-line">
+              <span
+                class="wt-input"
+                data-wt-input
+                contenteditable="true"
+                spellcheck="false"
+                role="textbox"
+                aria-label={content.wordtail.plaque}
+              >{content.wordtail.prefix}</span><span class="wordtail-caret" aria-hidden="true"></span><span class="wordtail-ghost" data-wt-ghost>{content.wordtail.ghost}</span>
+            </div>
+            <button type="button" class="wt-tab-pill" data-wt-tab-key>
+              Tab ⇥
+            </button>
+          </div>
+
+          <div class="wt-keyboard" aria-hidden="true">
+            {
+              keyRows.map((row) => (
+                <div class="wt-keyrow">
+                  {row.map((k) => (
+                    <button
+                      type="button"
+                      tabindex="-1"
+                      class={`wt-keycap${k.wide ? ` wt-keycap--${k.wide}` : ''}`}
+                      data-keycap={k.key}
+                    >
+                      <span>{k.label}</span>
+                    </button>
+                  ))}
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="wt-foot">
+            <span>macOS · Swift · Offline Dictionary</span>
+            <a class="plate-inline-btn" href={content.wordtail.href} target="_blank" rel="noopener noreferrer">
+              {content.chrome.open}
+            </a>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 07: Port Tools (Minimalist Socket Map) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="porttools">
+      <!-- PLATE 06: Port Tools (Modular Localhost Patch-Bay with Animated Bézier Cables) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="porttools">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.porttools.plaque}</span>
           <span class="plate-plaque__caption">{content.porttools.caption}</span>
@@ -397,41 +347,91 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
             port-tools.popcornnn.xyz ↗
           </a>
         </div>
-        <div class="plate-canvas plate-porttools">
-          <div class="porttools-list" data-porttools-list>
-            {
-              content.porttools.rows.map((row, idx) => (
-                <button
-                  type="button"
-                  class="porttools-row"
-                  data-port-row
-                  aria-expanded={idx === 0 ? 'true' : 'false'}
-                  data-stack={row.stack}
-                  data-pid={row.pid}
-                >
-                  <span class="porttools-port">
-                    <span class="porttools-dot" aria-hidden="true"></span>
-                    <span>{row.port}</span>
-                  </span>
-                  <span class="porttools-name">{row.project}</span>
-                  <span class="porttools-meta" data-port-meta>
-                    {idx === 0 ? row.pid : row.stack}
-                  </span>
-                </button>
-              ))
-            }
+        <div class="plate-canvas plate-patchbay" data-patchbay data-active-idx="0">
+          <div class="pb-readout">
+            <span class="brief-masthead__live">
+              <span class="porttools-dot" aria-hidden="true"></span>
+              <span class="pb-readout__host" data-pb-host>{content.porttools.routes[0].host}</span>
+            </span>
+            <span class="pb-readout__meta">
+              <span data-pb-stack>{content.porttools.routes[0].stack}</span>
+              <span>·</span>
+              <span data-pb-pid>{content.porttools.routes[0].pid}</span>
+            </span>
           </div>
-          <div class="wordtail-foot">
-            <span>macOS · Go + Swift</span>
-            <a class="plate-plaque__link" href={content.porttools.href} target="_blank" rel="noopener noreferrer">
-              port-tools.popcornnn.xyz ↗
+
+          <div class="pb-matrix">
+            <div class="pb-col pb-col--ports">
+              {
+                content.porttools.routes.map((route, idx) => (
+                  <button
+                    type="button"
+                    class="pb-jack"
+                    data-port-idx={idx}
+                    data-host={route.host}
+                    data-stack={route.stack}
+                    data-pid={route.pid}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                  >
+                    <span class="pb-jack__port">{route.port}</span>
+                    <span class="pb-jack__socket" aria-hidden="true"></span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <svg class="pb-cables" viewBox="0 0 260 288" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              {
+                patchPaths.map((d, idx) => (
+                  <>
+                    <path
+                      class="pb-cable"
+                      data-cable-idx={idx}
+                      data-active={idx === 0 ? 'true' : 'false'}
+                      d={d}
+                    />
+                    <circle
+                      class="pb-packet"
+                      data-packet-idx={idx}
+                      data-active={idx === 0 ? 'true' : 'false'}
+                      cx="0"
+                      cy={36 + idx * 72}
+                      r="3.2"
+                    />
+                  </>
+                ))
+              }
+            </svg>
+
+            <div class="pb-col pb-col--repos">
+              {
+                repoOrder.map((idx) => {
+                  const route = content.porttools.routes[idx];
+                  return (
+                    <div class="pb-node" data-node-idx={idx} data-active={idx === 0 ? 'true' : 'false'}>
+                      <span class="pb-node__socket" aria-hidden="true"></span>
+                      <div class="pb-node__text">
+                        <strong class="pb-node__repo">{route.project}</strong>
+                        <span class="pb-node__stack">{route.stack}</span>
+                      </div>
+                    </div>
+                  );
+                })
+              }
+            </div>
+          </div>
+
+          <div class="pb-foot">
+            <span>{content.porttools.hint}</span>
+            <a class="plate-inline-btn" href={content.porttools.href} target="_blank" rel="noopener noreferrer">
+              {content.chrome.open}
             </a>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 08: Watchpost (Unified Swiss Draft-First Triage Plate) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="watchpost">
+      <!-- PLATE 07: Watchpost (10-Channel Quiet Hours Radar + Mechanical Draft Hold-Gate) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="watchpost">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.watchpost.plaque}</span>
           <span class="plate-plaque__caption">{content.watchpost.caption}</span>
@@ -439,122 +439,243 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
             watchpost.popcornnn.xyz ↗
           </a>
         </div>
-        <div class="plate-canvas plate-watchpost" data-watchpost-plate data-approved="false">
-          <div class="brief-masthead">
-            <span class="brief-masthead__live">
-              <span class="porttools-dot" aria-hidden="true"></span>
-              <span>{content.watchpost.status}</span>
-            </span>
-            <span>{content.watchpost.platforms}</span>
+        <div class="plate-canvas plate-watchpost-radar" data-watchpost-plate data-approved="false">
+          <div class="wp-radar-pane">
+            <span class="wp-radar-label">{content.watchpost.quietLabel}</span>
+            <canvas class="wp-radar-canvas" id="watchpost-radar-canvas" aria-label={content.watchpost.quietLabel}></canvas>
           </div>
 
-          <div class="watchpost-flow">
-            <div class="watchpost-item">
-              <span class="watchpost-tag">{content.watchpost.channel}</span>
-              <p class="watchpost-line">{content.watchpost.incoming}</p>
+          <div class="wp-gate-pane">
+            <div class="wp-gate-head">
+              <span class="wp-gate-channel">{content.watchpost.channel}</span>
+              <span class="wp-gate-hold">{content.watchpost.holdLabel}</span>
             </div>
-            <div class="watchpost-item watchpost-item--draft">
-              <span class="watchpost-tag watchpost-tag--draft">{content.watchpost.draftLabel}</span>
-              <p class="watchpost-line">{content.watchpost.draftText}</p>
-            </div>
-          </div>
 
-          <div class="brief-foot">
-            <span>{content.watchpost.footNote}</span>
-            <button
-              type="button"
-              class="plate-inline-btn"
-              data-watchpost-approve
-              data-label-default={content.watchpost.approveBtn}
-              data-label-approved={content.watchpost.approvedBtn}
-            >
-              {content.watchpost.approveBtn}
-            </button>
+            <div class="wp-gate-body">
+              <p class="wp-gate-incoming">{content.watchpost.incoming}</p>
+              <div class="wp-gate-draft-box">
+                <p class="wp-gate-draft">{content.watchpost.draft}</p>
+                <span class="wp-rubber-stamp" data-watchpost-stamp aria-hidden="true">
+                  {content.watchpost.approvedStamp}
+                </span>
+              </div>
+            </div>
+
+            <div class="wp-gate-foot">
+              <button
+                type="button"
+                class="plate-inline-btn wp-approve-btn"
+                data-watchpost-approve
+                data-label-default={content.watchpost.approveBtn}
+                data-label-approved={content.watchpost.approvedStamp}
+              >
+                {content.watchpost.approveBtn}
+              </button>
+              <a class="plate-plaque__link" href={content.watchpost.href} target="_blank" rel="noopener noreferrer">
+                {content.chrome.open}
+              </a>
+            </div>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 09: AI Tooling (SpecPack & Personal Skills) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="ai-tooling">
+      <!-- PLATE 08: Daily Brief (3D Layered Swiss Folded Broadsheet Stack) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="brief">
         <div class="plate-plaque">
-          <span class="plate-plaque__title">{content.aiTooling.plaque}</span>
-          <span class="plate-plaque__caption">{content.aiTooling.caption}</span>
+          <span class="plate-plaque__title">{content.brief.plaque}</span>
+          <span class="plate-plaque__caption">{content.brief.caption}</span>
+          <a class="plate-plaque__link" href={content.brief.href} target="_blank" rel="noopener noreferrer">
+            brief.popcornnn.xyz ↗
+          </a>
         </div>
-        <div class="plate-canvas plate-split">
-          <a class="split-half" href={content.aiTooling.specpackHref} target="_blank" rel="noopener noreferrer">
-            <div class="split-half__top">
-              <h2 class="split-half__title">SpecPack</h2>
-              <svg class="swiss-glyph" viewBox="0 0 88 56" fill="none" aria-hidden="true">
-                <rect x="1" y="1" width="54" height="54" stroke="currentColor" stroke-width="1" opacity="0.28" />
-                <rect x="19" y="11" width="54" height="34" stroke="currentColor" stroke-width="1" opacity="0.65" />
-                <line x1="1" y1="28" x2="87" y2="28" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity="0.35" />
-                <circle cx="73" cy="28" r="3.5" fill="var(--accent)" />
-              </svg>
+        <div class="plate-canvas plate-brief-stack" data-brief-stack data-brief-feed={content.brief.feedUrl}>
+          <div class="brief-stage">
+            <!-- Back Sheet 2 -->
+            <div class="broadsheet" data-brief-sheet="2" data-order="2" aria-label={content.brief.archive3Title}>
+              <div class="broadsheet__crease" aria-hidden="true"></div>
+              <div class="broadsheet__head">
+                <span>ARCHIVE EDITION</span>
+                <time>{content.brief.archive3Date}</time>
+              </div>
+              <h3 class="broadsheet__title broadsheet__title--sub">{content.brief.archive3Title}</h3>
+              <div class="broadsheet__cols" aria-hidden="true">
+                <div><span></span><span></span><span></span></div>
+                <div><span></span><span></span><span></span></div>
+                <div><span></span><span></span></div>
+              </div>
             </div>
-            <div class="split-half__foot">
-              <span>{content.aiTooling.specpackDesc}</span>
-              <span class="arrow-shift">↗</span>
+
+            <!-- Mid Sheet 1 -->
+            <div class="broadsheet" data-brief-sheet="1" data-order="1" aria-label={content.brief.archive2Title}>
+              <div class="broadsheet__crease" aria-hidden="true"></div>
+              <div class="broadsheet__head">
+                <span>PREVIOUS ISSUE</span>
+                <time>{content.brief.archive2Date}</time>
+              </div>
+              <h3 class="broadsheet__title broadsheet__title--sub">{content.brief.archive2Title}</h3>
+              <div class="broadsheet__cols" aria-hidden="true">
+                <div><span></span><span></span><span></span></div>
+                <div><span></span><span></span><span></span></div>
+                <div><span></span><span></span></div>
+              </div>
             </div>
-          </a>
-          <a class="split-half" href={content.aiTooling.skillsHref} target="_blank" rel="noopener noreferrer">
-            <div class="split-half__top">
-              <h2 class="split-half__title">Personal Skills</h2>
-              <svg class="swiss-glyph" viewBox="0 0 88 56" fill="none" aria-hidden="true">
-                <circle cx="28" cy="28" r="22" stroke="currentColor" stroke-width="1" opacity="0.28" />
-                <circle cx="52" cy="28" r="22" stroke="currentColor" stroke-width="1" opacity="0.65" />
-                <line x1="6" y1="28" x2="82" y2="28" stroke="currentColor" stroke-width="1" opacity="0.24" />
-                <circle cx="40" cy="28" r="3.5" fill="var(--accent)" />
-              </svg>
+
+            <!-- Front Live Sheet 0 -->
+            <div class="broadsheet broadsheet--live" data-brief-sheet="0" data-order="0">
+              <div class="broadsheet__crease" aria-hidden="true"></div>
+              <div class="broadsheet__head">
+                <span class="brief-masthead__live">
+                  <span class="studio-mark__dot" aria-hidden="true"></span>
+                  <span id="brief-plate-issue">{content.brief.liveTag}</span>
+                </span>
+                <time id="brief-plate-date" datetime={content.brief.fallbackDate}>
+                  {content.brief.fallbackDate}
+                </time>
+              </div>
+              <h2 class="broadsheet__title" id="brief-plate-title">
+                {content.brief.fallbackTitle}
+              </h2>
+              <div class="broadsheet__cols" aria-hidden="true">
+                <div><span></span><span></span><span></span></div>
+                <div><span></span><span></span><span></span></div>
+                <div><span></span><span></span></div>
+              </div>
+              <div class="broadsheet__bottom">
+                <span>DAILY BRIEF · SHANGHAI</span>
+                <a
+                  class="broadsheet__read"
+                  id="brief-plate-link"
+                  href={content.brief.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {content.brief.readLabel} →
+                </a>
+              </div>
             </div>
-            <div class="split-half__foot">
-              <span>{content.aiTooling.skillsDesc}</span>
-              <span class="arrow-shift">↗</span>
+          </div>
+
+          <div class="brief-bar">
+            <span>{content.brief.hint}</span>
+            <div class="brief-bar__actions">
+              <button type="button" class="plate-inline-btn" data-brief-cycle>
+                {content.locale === 'zh' ? '翻阅往期' : 'Next sheet'}
+              </button>
+              <a class="plate-inline-btn" href={content.brief.href} target="_blank" rel="noopener noreferrer">
+                {content.chrome.open}
+              </a>
             </div>
-          </a>
+          </div>
         </div>
       </article>
 
-      <!-- PLATE 10: Utilities (4-Line Museum Index) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="9" data-plate-id="utilities">
+      <!-- PLATE 09: Toolbench (2×3 Animated Swiss Engineering Micro-Blueprints) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="toolbench">
         <div class="plate-plaque">
-          <span class="plate-plaque__title">{content.utilities.plaque}</span>
-          <span class="plate-plaque__caption">{content.utilities.caption}</span>
+          <span class="plate-plaque__title">{content.toolbench.plaque}</span>
+          <span class="plate-plaque__caption">{content.toolbench.caption}</span>
         </div>
-        <div class="plate-canvas plate-utilities">
-          <ul class="util-list">
+        <div class="plate-canvas plate-toolbench">
+          <div class="tb-grid">
             {
-              content.utilities.items.map((item) => (
-                <li class="util-row">
-                  <a class="util-row__main" href={item.href} target="_blank" rel="noopener noreferrer">
-                    <span class="util-row__name">{item.name}</span>
-                    <span class="util-row__gloss">{item.gloss}</span>
+              content.toolbench.items.map((item) => (
+                <div class="tb-cell" data-blueprint={item.id}>
+                  <a class="tb-cell__link" href={item.href} target="_blank" rel="noopener noreferrer">
+                    <div class="tb-schematic" aria-hidden="true">
+                      {item.id === 'specpack' && (
+                        <svg viewBox="0 0 120 64" fill="none">
+                          <polygon class="bp-layer bp-layer--3" points="22,42 60,26 98,42 60,58" stroke="currentColor" stroke-width="1" opacity="0.24" />
+                          <polygon class="bp-layer bp-layer--2" points="22,32 60,16 98,32 60,48" stroke="currentColor" stroke-width="1" opacity="0.48" />
+                          <polygon class="bp-layer bp-layer--1" points="22,22 60,6 98,22 60,38" stroke="currentColor" stroke-width="1.1" />
+                          <circle cx="60" cy="22" r="3" fill="var(--accent)" />
+                        </svg>
+                      )}
+                      {item.id === 'skills' && (
+                        <svg viewBox="0 0 120 64" fill="none">
+                          <circle class="bp-orbit" cx="60" cy="32" r="22" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.45" />
+                          <circle cx="44" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.3" />
+                          <circle cx="76" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.72" />
+                          <line x1="16" y1="32" x2="104" y2="32" stroke="currentColor" stroke-width="0.9" opacity="0.22" />
+                          <circle cx="60" cy="32" r="3.2" fill="var(--accent)" />
+                        </svg>
+                      )}
+                      {item.id === 'linkget' && (
+                        <svg viewBox="0 0 120 64" fill="none">
+                          <path class="bp-flow" d="M 16 14 C 46 14, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
+                          <path class="bp-flow" d="M 16 50 C 46 50, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
+                          <rect x="68" y="14" width="34" height="36" stroke="currentColor" stroke-width="1.1" />
+                          <line x1="75" y1="24" x2="95" y2="24" stroke="currentColor" stroke-width="1" opacity="0.38" />
+                          <line x1="75" y1="31" x2="91" y2="31" stroke="currentColor" stroke-width="1" opacity="0.38" />
+                          <line x1="75" y1="38" x2="87" y2="38" stroke="currentColor" stroke-width="1" opacity="0.38" />
+                          <circle cx="68" cy="32" r="3" fill="var(--accent)" />
+                        </svg>
+                      )}
+                      {item.id === 'feishu' && (
+                        <svg viewBox="0 0 120 64" fill="none">
+                          <rect x="18" y="14" width="28" height="36" stroke="currentColor" stroke-width="1" opacity="0.35" />
+                          <line x1="50" y1="32" x2="70" y2="32" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" />
+                          <rect x="74" y="14" width="28" height="36" stroke="currentColor" stroke-width="1.1" />
+                          <path d="M 80 24 L 84 28 L 80 32" stroke="currentColor" stroke-width="1" />
+                          <line x1="87" y1="28" x2="96" y2="28" stroke="currentColor" stroke-width="1" />
+                          <line x1="80" y1="38" x2="96" y2="38" stroke="currentColor" stroke-width="1" opacity="0.4" />
+                          <circle class="bp-dot-slide" cx="60" cy="32" r="3" fill="var(--accent)" />
+                        </svg>
+                      )}
+                      {item.id === 'photosearch' && (
+                        <svg viewBox="0 0 120 64" fill="none">
+                          <rect x="24" y="12" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
+                          <rect x="50" y="12" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
+                          <rect x="76" y="12" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
+                          <rect x="24" y="34" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
+                          <rect x="50" y="34" width="20" height="16" stroke="currentColor" stroke-width="1.1" />
+                          <rect x="76" y="34" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
+                          <circle class="bp-reticle" cx="60" cy="42" r="3" fill="var(--accent)" />
+                        </svg>
+                      )}
+                      {item.id === 'homebrew' && (
+                        <svg viewBox="0 0 120 64" fill="none">
+                          <line x1="22" y1="18" x2="98" y2="18" stroke="currentColor" stroke-width="1.1" />
+                          <line x1="36" y1="18" x2="36" y2="42" stroke="currentColor" stroke-width="1" opacity="0.4" />
+                          <line x1="60" y1="18" x2="60" y2="42" stroke="currentColor" stroke-width="1.1" />
+                          <line x1="84" y1="18" x2="84" y2="42" stroke="currentColor" stroke-width="1" opacity="0.4" />
+                          <rect x="30" y="42" width="12" height="10" stroke="currentColor" stroke-width="1" opacity="0.45" />
+                          <rect x="54" y="42" width="12" height="10" stroke="currentColor" stroke-width="1.1" />
+                          <rect x="78" y="42" width="12" height="10" stroke="currentColor" stroke-width="1" opacity="0.45" />
+                          <circle cx="60" cy="18" r="3" fill="var(--accent)" />
+                        </svg>
+                      )}
+                    </div>
+
+                    <div class="tb-meta">
+                      <div class="tb-title-row">
+                        <strong class="tb-name">{item.name}</strong>
+                        <span class="arrow-shift">↗</span>
+                      </div>
+                      <p class="tb-gloss">{item.gloss}</p>
+                    </div>
                   </a>
-                  <div class="util-row__actions">
-                    {item.installCmd && (
-                      <button
-                        type="button"
-                        class="util-copy-btn"
-                        data-copy-brew={item.installCmd}
-                        data-label-default={content.chrome.copyBrew}
-                        data-label-copied={content.chrome.copied}
-                        title={item.installCmd}
-                      >
-                        {content.chrome.copyBrew}
-                      </button>
-                    )}
-                    <a class="util-arrow" href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
-                      ↗
-                    </a>
-                  </div>
-                </li>
+
+                  {item.installCmd && (
+                    <button
+                      type="button"
+                      class="util-copy-btn tb-brew-btn"
+                      data-copy-brew={item.installCmd}
+                      data-label-default={content.chrome.copyBrew}
+                      data-label-copied={content.chrome.copied}
+                      title={item.installCmd}
+                    >
+                      {content.chrome.copyBrew}
+                    </button>
+                  )}
+                </div>
               ))
             }
-          </ul>
+          </div>
         </div>
       </article>
 
-      <!-- PLATE 11: Colophon / Contact -->
-      <article class="plate-unit plate-unit--narrow" data-plate-index="10" data-plate-id="contact">
+      <!-- PLATE 10: Colophon / Contact -->
+      <article class="plate-unit plate-unit--narrow" data-plate-index="9" data-plate-id="contact">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.colophon.plaque}</span>
         </div>
@@ -606,7 +727,7 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
 </div>
 
 <footer class="museum-footbar" aria-hidden="true">
-  <span class="museum-footbar__counter" data-plate-counter>01 / 11</span>
+  <span class="museum-footbar__counter" data-plate-counter>01 / {totalPlates}</span>
   <span>{content.chrome.scrollHint}</span>
 </footer>
 

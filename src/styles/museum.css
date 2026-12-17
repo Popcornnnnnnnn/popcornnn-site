@@ -7,15 +7,13 @@
 :root {
   --wall: #ededed;
   --plate: #ffffff;
-  --plate-paper: #faf8f4;
-  --plate-ink: #111111;
+  --plate-paper: #faf9f6;
   --ink: #0a0a0a;
   --ink-2: #525252;
   --muted: #8a8a8a;
   --hairline: rgba(10, 10, 10, 0.11);
   --hairline-strong: rgba(10, 10, 10, 0.24);
   --accent: #ff4400;
-  --accent-soft: #ffea00;
   --green: #16a34a;
 
   --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, sans-serif;
@@ -24,7 +22,7 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Gallery plate geometry */
-  --plate-h: min(64vh, 38rem);
+  --plate-h: min(65vh, 38.5rem);
   --plate-w: min(74vw, 62rem);
   --plate-gap: clamp(1rem, 2.2vw, 2rem);
   --ease-museum: cubic-bezier(0.16, 1, 0.3, 1);
@@ -75,7 +73,7 @@ body::after {
   outline-offset: 3px;
 }
 
-/* ---------------- Quiet Top Museum Chrome & Ruler Scrubber ---------------- */
+/* ---------------- Quiet Top Museum Chrome & Vernier Ruler Scrubber ---------------- */
 .museum-topbar {
   position: fixed;
   top: 0;
@@ -147,7 +145,6 @@ body::after {
   color: var(--ink);
 }
 
-/* Rauno-inspired minimalist Vernier Ruler Tick-Scrubber */
 .ruler-wrap {
   position: relative;
   display: inline-flex;
@@ -222,7 +219,6 @@ body::after {
 .rail-scroll-spacer {
   position: relative;
   width: 100%;
-  /* Height dynamically calibrated in museum-rail.ts on desktop */
   height: 100vh;
 }
 
@@ -239,11 +235,12 @@ body::after {
   display: flex;
   align-items: flex-end;
   gap: var(--plate-gap);
-  padding-inline: calc((100vw - var(--plate-w)) / 2);
+  /* Opening frame shows Plate 01 flush-left + Plate 02 spinning 3D iPhone peeking immediately */
+  padding-left: clamp(2rem, 5.2vw, 4.75rem);
+  padding-right: calc((100vw - min(44vw, 34rem)) / 2);
   will-change: transform;
 }
 
-/* Individual Exhibition Plate */
 .plate-unit {
   flex: 0 0 auto;
   display: flex;
@@ -255,16 +252,20 @@ body::after {
   will-change: transform, opacity;
 }
 
-.plate-unit--standard {
-  width: var(--plate-w);
+.plate-unit--intro-narrow {
+  width: min(46vw, 40rem);
 }
 
-.plate-unit--narrow {
-  width: min(44vw, 34rem);
+.plate-unit--hero-wide {
+  width: min(64vw, 54rem);
 }
 
 .plate-unit--medium {
   width: min(58vw, 48rem);
+}
+
+.plate-unit--narrow {
+  width: min(44vw, 34rem);
 }
 
 .plate-plaque {
@@ -281,18 +282,23 @@ body::after {
 
 .plate-plaque__title {
   font-weight: 500;
-  color: #555555;
+  color: #444444;
+  white-space: nowrap;
 }
 
 .plate-plaque__caption {
   color: var(--muted);
   font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .plate-plaque__link {
   color: var(--muted);
   text-decoration: none;
   font-size: 0.74rem;
+  white-space: nowrap;
   transition: color 160ms ease;
 }
 
@@ -300,7 +306,7 @@ body::after {
   color: var(--ink);
 }
 
-/* Crisp 0px-radius Swiss museum poster plate with multi-layer archival card-stock shadow */
+/* Crisp 0px-radius Swiss museum poster plate with archival card-stock shadow */
 .plate-canvas {
   position: relative;
   width: 100%;
@@ -316,17 +322,101 @@ body::after {
     0 20px 44px -28px rgba(10, 10, 10, 0.14);
 }
 
-.plate-canvas--ink {
-  background: var(--plate-ink);
-  color: #f4f4f2;
-  border-color: transparent;
+/* Shared minimalist button & indicator primitives */
+.plate-inline-btn {
+  appearance: none;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  padding: 0.34rem 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
-.plate-canvas--paper {
-  background: var(--plate-paper);
+.plate-inline-btn:hover,
+.plate-inline-btn[data-active='true'] {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
 }
 
-/* Bottom subtle status bar (desktop) */
+.util-copy-btn {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  padding: 0.28rem 0.56rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.util-copy-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.util-copy-btn[data-copied='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.porttools-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 9999px;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.brief-masthead__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.stage-telemetry {
+  position: absolute;
+  top: 1.15rem;
+  left: 1.25rem;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 1.15rem;
+  left: 1.25rem;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.stage-controls {
+  position: absolute;
+  bottom: 1.05rem;
+  right: 1.15rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
 .museum-footbar {
   position: fixed;
   bottom: 0;
@@ -350,25 +440,25 @@ body::after {
   color: var(--ink-2);
 }
 
-/* ---------------- PLATE 01: Intro Monograph ---------------- */
+/* ---------------- PLATE 01: Compact Intro Monograph ---------------- */
 .plate-intro {
   display: flex;
   align-items: center;
-  padding: clamp(2rem, 4.5vw, 4.25rem);
+  padding: clamp(1.85rem, 3.6vw, 3.25rem);
   isolation: isolate;
 }
 
 .plate-intro__orb {
   position: absolute;
-  right: clamp(-3rem, 3vw, 4.5rem);
+  right: clamp(-3.5rem, -1vw, 1.5rem);
   top: 50%;
   transform: translate3d(
     calc(var(--px, 0px) + var(--mag-x, 0px)),
     calc(-50% + var(--mag-y, 0px)),
     0
   );
-  width: min(46vh, 27rem);
-  height: min(46vh, 27rem);
+  width: min(40vh, 22rem);
+  height: min(40vh, 22rem);
   border-radius: 9999px;
   background: radial-gradient(circle at 36% 32%, #ff5a1f 0%, var(--accent) 56%, #e63b00 100%);
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
@@ -391,7 +481,7 @@ body::after {
 .plate-intro__cross::after {
   content: '';
   position: absolute;
-  background: rgba(10, 10, 10, 0.55);
+  background: rgba(10, 10, 10, 0.48);
 }
 
 .plate-intro__cross::before {
@@ -415,9 +505,9 @@ body::after {
   z-index: 2;
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(1.9rem, 3.6vw, 3.35rem);
+  font-size: clamp(1.75rem, 2.95vw, 2.75rem);
   font-weight: 450;
-  line-height: 1.18;
+  line-height: 1.2;
   letter-spacing: -0.032em;
   color: var(--ink);
   transform: translate3d(var(--px, 0px), 0, 0);
@@ -432,9 +522,9 @@ body::after {
 }
 
 :lang(zh) .plate-intro__heading {
-  font-size: clamp(1.75rem, 3.35vw, 3.1rem);
+  font-size: clamp(1.65rem, 2.75vw, 2.55rem);
   font-weight: 500;
-  line-height: 1.28;
+  line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
@@ -454,533 +544,14 @@ body::after {
 }
 
 .plate-intro__line:nth-child(2) {
-  padding-left: clamp(1.25rem, 2.8vw, 2.75rem);
+  padding-left: clamp(1rem, 2.1vw, 2.1rem);
 }
+
 .plate-intro__line:nth-child(4) {
-  padding-left: clamp(1.6rem, 3.4vw, 3.4rem);
-}
-.plate-intro__line:nth-child(6) {
-  padding-left: clamp(2rem, 4vw, 4rem);
+  padding-left: clamp(1.3rem, 2.6vw, 2.6rem);
 }
 
-/* ---------------- PLATE 02: Earprint (Unified Pure-White Light Specimen) ---------------- */
-.plate-earprint {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(1.25rem, 3vw, 3rem);
-  background: var(--plate);
-  padding: clamp(1.75rem, 3.6vw, 3.25rem);
-  cursor: pointer;
-}
-
-.earprint-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.earprint-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4vw, 3.4rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.96;
-  color: var(--ink);
-}
-
-.earprint-sub {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--ink-2);
-  max-width: 24ch;
-}
-
-.earprint-finishes {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-top: 0.25rem;
-}
-
-.finish-dot {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  border: 1px solid rgba(10, 10, 10, 0.16);
-  padding: 0;
-  cursor: pointer;
-  transition: transform 180ms var(--ease-museum), box-shadow 180ms ease;
-}
-
-.finish-dot--purple {
-  background: linear-gradient(135deg, #3c1f70 0%, #7d52c9 55%, #b694f2 100%);
-}
-
-.finish-dot--holo {
-  background: linear-gradient(135deg, #b8f2e6 0%, #e4d4ff 52%, #ffd6e8 100%);
-}
-
-.finish-dot--gold {
-  background: linear-gradient(135deg, #b88b2e 0%, #f1d687 55%, #d6a944 100%);
-}
-
-.finish-dot[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--ink);
-  transform: scale(1.06);
-}
-
-.earprint-actions {
-  margin-top: 0.4rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.earprint-slab-stage {
-  position: relative;
-  height: calc(var(--plate-h) - clamp(3.4rem, 6.2vw, 5.2rem));
-  aspect-ratio: 380 / 670;
-  perspective: 1150px;
-  transform: translate3d(var(--px, 0px), 0, 0);
-  will-change: transform;
-}
-
-.earprint-slab {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--tilt-y, 0deg) + var(--flip-y, 0deg)));
-  transition: transform 640ms cubic-bezier(0.22, 1.08, 0.36, 1);
-  will-change: transform;
-}
-
-.earprint-slab.is-tilting {
-  transition: transform 90ms linear;
-}
-
-.plate-earprint[data-flipped='true'] .earprint-slab {
-  --flip-y: 180deg;
-}
-
-.earprint-slab__face {
-  position: absolute;
-  inset: 0;
-  border-radius: 18px;
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  background: linear-gradient(180deg, #fcfcfd 0%, #f3f4f7 100%);
-  box-shadow:
-    0 0 0 1px rgba(10, 10, 10, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 24px 48px -22px rgba(24, 14, 52, 0.28),
-    0 6px 14px -8px rgba(10, 10, 10, 0.12);
-}
-
-/* Vector Retina PSA Slab Front */
-.earprint-slab__front {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.7rem;
-}
-
-.psa-header {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.5rem;
-  align-items: center;
-  padding: 0.52rem 0.65rem;
-  border-radius: 10px;
-  border: 1px solid rgba(59, 37, 99, 0.22);
-  background: #ffffff;
-}
-
-.psa-header__left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.16rem;
-  min-width: 0;
-}
-
-.psa-header__kicker {
-  font-family: var(--font-mono);
-  font-size: 0.46rem;
-  letter-spacing: 0.09em;
-  color: #5b3b8c;
-  font-weight: 600;
-}
-
-.psa-header__model {
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.psa-barcode-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.45rem;
-  color: var(--muted);
-}
-
-.psa-barcode {
-  width: 3.1rem;
-  height: 0.52rem;
-  color: #1f1f24;
-  flex-shrink: 0;
-}
-
-.psa-header__grade {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-left: 0.55rem;
-  border-left: 1px solid rgba(10, 10, 10, 0.08);
-  line-height: 1;
-}
-
-.psa-grade__label {
-  font-family: var(--font-mono);
-  font-size: 0.42rem;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.psa-grade__num {
-  font-family: var(--font-display);
-  font-size: 1.32rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  margin-block: 0.08rem;
-  background: linear-gradient(135deg, #2d1854 0%, #6d3cc7 55%, #9a6bf0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.psa-grade__tier {
-  font-family: var(--font-mono);
-  font-size: 0.42rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #4b2d7f;
-}
-
-/* Foil Metallic Inner Card — Default: Deep Purple (400h+) */
-.psa-foil-card {
-  position: relative;
-  flex: 1;
-  border-radius: 12px;
-  padding: 0.85rem 0.9rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: #ffffff;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.028) 0px,
-      rgba(255, 255, 255, 0.028) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    radial-gradient(circle at 24% 18%, rgba(196, 160, 255, 0.42), transparent 52%),
-    radial-gradient(circle at 82% 84%, rgba(124, 58, 237, 0.38), transparent 55%),
-    linear-gradient(148deg, #261447 0%, #4c2882 46%, #7447b8 84%, #351b61 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  transition: background 320ms ease, color 220ms ease;
-}
-
-.plate-earprint[data-finish='holo'] .psa-foil-card {
-  color: #16151d;
-  background:
-    radial-gradient(circle at 22% 24%, rgba(167, 243, 208, 0.72), transparent 55%),
-    radial-gradient(circle at 80% 30%, rgba(196, 181, 253, 0.82), transparent 55%),
-    radial-gradient(circle at 60% 88%, rgba(254, 215, 170, 0.78), transparent 55%),
-    linear-gradient(145deg, #eff6ff 0%, #f5ebff 52%, #fff1f2 100%);
-}
-
-.plate-earprint[data-finish='gold'] .psa-foil-card {
-  color: #1a1508;
-  background:
-    conic-gradient(from 210deg at 50% 45%, #d6aa42, #f8e5a0, #c8972c, #f4db8d, #d6aa42);
-}
-
-.psa-foil__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.09em;
-}
-
-.psa-foil__badge {
-  padding: 0.2rem 0.48rem;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.26);
-  backdrop-filter: blur(6px);
-  font-weight: 600;
-}
-
-.plate-earprint[data-finish='holo'] .psa-foil__badge,
-.plate-earprint[data-finish='gold'] .psa-foil__badge {
-  background: rgba(20, 20, 24, 0.1);
-}
-
-.psa-foil__id {
-  opacity: 0.72;
-}
-
-.psa-airpods-cutout {
-  width: 78%;
-  max-width: 11.5rem;
-  height: auto;
-  margin: auto;
-  display: block;
-  object-fit: contain;
-  filter: drop-shadow(0 18px 24px rgba(18, 8, 42, 0.42));
-  transition: transform 280ms var(--ease-museum);
-}
-
-.plate-earprint:hover .psa-airpods-cutout {
-  transform: scale(1.04) translateY(-2px);
-}
-
-.plate-earprint[data-finish='holo'] .psa-airpods-cutout,
-.plate-earprint[data-finish='gold'] .psa-airpods-cutout {
-  filter: drop-shadow(0 14px 20px rgba(15, 15, 22, 0.2));
-}
-
-.psa-foil__bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-}
-
-.psa-foil__sub {
-  font-size: 0.64rem;
-  font-weight: 500;
-  opacity: 0.84;
-}
-
-.psa-foil__hours {
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
-}
-
-.psa-foil__meta {
-  margin-top: 0.2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  opacity: 0.75;
-}
-
-.psa-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 0.3rem;
-  font-family: var(--font-mono);
-  font-size: 0.48rem;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
-
-.psa-seal {
-  width: 1.15rem;
-  height: 1.15rem;
-  border-radius: 9999px;
-  background: conic-gradient(from 0deg, #a78bfa, #38bdf8, #34d399, #fbbf24, #f472b6, #a78bfa);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
-  flex-shrink: 0;
-}
-
-/* Vector Retina Grading Certificate Back */
-.earprint-slab__back {
-  transform: rotateY(180deg);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.05rem;
-  background: #ffffff;
-}
-
-.cert-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.cert-kicker {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.46rem;
-  letter-spacing: 0.09em;
-  color: #5b3b8c;
-  font-weight: 600;
-}
-
-.cert-title {
-  display: block;
-  margin-top: 0.2rem;
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.cert-grade-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid rgba(91, 59, 140, 0.28);
-  border-radius: 8px;
-  line-height: 1;
-}
-
-.cert-grade-box span {
-  font-family: var(--font-mono);
-  font-size: 0.4rem;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.cert-grade-box strong {
-  margin-top: 0.1rem;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: #4c2882;
-}
-
-.cert-grid {
-  margin: auto 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.85rem 0.75rem;
-}
-
-.cert-grid dt {
-  font-family: var(--font-mono);
-  font-size: 0.45rem;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.cert-grid dd {
-  margin: 0.16rem 0 0;
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.cert-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--hairline);
-}
-
-.cert-barcode {
-  height: 0.9rem;
-  width: auto;
-  color: var(--ink);
-  opacity: 0.82;
-}
-
-.earprint-slab__glare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--glare-o, 0);
-  background: radial-gradient(
-    circle at var(--glare-x, 50%) var(--glare-y, 30%),
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(255, 255, 255, 0.16) 28%,
-    rgba(255, 255, 255, 0) 64%
-  );
-  mix-blend-mode: soft-light;
-  transition: opacity 260ms ease;
-}
-
-.plate-inline-btn {
-  appearance: none;
-  border: 1px solid var(--hairline-strong);
-  background: #ffffff;
-  color: var(--ink);
-  padding: 0.36rem 0.8rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.plate-inline-btn:hover {
-  background: var(--ink);
-  color: #ffffff;
-  border-color: var(--ink);
-}
-
-.plate-inline-btn[data-active='true'] {
-  background: var(--ink);
-  color: #ffffff;
-  border-color: var(--ink);
-}
-
-.plate-corner-btn {
-  position: absolute;
-  bottom: 1.15rem;
-  right: 1.15rem;
-  z-index: 4;
-  appearance: none;
-  border: 1px solid var(--hairline-strong);
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--ink);
-  padding: 0.38rem 0.8rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-
-.plate-corner-btn:hover {
-  background: var(--ink);
-  color: #ffffff;
-  border-color: var(--ink);
-}
-
-/* ---------------- PLATE 03: Phone 3D UI Studio (Unified Pure-White Daylight 3D) ---------------- */
+/* ---------------- PLATE 02: Phone 3D UI Studio (Lead Hero 360° Stage) ---------------- */
 .plate-phone3d {
   background: var(--plate);
   display: grid;
@@ -992,103 +563,84 @@ body::after {
   height: 100%;
   display: block;
   cursor: grab;
+  touch-action: none;
 }
 
 .phone3d-canvas:active {
   cursor: grabbing;
 }
 
-.phone3d-hint {
-  position: absolute;
-  bottom: 1.15rem;
-  left: 1.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.phone3d-controls {
-  position: absolute;
-  bottom: 1.05rem;
-  right: 1.15rem;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-/* ---------------- PLATE 04: Daily Brief (Live Editorial Broadsheet) ---------------- */
-.plate-brief {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(1.75rem, 3.6vw, 3.25rem);
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.brief-masthead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--hairline-strong);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.brief-masthead__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.brief-headline {
-  margin: auto 0;
-  padding-block: 1.5rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 3.4vw, 3.25rem);
-  font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: -0.022em;
-  color: var(--ink);
-  max-width: 24ch;
-  transform: translate3d(var(--px, 0px), 0, 0);
-  will-change: transform;
-  transition: color 180ms ease;
-}
-
-:lang(zh) .brief-headline {
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-
-.plate-brief:hover .brief-headline {
-  color: var(--accent);
-}
-
-.brief-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 1px solid var(--hairline);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-2);
-}
-
-/* ---------------- PLATE 05: WeChat MCP (Interactive Protocol Specimen) ---------------- */
-.plate-mcp {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(1.75rem, 3.6vw, 3.25rem);
+/* ---------------- PLATE 03: Earprint (3D AirPods Max Specimen + Polar Scale) ---------------- */
+.plate-earprint-3d {
   background: var(--plate);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.earprint-polar {
+  position: absolute;
+  width: min(76%, calc(var(--plate-h) * 0.84));
+  height: min(76%, calc(var(--plate-h) * 0.84));
+  color: var(--ink);
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.polar-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+}
+
+.polar-label--accent {
+  fill: var(--accent);
+  font-weight: 600;
+}
+
+.earprint-3d-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.earprint-3d-canvas:active {
+  cursor: grabbing;
+}
+
+/* ---------------- PLATE 04: WeChat MCP (SQLCipher 4 Optical X-Ray Loupe) ---------------- */
+.plate-mcp-loupe {
+  display: flex;
+  flex-direction: column;
+  background: var(--plate);
+}
+
+.mcp-top,
+.mcp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.9rem 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+
+.mcp-top {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mcp-foot {
+  border-top: 1px solid var(--hairline);
 }
 
 .mcp-repo-stats {
@@ -1096,123 +648,105 @@ body::after {
   color: var(--ink);
 }
 
-.mcp-body {
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
+.mcp-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: var(--plate);
 }
 
-.mcp-tabs {
+.mcp-loupe-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.mcp-hint {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mcp-foot__right {
   display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.mcp-tab {
-  appearance: none;
-  border: 1px solid var(--hairline-strong);
-  background: transparent;
-  padding: 0.34rem 0.78rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.mcp-tab:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.mcp-tab[aria-selected='true'] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #ffffff;
-}
-
-.mcp-console {
-  padding-left: 1rem;
-  border-left: 1.5px solid var(--hairline-strong);
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.mcp-console__line {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-}
-
-.mcp-console__arrow {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--accent);
+  align-items: center;
+  gap: 0.5rem;
   flex-shrink: 0;
 }
 
-.mcp-console__arrow--ok {
-  color: var(--green);
-}
-
-.mcp-console__call code {
-  font-family: var(--font-mono);
-  font-size: clamp(0.84rem, 1.35vw, 1.04rem);
-  color: var(--ink);
-  word-break: break-word;
-}
-
-.mcp-console__res {
-  font-family: var(--font-sans);
-  font-size: clamp(0.95rem, 1.5vw, 1.18rem);
-  font-weight: 450;
-  line-height: 1.4;
-  color: var(--ink-2);
-}
-
-.mcp-console__latency {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* ---------------- PLATE 06: WordTail (Live Ghost-Text Typography Plate) ---------------- */
-.plate-wordtail {
+/* ---------------- PLATE 05: WordTail (Mechanical Keycap Matrix + Live Typing) ---------------- */
+.plate-wordtail-mech {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(1.75rem, 3.6vw, 3.25rem);
-  cursor: pointer;
+  padding: 1.15rem 1.5rem 1.1rem;
+  gap: 0.95rem;
+  background: var(--plate);
 }
 
-.wordtail-editor {
-  margin: auto 0;
+.wt-top,
+.wt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.wt-top {
+  color: var(--ink-2);
+}
+
+.wt-hint {
+  color: var(--muted);
+}
+
+.wt-editor-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--hairline);
+  background: #fbfbfa;
+  min-height: 4.5rem;
+}
+
+.wt-editor-line {
   font-family: var(--font-sans);
-  font-size: clamp(1.65rem, 3.1vw, 2.85rem);
+  font-size: clamp(1.08rem, 1.75vw, 1.48rem);
   font-weight: 450;
-  line-height: 1.28;
-  letter-spacing: -0.028em;
+  line-height: 1.35;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+}
+
+.wt-input {
+  outline: none;
   color: var(--ink);
 }
 
 .wordtail-caret {
   display: inline-block;
   width: 2px;
-  height: 0.95em;
-  vertical-align: -0.1em;
+  height: 0.96em;
+  vertical-align: -0.12em;
   margin-inline: 1px;
   background: var(--accent);
   animation: caret-blink 1.1s steps(1) infinite;
 }
 
 .wordtail-ghost {
-  color: rgba(10, 10, 10, 0.25);
-  transition: color 220ms ease;
+  color: rgba(10, 10, 10, 0.28);
+  transition: color 200ms ease;
 }
 
 .wordtail-ghost.is-accepted {
@@ -1225,316 +759,756 @@ body::after {
   }
 }
 
-.wordtail-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.wordtail-key {
-  padding: 0.2rem 0.5rem;
-  border: 1px solid var(--hairline-strong);
-  color: var(--ink);
-  font-size: 0.68rem;
-}
-
-/* ---------------- PLATE 06: Port Tools (Dieter Rams Socket Plate) ---------------- */
-.plate-porttools {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(1.5rem, 3vw, 2.75rem);
-}
-
-.porttools-list {
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--hairline);
-}
-
-.porttools-row {
+.wt-tab-pill {
   appearance: none;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  background: transparent;
-  width: 100%;
-  padding: 1.15rem 0.25rem;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 1.1rem;
-  text-align: left;
-  cursor: pointer;
-  color: var(--ink);
-  transition: background-color 150ms ease, padding-left 200ms var(--ease-museum);
-}
-
-.porttools-row:hover,
-.porttools-row[aria-expanded='true'] {
-  background: rgba(10, 10, 10, 0.025);
-  padding-left: 0.65rem;
-}
-
-.porttools-port {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.porttools-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: var(--green);
-}
-
-.porttools-name {
-  font-size: 1.05rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-
-.porttools-meta {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--muted);
-}
-
-.porttools-row[aria-expanded='true'] .porttools-meta {
+  border: 1px solid var(--accent);
+  background: #ffffff;
   color: var(--accent);
-}
-
-/* ---------------- PLATE 07: Watchpost (Unified Pure-White Triage Plate) ---------------- */
-.plate-watchpost {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(1.75rem, 3.6vw, 3.25rem);
-  background: var(--plate);
-}
-
-.watchpost-flow {
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.watchpost-item {
-  padding-left: 1rem;
-  border-left: 1.5px solid var(--hairline-strong);
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.watchpost-item--draft {
-  border-left-color: var(--accent);
-  transition: border-color 220ms ease;
-}
-
-.plate-watchpost[data-approved='true'] .watchpost-item--draft {
-  border-left-color: var(--green);
-}
-
-.watchpost-tag {
+  padding: 0.34rem 0.62rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.watchpost-tag--draft {
-  color: var(--accent);
-  transition: color 220ms ease;
-}
-
-.plate-watchpost[data-approved='true'] .watchpost-tag--draft {
-  color: var(--green);
-}
-
-.watchpost-line {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: clamp(1.15rem, 2vw, 1.55rem);
-  font-weight: 450;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-/* ---------------- PLATE 08: AI Tooling (Swiss Typographic Split Poster) ---------------- */
-.plate-split {
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-}
-
-.split-half {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-  text-decoration: none;
-  color: var(--ink);
-  transition: background-color 180ms ease;
-}
-
-.split-half + .split-half {
-  border-top: 1px solid var(--hairline);
-}
-
-.split-half:hover {
-  background: #f7f7f5;
-}
-
-.split-half__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.swiss-glyph {
-  width: 5.2rem;
-  height: 3.3rem;
-  flex-shrink: 0;
-  color: var(--ink);
-  transition: transform 360ms var(--ease-museum);
-}
-
-.split-half:hover .swiss-glyph {
-  transform: translateX(-3px);
-}
-
-.arrow-shift {
-  display: inline-block;
-  transition: transform 240ms var(--ease-museum), color 180ms ease;
-}
-
-.split-half:hover .arrow-shift {
-  transform: translate(3px, -3px);
-  color: var(--accent);
-}
-
-.split-half__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
 }
 
-.split-half__foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.875rem;
-  color: var(--ink-2);
+.wt-tab-pill:hover,
+.wt-tab-pill:active,
+.wt-tab-pill.is-lit,
+.wt-tab-pill.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  transform: translateY(1px);
 }
 
-/* ---------------- PLATE 09: CLI & Homebrew Utilities (5-Line Museum Index) ---------------- */
-.plate-utilities {
+/* Sculpted Dieter Rams / Teenage Engineering 60% white mechanical keycap matrix */
+.wt-keyboard {
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(1.25rem, 2.8vw, 2.5rem);
+  gap: 0.5rem;
+  padding: 1.05rem 1.05rem;
+  border: 1px solid var(--hairline);
+  background: #f5f5f3;
 }
 
-.util-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--hairline);
-}
-
-.util-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  padding-block: clamp(0.7rem, 1.5vh, 1.05rem);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.util-row__main {
+.wt-keyrow {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
-  text-decoration: none;
-  color: inherit;
+  gap: 0.42rem;
+  width: 100%;
 }
 
-.util-row__name {
-  font-size: 0.95rem;
-  font-weight: 550;
-  letter-spacing: -0.015em;
-  color: var(--ink);
+.wt-keycap {
+  appearance: none;
+  flex: 1;
+  height: clamp(2.55rem, 6.2vh, 3.55rem);
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) calc(var(--heat, 0) * 24%), #ffffff);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 rgba(10, 10, 10, 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
-.util-row__main:hover .util-row__name {
+.wt-keycap--tab {
+  flex: 1.55;
+  border-color: rgba(255, 68, 0, 0.42);
   color: var(--accent);
 }
 
-.util-row__gloss {
-  font-size: 0.78rem;
+.wt-keycap--enter {
+  flex: 1.6;
+}
+
+.wt-keycap--space {
+  flex: 3.1;
+}
+
+.wt-keycap:hover {
+  border-color: rgba(10, 10, 10, 0.35);
+  color: var(--ink);
+}
+
+.wt-keycap.is-pressed,
+.wt-keycap.is-lit,
+.wt-keycap.is-active,
+.wt-keycap[data-lit='true'],
+.wt-keycap[data-active='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  transform: translateY(2px);
+  box-shadow: 0 0 0 rgba(10, 10, 10, 0);
+}
+
+/* ---------------- PLATE 06: Port Tools (Modular Localhost Patch-Bay) ---------------- */
+.plate-patchbay {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.05rem 1.4rem;
+  gap: 0.85rem;
+  background: var(--plate);
+}
+
+.pb-readout,
+.pb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
   color: var(--muted);
+}
+
+.pb-readout {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pb-readout__host {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.pb-readout__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-matrix {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(7.2rem, 0.72fr) minmax(6rem, 1fr) minmax(10.5rem, 1fr);
+  align-items: stretch;
+  gap: 0;
+  padding-block: 0.25rem;
+}
+
+.pb-col {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pb-jack {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: #fbfbfa;
+  height: 100%;
+  min-height: 3.1rem;
+  padding: 0 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  cursor: pointer;
+  color: var(--ink-2);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.pb-jack:hover {
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+}
+
+.pb-jack[aria-pressed='true'],
+.pb-jack.is-active {
+  border-color: var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.pb-jack__port {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-jack__socket,
+.pb-node__socket {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(10, 10, 10, 0.35);
+  background: #ffffff;
+  flex-shrink: 0;
+  position: relative;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.pb-jack[aria-pressed='true'] .pb-jack__socket,
+.pb-jack.is-active .pb-jack__socket,
+.pb-node[data-active='true'] .pb-node__socket,
+.pb-node.is-active .pb-node__socket {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 68, 0, 0.14);
+}
+
+.pb-cables {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.pb-cable {
+  stroke: rgba(10, 10, 10, 0.14);
+  stroke-width: 1.25;
+  transition: stroke 180ms ease, stroke-width 180ms ease;
+}
+
+.pb-cable[data-active='true'],
+.pb-cable.is-active {
+  stroke: var(--accent);
+  stroke-width: 1.9;
+}
+
+.pb-packet {
+  fill: rgba(10, 10, 10, 0.25);
+  transition: fill 180ms ease, opacity 180ms ease;
+}
+
+.pb-packet[data-active='true'],
+.pb-packet.is-active {
+  fill: var(--accent);
+}
+
+.pb-node {
+  height: 100%;
+  min-height: 3.1rem;
+  border: 1px solid var(--hairline);
+  background: #ffffff;
+  padding: 0 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.pb-node[data-active='true'],
+.pb-node.is-active {
+  border-color: var(--ink);
+  background: #fbfbfa;
+}
+
+.pb-node__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.pb-node__repo {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.util-row__actions {
+.pb-node__stack {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+
+.pb-foot {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--hairline);
+}
+
+/* ---------------- PLATE 07: Watchpost (10-Channel Radar + Mechanical Hold-Gate) ---------------- */
+.plate-watchpost-radar {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: var(--plate);
+}
+
+.wp-radar-pane {
+  position: relative;
+  border-right: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: #fcfcfb;
+}
+
+.wp-radar-label {
+  position: absolute;
+  top: 1rem;
+  left: 1.15rem;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.wp-radar-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wp-gate-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem 1.4rem;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.wp-gate-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+}
+
+.wp-gate-channel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.wp-gate-hold {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  transition: color 200ms ease;
+}
+
+.plate-watchpost-radar[data-approved='true'] .wp-gate-hold {
+  color: var(--green);
+}
+
+.wp-gate-body {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wp-gate-incoming {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+  padding-left: 0.75rem;
+  border-left: 1.5px solid var(--hairline-strong);
+}
+
+.wp-gate-draft-box {
+  position: relative;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--hairline-strong);
+  background: #faf9f6;
+}
+
+.wp-gate-draft {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.wp-rubber-stamp {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.55rem;
+  padding: 0.18rem 0.48rem;
+  border: 1.8px solid var(--green);
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  transform: rotate(-11deg) scale(1.65);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 320ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.plate-watchpost-radar[data-approved='true'] .wp-rubber-stamp,
+.wp-rubber-stamp.is-stamped {
+  opacity: 1;
+  transform: rotate(-8deg) scale(1);
+}
+
+.wp-gate-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--hairline);
+}
+
+/* ---------------- PLATE 08: Daily Brief (3D Layered Swiss Broadsheet Stack) ---------------- */
+.plate-brief-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem 1.45rem 1.05rem;
+  background: var(--plate);
+}
+
+.brief-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  cursor: pointer;
+}
+
+.broadsheet {
+  position: absolute;
+  width: min(86%, 32rem);
+  height: min(86%, 24rem);
+  background: var(--plate-paper);
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  padding: 1.25rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow:
+    0 1px 2px rgba(10, 10, 10, 0.05),
+    0 18px 34px -22px rgba(10, 10, 10, 0.22);
+  transition:
+    transform 460ms var(--ease-museum),
+    opacity 320ms ease,
+    box-shadow 360ms ease;
+  will-change: transform;
+}
+
+.broadsheet[data-order='0'] {
+  z-index: 3;
+  transform: translate3d(0, 0, 0) rotate(-0.6deg);
+  opacity: 1;
+  background: #ffffff;
+}
+
+.broadsheet[data-order='1'] {
+  z-index: 2;
+  transform: translate3d(20px, -13px, -30px) rotate(2.2deg);
+  opacity: 0.94;
+}
+
+.broadsheet[data-order='2'] {
+  z-index: 1;
+  transform: translate3d(-18px, -22px, -60px) rotate(-2.8deg);
+  opacity: 0.86;
+}
+
+.brief-stage:hover .broadsheet[data-order='0'] {
+  transform: translate3d(-4px, 2px, 0) rotate(-1.1deg);
+}
+
+.brief-stage:hover .broadsheet[data-order='1'] {
+  transform: translate3d(24px, -14px, -30px) rotate(3deg);
+}
+
+.brief-stage:hover .broadsheet[data-order='2'] {
+  transform: translate3d(-22px, -24px, -60px) rotate(-3.6deg);
+}
+
+.broadsheet__crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(10, 10, 10, 0) 0%, rgba(10, 10, 10, 0.032) 48%, rgba(255, 255, 255, 0.5) 52%, rgba(10, 10, 10, 0) 100%);
+  pointer-events: none;
+}
+
+.broadsheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+
+.broadsheet__title {
+  margin: 0.85rem 0 auto;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.25vw, 1.95rem);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.broadsheet__title--sub {
+  font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+  color: var(--ink-2);
+}
+
+:lang(zh) .broadsheet__title {
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+}
+
+.broadsheet__cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  padding-top: 0.9rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.broadsheet__cols > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.broadsheet__cols span {
+  display: block;
+  height: 2px;
+  background: rgba(10, 10, 10, 0.1);
+}
+
+.broadsheet__cols span:last-child {
+  width: 64%;
+}
+
+.broadsheet__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.broadsheet__read {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.broadsheet__read:hover {
+  text-decoration: underline;
+}
+
+.brief-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+
+.brief-bar__actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.45rem;
 }
 
-.util-copy-btn {
-  appearance: none;
-  border: 1px solid var(--hairline);
-  background: transparent;
-  padding: 0.28rem 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+/* ---------------- PLATE 09: Toolbench (2×3 Animated Swiss Engineering Micro-Blueprints) ---------------- */
+.plate-toolbench {
+  background: var(--plate);
 }
 
-.util-copy-btn:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+.tb-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
 }
 
-.util-copy-btn[data-copied='true'] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #ffffff;
+.tb-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  transition: background-color 180ms ease;
 }
 
-.util-arrow {
-  font-size: 0.85rem;
-  color: var(--muted);
+.tb-cell:nth-child(3n) {
+  border-right: 0;
+}
+
+.tb-cell:nth-child(n + 4) {
+  border-bottom: 0;
+}
+
+.tb-cell:hover {
+  background: #f9f9f7;
+}
+
+.tb-cell__link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.05rem 1.15rem;
   text-decoration: none;
+  color: var(--ink);
+  min-height: 0;
 }
 
-.util-arrow:hover {
+.tb-schematic {
+  width: 100%;
+  height: 4.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ink);
 }
 
-/* ---------------- PLATE 10: Colophon / Contact Poster (Rauno-inspired) ---------------- */
+.tb-schematic svg {
+  width: 100%;
+  max-width: 8rem;
+  height: auto;
+}
+
+/* Micro-blueprint hover choreography */
+.bp-layer,
+.bp-orbit,
+.bp-dot-slide,
+.bp-reticle {
+  transition: transform 320ms var(--ease-museum);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tb-cell:hover .bp-layer--1 {
+  transform: translateY(-4px);
+}
+
+.tb-cell:hover .bp-layer--3 {
+  transform: translateY(4px);
+}
+
+.tb-cell:hover .bp-orbit {
+  transform: rotate(28deg);
+}
+
+.tb-cell:hover .bp-dot-slide {
+  transform: translateX(8px);
+}
+
+.tb-cell:hover .bp-reticle {
+  transform: translate(26px, -22px);
+}
+
+.tb-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tb-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.tb-name {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.tb-gloss {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.38;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tb-brew-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  padding: 0.18rem 0.42rem;
+  font-size: 0.62rem;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.arrow-shift {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: transform 220ms var(--ease-museum), color 160ms ease;
+}
+
+.tb-cell:hover .arrow-shift {
+  transform: translate(2.5px, -2.5px);
+  color: var(--accent);
+}
+
+/* ---------------- PLATE 10: Colophon / Contact Poster ---------------- */
 .plate-colophon {
   display: flex;
   flex-direction: column;
@@ -1745,7 +1719,7 @@ body::after {
 @media (max-width: 767px) {
   :root {
     --plate-w: calc(100vw - 2rem);
-    --plate-h: min(60dvh, 29rem);
+    --plate-h: min(62dvh, 30rem);
     --plate-gap: 0.85rem;
   }
 
@@ -1761,7 +1735,7 @@ body::after {
   }
 
   .ruler-tick[aria-current='true'] .ruler-tick__bar {
-    width: 20px;
+    width: 18px;
   }
 
   .rail-scroll-spacer {
@@ -1786,9 +1760,10 @@ body::after {
   }
 
   .plate-unit,
-  .plate-unit--standard,
-  .plate-unit--narrow,
-  .plate-unit--medium {
+  .plate-unit--intro-narrow,
+  .plate-unit--hero-wide,
+  .plate-unit--medium,
+  .plate-unit--narrow {
     width: var(--plate-w);
     scroll-snap-align: center;
   }
@@ -1798,37 +1773,109 @@ body::after {
   }
 
   .plate-intro__orb {
-    width: 14rem;
-    height: 14rem;
-    right: -2.25rem;
+    width: 13.5rem;
+    height: 13.5rem;
+    right: -2.5rem;
   }
 
   .plate-intro__heading {
-    font-size: clamp(1.55rem, 6.8vw, 2.2rem);
-  }
-
-  .plate-earprint {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding: 1.25rem;
-    gap: 0.85rem;
-  }
-
-  .earprint-copy {
-    align-items: center;
-    text-align: center;
-  }
-
-  .earprint-sub {
-    display: none;
-  }
-
-  .earprint-slab-stage {
-    height: calc(var(--plate-h) - 8.5rem);
+    font-size: clamp(1.5rem, 6.4vw, 2.15rem);
   }
 
   :lang(zh) .plate-intro__heading {
-    font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+    font-size: clamp(1.45rem, 6.2vw, 2.05rem);
+  }
+
+  .wt-keyboard {
+    padding: 0.5rem;
+    gap: 0.28rem;
+  }
+
+  .wt-keyrow {
+    gap: 0.22rem;
+  }
+
+  .wt-keycap {
+    height: 2rem;
+    font-size: 0.58rem;
+  }
+
+  .pb-matrix {
+    grid-template-columns: 4.9rem 1fr 7.8rem;
+  }
+
+  .pb-jack {
+    padding: 0 0.42rem;
+  }
+
+  .pb-jack__port {
+    font-size: 0.72rem;
+  }
+
+  .pb-node {
+    padding: 0 0.5rem;
+  }
+
+  .pb-node__repo {
+    font-size: 0.74rem;
+  }
+
+  .plate-watchpost-radar {
+    grid-template-columns: 1fr;
+    grid-template-rows: 42% 58%;
+  }
+
+  .wp-radar-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .wp-gate-pane {
+    padding: 0.85rem 1rem;
+    gap: 0.55rem;
+  }
+
+  .wp-gate-draft {
+    font-size: 0.84rem;
+  }
+
+  .broadsheet {
+    width: 92%;
+    height: 88%;
+    padding: 0.95rem 1.05rem;
+  }
+
+  .tb-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+
+  .tb-cell:nth-child(3n) {
+    border-right: 1px solid var(--hairline);
+  }
+
+  .tb-cell:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .tb-cell:nth-child(n + 4) {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .tb-cell:nth-child(n + 5) {
+    border-bottom: 0;
+  }
+
+  .tb-schematic {
+    height: 2.5rem;
+  }
+
+  .tb-cell__link {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .tb-gloss {
+    display: none;
   }
 
   .index-list button {
@@ -1842,10 +1889,13 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   .plate-intro__orb,
-  .earprint-img,
-  .plate-watchpost img,
   .ruler-tick__bar,
-  .colophon-links a {
+  .colophon-links a,
+  .broadsheet,
+  .bp-layer,
+  .bp-orbit,
+  .bp-dot-slide,
+  .bp-reticle {
     transition: none;
   }
 
