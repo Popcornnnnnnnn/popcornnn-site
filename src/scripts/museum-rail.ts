@@ -38,12 +38,48 @@ export function initMuseumRail(): void {
     }
   };
 
+  const updatePlateKinematics = (x: number): void => {
+    if (!isDesktop() || isReduced()) {
+      plates.forEach((plate) => {
+        plate.style.setProperty('--plate-scale', '1');
+        plate.style.setProperty('--plate-opacity', '1');
+        plate.querySelectorAll<HTMLElement>('[data-parallax-depth]').forEach((el) => {
+          el.style.setProperty('--px', '0px');
+        });
+      });
+      return;
+    }
+
+    const vw = window.innerWidth || 1440;
+    const viewCenter = x + vw / 2;
+
+    plates.forEach((plate) => {
+      const pCenter = plate.offsetLeft + plate.offsetWidth / 2;
+      const norm = Math.max(-1.25, Math.min(1.25, (pCenter - viewCenter) / (vw * 0.65)));
+      const absNorm = Math.min(1, Math.abs(norm));
+
+      // Subtle museum focus breathing: active center plate = 1.0, neighbors recede gently
+      const scale = 1 - absNorm * 0.022;
+      const opacity = 1 - absNorm * 0.24;
+      plate.style.setProperty('--plate-scale', scale.toFixed(4));
+      plate.style.setProperty('--plate-opacity', opacity.toFixed(3));
+
+      // Subtle intra-plate gallery window parallax
+      plate.querySelectorAll<HTMLElement>('[data-parallax-depth]').forEach((el) => {
+        const depth = Number(el.getAttribute('data-parallax-depth') || '0');
+        const shift = -norm * depth * 18;
+        el.style.setProperty('--px', `${shift.toFixed(2)}px`);
+      });
+    });
+  };
+
   const measure = (): void => {
     if (!isDesktop()) {
       spacer.style.height = '';
       track.style.transform = '';
       maxTranslate = 0;
       plateOffsets = plates.map((p) => p.offsetLeft);
+      updatePlateKinematics(0);
       return;
     }
 
@@ -62,6 +98,7 @@ export function initMuseumRail(): void {
     currentX = targetX;
     track.style.transform = `translate3d(${-currentX}px, 0, 0)`;
     updateActiveFromOffset(currentX);
+    updatePlateKinematics(currentX);
   };
 
   const updateActiveFromOffset = (x: number): void => {
@@ -91,6 +128,7 @@ export function initMuseumRail(): void {
 
     track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
     updateActiveFromOffset(currentX);
+    updatePlateKinematics(currentX);
 
     if (Math.abs(targetX - currentX) >= 0.25) {
       rafId = window.requestAnimationFrame(tickLoop);
@@ -168,6 +206,74 @@ export function initMuseumRail(): void {
     },
     { passive: true },
   );
+
+  // Vernier caliper magnification & floating plaque label on Ruler Scrubber
+  const ruler = document.querySelector<HTMLElement>('[data-ruler-scrubber]');
+  const rulerTooltip = document.querySelector<HTMLElement>('[data-ruler-tooltip]');
+  if (ruler && !isReduced()) {
+    ruler.addEventListener('pointermove', (e) => {
+      const pointerX = e.clientX;
+      let nearestLabel = '';
+      let nearestDist = Infinity;
+      ticks.forEach((tick) => {
+        const rect = tick.getBoundingClientRect();
+        const dist = Math.abs(pointerX - (rect.left + rect.width / 2));
+        const proximity = Math.max(0, 1 - dist / 46);
+        const scale = 1 + proximity * 0.72;
+        tick.style.setProperty('--tick-scale', scale.toFixed(3));
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearestLabel = tick.getAttribute('data-plate-label') || '';
+        }
+      });
+      if (rulerTooltip && nearestLabel) {
+        rulerTooltip.textContent = nearestLabel;
+        rulerTooltip.setAttribute('data-visible', 'true');
+      }
+    });
+
+    ruler.addEventListener('pointerleave', () => {
+      ticks.forEach((tick) => tick.style.setProperty('--tick-scale', '1'));
+      rulerTooltip?.setAttribute('data-visible', 'false');
+    });
+  }
+
+  // Gentle pointer magnetic drift on Plate 01 Vermilion Orb
+  const introPlate = document.querySelector<HTMLElement>('[data-intro-plate]');
+  const introOrb = document.querySelector<HTMLElement>('[data-intro-orb]');
+  if (introPlate && introOrb && !isReduced()) {
+    let magX = 0;
+    let magY = 0;
+    let tMagX = 0;
+    let tMagY = 0;
+    let magRaf = 0;
+
+    const stepMag = () => {
+      magRaf = 0;
+      magX += (tMagX - magX) * 0.1;
+      magY += (tMagY - magY) * 0.1;
+      introOrb.style.setProperty('--mag-x', `${magX.toFixed(2)}px`);
+      introOrb.style.setProperty('--mag-y', `${magY.toFixed(2)}px`);
+      if (Math.abs(tMagX - magX) > 0.15 || Math.abs(tMagY - magY) > 0.15) {
+        magRaf = window.requestAnimationFrame(stepMag);
+      }
+    };
+
+    introPlate.addEventListener('pointermove', (e) => {
+      const r = introPlate.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      tMagX = nx * 14;
+      tMagY = ny * 12;
+      if (!magRaf) magRaf = window.requestAnimationFrame(stepMag);
+    });
+
+    introPlate.addEventListener('pointerleave', () => {
+      tMagX = 0;
+      tMagY = 0;
+      if (!magRaf) magRaf = window.requestAnimationFrame(stepMag);
+    });
+  }
 
   // Ruler tick clicks & brand reset
   ticks.forEach((tick) => {
@@ -269,10 +375,11 @@ export function initMuseumRail(): void {
     });
   }
 
-  // 2. Daily Brief live JSON hydration
+  // 2. Daily Brief live JSON hydration (cleanly separates Issue № into masthead)
   const briefLink = document.getElementById('brief-plate-link') as HTMLAnchorElement | null;
   const briefTitle = document.getElementById('brief-plate-title');
   const briefDate = document.getElementById('brief-plate-date');
+  const briefIssue = document.getElementById('brief-plate-issue');
   const feedUrl = briefLink?.getAttribute('data-brief-feed');
   if (feedUrl && briefLink && briefTitle && briefDate) {
     fetch(feedUrl, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(6000) })
@@ -280,7 +387,14 @@ export function initMuseumRail(): void {
       .then((data) => {
         const latest = Array.isArray(data?.items) ? data.items[0] : null;
         if (!latest || typeof latest.title !== 'string') return;
-        briefTitle.textContent = latest.title;
+        const rawTitle = latest.title.trim();
+        const match = rawTitle.match(/^(Issue\s*№?\s*\d+)\s*[:：]\s*(.+)$/i);
+        if (match) {
+          if (briefIssue) briefIssue.textContent = match[1].toUpperCase();
+          briefTitle.textContent = match[2].trim();
+        } else {
+          briefTitle.textContent = rawTitle;
+        }
         if (typeof latest.url === 'string' && latest.url.startsWith('https://')) {
           briefLink.href = latest.url;
         }
@@ -293,6 +407,22 @@ export function initMuseumRail(): void {
       .catch(() => {
         /* keep baked-in fallback silently */
       });
+  }
+
+  // 2b. Quiet Shanghai live HH:MM clock on Plate 10 Contact
+  const clockEl = document.querySelector<HTMLElement>('[data-shanghai-clock]');
+  if (clockEl) {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    const tickClock = () => {
+      clockEl.textContent = fmt.format(new Date());
+    };
+    tickClock();
+    window.setInterval(tickClock, 15000);
   }
 
   // 3. WordTail live Tab / click ghost-text completion

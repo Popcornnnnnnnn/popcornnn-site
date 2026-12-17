@@ -137,9 +137,9 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       plaque: 'Popcornnn',
       lines: [
         'Popcornnn',
-        'crafts local-first',
+        'crafts <em>local-first</em>',
         'software, Apple apps,',
-        '3D interfaces,',
+        '<em>3D interfaces</em>,',
         'and AI workflows',
         'in Shanghai',
       ],
@@ -252,7 +252,6 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
         { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/weizhi-wang-dev/' },
         { label: 'Daily Brief', href: 'https://brief.popcornnn.xyz/' },
-        { label: 'RSS', href: 'https://brief.popcornnn.xyz/rss.xml' },
       ],
     },
     plates: [
@@ -265,7 +264,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'watchpost', label: 'Watchpost', caption: 'Coding agent bridge', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'ai-tooling', label: 'SpecPack & Skills', caption: 'Reproducible AI workflows', href: 'https://github.com/Popcornnnnnnnn/specpack' },
       { id: 'utilities', label: 'Utilities', caption: '5 CLI & macOS tools', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
-      { id: 'contact', label: 'Contact', caption: 'GitHub · LinkedIn · RSS', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'contact', label: 'Contact', caption: 'GitHub · LinkedIn · Brief', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },
   zh: {
@@ -292,9 +291,9 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       lines: [
         'Popcornnn',
         '在上海打造',
-        '本地优先软件、',
+        '<em>本地优先</em>软件、',
         'Apple 原生应用、',
-        '3D 交互体验',
+        '<em>3D 交互体验</em>',
         '与 AI 工作流',
       ],
     },
@@ -399,14 +398,13 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       ],
     },
     colophon: {
-      plaque: '联系与订阅',
+      plaque: '联系与关注',
       year: '2026',
       city: '上海',
       links: [
         { label: 'GitHub', href: 'https://github.com/Popcornnnnnnnn' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/weizhi-wang-dev/' },
         { label: '每日晨报', href: 'https://brief.popcornnn.xyz/' },
-        { label: 'RSS', href: 'https://brief.popcornnn.xyz/rss.xml' },
       ],
     },
     plates: [
@@ -419,7 +417,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'watchpost', label: 'Watchpost', caption: '编码 Agent 本地后台桥', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'ai-tooling', label: 'SpecPack & Skills', caption: '可复现 AI 工作流', href: 'https://github.com/Popcornnnnnnnn/specpack' },
       { id: 'utilities', label: '效率工具', caption: '5 款开源 CLI 与工具', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
-      { id: 'contact', label: '联系与订阅', caption: 'GitHub · LinkedIn · RSS', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'contact', label: '联系与关注', caption: 'GitHub · LinkedIn · 晨报', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },
 };

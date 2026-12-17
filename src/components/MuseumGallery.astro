@@ -17,22 +17,25 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
     </a>
   </div>
 
-  <nav class="ruler-scrubber" aria-label="Exhibition plates" data-ruler-scrubber>
-    {
-      content.plates.map((plate, idx) => (
-        <button
-          type="button"
-          class="ruler-tick"
-          data-ruler-tick={idx}
-          aria-label={`${String(idx + 1).padStart(2, '0')} ${plate.label}`}
-          aria-current={idx === 0 ? 'true' : 'false'}
-          title={plate.label}
-        >
-          <span class="ruler-tick__bar" aria-hidden="true"></span>
-        </button>
-      ))
-    }
-  </nav>
+  <div class="ruler-wrap">
+    <nav class="ruler-scrubber" aria-label="Exhibition plates" data-ruler-scrubber>
+      {
+        content.plates.map((plate, idx) => (
+          <button
+            type="button"
+            class="ruler-tick"
+            data-ruler-tick={idx}
+            data-plate-label={`${String(idx + 1).padStart(2, '0')} · ${plate.label}`}
+            aria-label={`${String(idx + 1).padStart(2, '0')} ${plate.label}`}
+            aria-current={idx === 0 ? 'true' : 'false'}
+          >
+            <span class="ruler-tick__bar" aria-hidden="true"></span>
+          </button>
+        ))
+      }
+    </nav>
+    <span class="ruler-tooltip" data-ruler-tooltip aria-hidden="true"></span>
+  </div>
 
   <div class="museum-topbar__right">
     <button type="button" class="quiet-action" data-index-open>
@@ -58,11 +61,11 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
           <span class="plate-plaque__title">{content.intro.plaque}</span>
           <span class="plate-plaque__caption">{content.colophon.city}</span>
         </div>
-        <div class="plate-canvas plate-intro">
-          <div class="plate-intro__orb" aria-hidden="true"></div>
+        <div class="plate-canvas plate-intro" data-intro-plate>
+          <div class="plate-intro__orb" data-parallax-depth="1.2" data-intro-orb aria-hidden="true"></div>
           <div class="plate-intro__cross" aria-hidden="true"></div>
-          <h1 class="plate-intro__heading">
-            {content.intro.lines.map((line) => <span class="plate-intro__line">{line}</span>)}
+          <h1 class="plate-intro__heading" data-parallax-depth="-0.35">
+            {content.intro.lines.map((line) => <span class="plate-intro__line" set:html={line} />)}
           </h1>
         </div>
       </article>
@@ -109,7 +112,7 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
             </div>
           </div>
 
-          <div class="earprint-device">
+          <div class="earprint-device" data-parallax-depth="0.9">
             <img
               class="earprint-img earprint-img--front"
               src="/showcase/earprint-dossier.webp"
@@ -170,14 +173,14 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
           <div class="brief-masthead">
             <span class="brief-masthead__live">
               <span class="studio-mark__dot" aria-hidden="true"></span>
-              <span>{content.brief.liveTag}</span>
+              <span id="brief-plate-issue">{content.brief.liveTag}</span>
             </span>
             <time id="brief-plate-date" datetime={content.brief.fallbackDate}>
               {content.brief.fallbackDate}
             </time>
           </div>
 
-          <h2 class="brief-headline" id="brief-plate-title">
+          <h2 class="brief-headline" id="brief-plate-title" data-parallax-depth="-0.4">
             {content.brief.fallbackTitle}
           </h2>
 
@@ -312,17 +315,33 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
         <div class="plate-canvas plate-split">
           <a class="split-half" href={content.aiTooling.specpackHref} target="_blank" rel="noopener noreferrer">
-            <h2 class="split-half__title">SpecPack</h2>
+            <div class="split-half__top">
+              <h2 class="split-half__title">SpecPack</h2>
+              <svg class="swiss-glyph" viewBox="0 0 88 56" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="54" height="54" stroke="currentColor" stroke-width="1" opacity="0.28" />
+                <rect x="19" y="11" width="54" height="34" stroke="currentColor" stroke-width="1" opacity="0.65" />
+                <line x1="1" y1="28" x2="87" y2="28" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity="0.35" />
+                <circle cx="73" cy="28" r="3.5" fill="var(--accent)" />
+              </svg>
+            </div>
             <div class="split-half__foot">
               <span>{content.aiTooling.specpackDesc}</span>
-              <span>↗</span>
+              <span class="arrow-shift">↗</span>
             </div>
           </a>
           <a class="split-half" href={content.aiTooling.skillsHref} target="_blank" rel="noopener noreferrer">
-            <h2 class="split-half__title">Personal Skills</h2>
+            <div class="split-half__top">
+              <h2 class="split-half__title">Personal Skills</h2>
+              <svg class="swiss-glyph" viewBox="0 0 88 56" fill="none" aria-hidden="true">
+                <circle cx="28" cy="28" r="22" stroke="currentColor" stroke-width="1" opacity="0.28" />
+                <circle cx="52" cy="28" r="22" stroke="currentColor" stroke-width="1" opacity="0.65" />
+                <line x1="6" y1="28" x2="82" y2="28" stroke="currentColor" stroke-width="1" opacity="0.24" />
+                <circle cx="40" cy="28" r="3.5" fill="var(--accent)" />
+              </svg>
+            </div>
             <div class="split-half__foot">
               <span>{content.aiTooling.skillsDesc}</span>
-              <span>↗</span>
+              <span class="arrow-shift">↗</span>
             </div>
           </a>
         </div>
@@ -378,16 +397,19 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
               content.colophon.links.map((link) => (
                 <li>
                   <a href={link.href} target="_blank" rel="noopener noreferrer">
-                    <span>{link.label}</span>
-                    <span style="font-size:0.6em;opacity:0.45;">↗</span>
+                    <span class="colophon-link__label">{link.label}</span>
+                    <span class="colophon-link__arrow" aria-hidden="true">↗</span>
                   </a>
                 </li>
               ))
             }
           </ul>
           <div class="colophon-bottom">
-            <span>{content.colophon.year}</span>
-            <span class="colophon-city">{content.colophon.city}</span>
+            <span class="colophon-year">{content.colophon.year}</span>
+            <span class="colophon-meta">
+              <span class="colophon-city">{content.colophon.city}</span>
+              <span class="colophon-clock" data-shanghai-clock>--:--</span>
+            </span>
           </div>
         </div>
       </article>
