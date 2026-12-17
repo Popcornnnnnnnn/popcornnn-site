@@ -79,6 +79,15 @@ export interface GalleryContent {
   watchpost: {
     plaque: string;
     caption: string;
+    status: string;
+    platforms: string;
+    channel: string;
+    incoming: string;
+    draftLabel: string;
+    draftText: string;
+    approveBtn: string;
+    approvedBtn: string;
+    footNote: string;
     href: string;
   };
   aiTooling: {
@@ -111,12 +120,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     otherLocalePath: '/zh/',
     otherLocaleLabel: '中文',
     meta: {
-      title: 'Weizhi Wang — Independent Studio',
+      title: 'Popcornnn — Independent Software Studio',
       description:
-        'Weizhi Wang builds local-first software, Apple apps, 3D interfaces, and AI workflows in Shanghai.',
+        'Popcornnn crafts local-first software, Apple apps, 3D interfaces, and AI workflows in Shanghai.',
     },
     chrome: {
-      studioName: 'Weizhi Wang',
+      studioName: 'popcornnn',
       indexBtn: 'Index',
       indexTitle: 'Exhibition Index',
       indexClose: 'Esc',
@@ -125,10 +134,10 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       copyBrew: 'brew',
     },
     intro: {
-      plaque: 'Weizhi Wang',
+      plaque: 'Popcornnn',
       lines: [
-        'Weizhi Wang',
-        'builds local-first',
+        'Popcornnn',
+        'crafts local-first',
         'software, Apple apps,',
         '3D interfaces,',
         'and AI workflows',
@@ -181,6 +190,15 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     watchpost: {
       plaque: 'Watchpost',
       caption: 'Local background bridge for coding agents',
+      status: 'Quiet Hours · Local SQLite',
+      platforms: '10 platforms',
+      channel: 'Slack · #ops',
+      incoming: 'Pool exhaustion spotted in worker/db.py',
+      draftLabel: 'Staged Draft · Held for review',
+      draftText: 'Patched idle timeout leak — ready for your go.',
+      approveBtn: 'Approve draft',
+      approvedBtn: 'Approved ✓',
+      footNote: 'Draft-first · Never auto-sends',
       href: 'https://watchpost.popcornnn.xyz/',
     },
     aiTooling: {
@@ -238,7 +256,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       ],
     },
     plates: [
-      { id: 'intro', label: 'Weizhi Wang', caption: 'Independent Studio · Shanghai' },
+      { id: 'intro', label: 'Popcornnn', caption: 'Independent Studio · Shanghai' },
       { id: 'earprint', label: 'Earprint', caption: '3D headphone cards · iOS', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '120 Hz WebGL physics', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'brief', label: 'Daily Brief', caption: 'Morning technical broadsheet', href: 'https://brief.popcornnn.xyz/' },
@@ -257,11 +275,11 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     otherLocalePath: '/',
     otherLocaleLabel: 'EN',
     meta: {
-      title: '王维之 — 独立软件工作室',
-      description: '王维之在上海打造本地优先软件、Apple 原生应用、3D 交互界面与 AI 工作流。',
+      title: 'Popcornnn — 独立软件工作室',
+      description: 'Popcornnn 在上海打造本地优先软件、Apple 原生应用、3D 交互体验与 AI 工作流。',
     },
     chrome: {
-      studioName: '王维之',
+      studioName: 'popcornnn',
       indexBtn: '目录',
       indexTitle: '展品目录',
       indexClose: 'Esc',
@@ -270,10 +288,10 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       copyBrew: '复制命令',
     },
     intro: {
-      plaque: '王维之',
+      plaque: 'Popcornnn',
       lines: [
-        '王维之',
-        '在上海做',
+        'Popcornnn',
+        '在上海打造',
         '本地优先软件、',
         'Apple 原生应用、',
         '3D 交互体验',
@@ -326,6 +344,15 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     watchpost: {
       plaque: 'Watchpost',
       caption: '面向编码 Agent 的本地后台消息桥',
+      status: '勿扰时段 · 本地 SQLite',
+      platforms: '已接通 10 个平台',
+      channel: '飞书 · #运维告警',
+      incoming: '检测到 worker/db.py 连接池耗尽',
+      draftLabel: '草稿已暂存 · 等待人工确认',
+      draftText: '已定位空闲超时泄漏并备好补丁，待确认后发出。',
+      approveBtn: '确认发出草稿',
+      approvedBtn: '已确认 ✓',
+      footNote: '草稿先行 · 绝不自动代发',
       href: 'https://watchpost.popcornnn.xyz/',
     },
     aiTooling: {
@@ -383,7 +410,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       ],
     },
     plates: [
-      { id: 'intro', label: '王维之', caption: '独立软件工作室 · 上海' },
+      { id: 'intro', label: 'Popcornnn', caption: '独立软件工作室 · 上海' },
       { id: 'earprint', label: 'Earprint', caption: '3D 耳机收藏卡 · iOS', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '120Hz WebGL 物理实验场', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'brief', label: 'Daily Brief', caption: '每日自动编译技术晨报', href: 'https://brief.popcornnn.xyz/' },

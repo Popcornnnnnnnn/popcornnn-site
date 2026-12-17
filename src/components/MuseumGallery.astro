@@ -56,7 +56,7 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
       <article class="plate-unit plate-unit--standard" data-plate-index="0" data-plate-id="intro">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.intro.plaque}</span>
-          <span class="plate-plaque__caption">popcornnn.xyz</span>
+          <span class="plate-plaque__caption">{content.colophon.city}</span>
         </div>
         <div class="plate-canvas plate-intro">
           <div class="plate-intro__orb" aria-hidden="true"></div>
@@ -67,8 +67,8 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
       </article>
 
-      <!-- PLATE 02: Earprint -->
-      <article class="plate-unit plate-unit--standard" data-plate-index="1" data-plate-id="earprint">
+      <!-- PLATE 02: Earprint (Pure White Light-Mode Specimen) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="1" data-plate-id="earprint">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.earprint.plaque}</span>
           <span class="plate-plaque__caption">{content.earprint.caption}</span>
@@ -84,11 +84,36 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
           tabindex="0"
           aria-label={`${content.earprint.plaque} — ${content.earprint.flipLabel}`}
         >
-          <div class="earprint-stage">
+          <div class="earprint-copy">
+            <h2 class="earprint-title">Earprint</h2>
+            <p class="earprint-sub">{content.earprint.caption}</p>
+            <div class="earprint-actions">
+              <button
+                type="button"
+                class="plate-inline-btn"
+                data-earprint-toggle
+                data-label-flip={content.earprint.flipLabel}
+                data-label-front={content.earprint.flipBackLabel}
+              >
+                {content.earprint.flipLabel}
+              </button>
+              <a
+                class="plate-plaque__link"
+                href={content.earprint.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-stop-flip
+              >
+                iOS 18+ ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="earprint-device">
             <img
               class="earprint-img earprint-img--front"
-              src="/showcase/earprint-hero.webp"
-              alt="Earprint 3D headphone collectible cards"
+              src="/showcase/earprint-dossier.webp"
+              alt="Earprint graded 3D headphone card"
               decoding="async"
             />
             <img
@@ -99,15 +124,6 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
               decoding="async"
             />
           </div>
-          <button
-            type="button"
-            class="plate-corner-btn"
-            data-earprint-toggle
-            data-label-flip={content.earprint.flipLabel}
-            data-label-front={content.earprint.flipBackLabel}
-          >
-            {content.earprint.flipLabel}
-          </button>
         </div>
       </article>
 
@@ -144,7 +160,7 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
           </a>
         </div>
         <a
-          class="plate-canvas plate-canvas--paper plate-brief"
+          class="plate-canvas plate-brief"
           id="brief-plate-link"
           href={content.brief.href}
           target="_blank"
@@ -244,8 +260,8 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
       </article>
 
-      <!-- PLATE 07: Watchpost -->
-      <article class="plate-unit plate-unit--standard" data-plate-index="6" data-plate-id="watchpost">
+      <!-- PLATE 07: Watchpost (Unified Swiss Draft-First Triage Plate) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="watchpost">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.watchpost.plaque}</span>
           <span class="plate-plaque__caption">{content.watchpost.caption}</span>
@@ -253,19 +269,39 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
             watchpost.popcornnn.xyz ↗
           </a>
         </div>
-        <a
-          class="plate-canvas plate-canvas--ink plate-watchpost"
-          href={content.watchpost.href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img
-            src="/showcase/watchpost-og.webp"
-            alt="Watchpost — Local background bridge for coding agents"
-            loading="lazy"
-            decoding="async"
-          />
-        </a>
+        <div class="plate-canvas plate-watchpost" data-watchpost-plate data-approved="false">
+          <div class="brief-masthead">
+            <span class="brief-masthead__live">
+              <span class="porttools-dot" aria-hidden="true"></span>
+              <span>{content.watchpost.status}</span>
+            </span>
+            <span>{content.watchpost.platforms}</span>
+          </div>
+
+          <div class="watchpost-flow">
+            <div class="watchpost-item">
+              <span class="watchpost-tag">{content.watchpost.channel}</span>
+              <p class="watchpost-line">{content.watchpost.incoming}</p>
+            </div>
+            <div class="watchpost-item watchpost-item--draft">
+              <span class="watchpost-tag watchpost-tag--draft">{content.watchpost.draftLabel}</span>
+              <p class="watchpost-line">{content.watchpost.draftText}</p>
+            </div>
+          </div>
+
+          <div class="brief-foot">
+            <span>{content.watchpost.footNote}</span>
+            <button
+              type="button"
+              class="plate-inline-btn"
+              data-watchpost-approve
+              data-label-default={content.watchpost.approveBtn}
+              data-label-approved={content.watchpost.approvedBtn}
+            >
+              {content.watchpost.approveBtn}
+            </button>
+          </div>
+        </div>
       </article>
 
       <!-- PLATE 08: AI Tooling (SpecPack & Personal Skills) -->

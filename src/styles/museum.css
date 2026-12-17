@@ -403,23 +403,58 @@ body::after {
   padding-left: clamp(2rem, 4vw, 4rem);
 }
 
-/* ---------------- PLATE 02: Earprint (Clean Dual-Face Exhibition) ---------------- */
+/* ---------------- PLATE 02: Earprint (Unified Pure-White Light Specimen) ---------------- */
 .plate-earprint {
   display: grid;
-  grid-template-columns: 1fr;
-  place-items: center;
-  background: #141415;
-  padding: clamp(1.25rem, 3vw, 2.75rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 3rem);
+  background: var(--plate);
+  padding: clamp(1.75rem, 3.6vw, 3.25rem);
   cursor: pointer;
 }
 
-.earprint-stage {
+.earprint-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.earprint-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  color: var(--ink);
+}
+
+.earprint-sub {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 24ch;
+}
+
+.earprint-actions {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.earprint-device {
   position: relative;
-  height: 100%;
-  aspect-ratio: 4 / 3;
-  max-width: 100%;
-  display: grid;
-  place-items: center;
+  height: calc(var(--plate-h) - clamp(3.2rem, 6.5vw, 5.5rem));
+  aspect-ratio: 9 / 19.3;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid rgba(10, 10, 10, 0.12);
+  background: #f6f7f9;
+  box-shadow: 0 22px 46px -24px rgba(10, 10, 10, 0.22);
 }
 
 .earprint-img {
@@ -427,25 +462,50 @@ body::after {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   transition:
-    opacity 380ms var(--ease-museum),
+    opacity 360ms var(--ease-museum),
     transform 420ms var(--ease-museum);
 }
 
 .earprint-img--back {
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .plate-earprint[data-flipped='true'] .earprint-img--front {
   opacity: 0;
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .plate-earprint[data-flipped='true'] .earprint-img--back {
   opacity: 1;
   transform: scale(1);
+}
+
+.plate-inline-btn {
+  appearance: none;
+  border: 1px solid var(--hairline-strong);
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0.36rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.plate-inline-btn:hover {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+.plate-inline-btn[data-active='true'] {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
 }
 
 .plate-corner-btn {
@@ -454,39 +514,27 @@ body::after {
   right: 1.15rem;
   z-index: 4;
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(17, 17, 17, 0.65);
-  backdrop-filter: blur(8px);
-  color: #ffffff;
-  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  padding: 0.38rem 0.8rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.04em;
+  text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .plate-corner-btn:hover {
-  background: #ffffff;
-  color: var(--ink);
-  border-color: #ffffff;
-}
-
-.plate-corner-btn--light {
-  border-color: var(--hairline-strong);
-  background: rgba(255, 255, 255, 0.82);
-  color: var(--ink);
-}
-
-.plate-corner-btn--light:hover {
   background: var(--ink);
   color: #ffffff;
   border-color: var(--ink);
 }
 
-/* ---------------- PLATE 03: Phone 3D UI Studio (Daylight Studio 3D iPhone) ---------------- */
+/* ---------------- PLATE 03: Phone 3D UI Studio (Unified Pure-White Daylight 3D) ---------------- */
 .plate-phone3d {
-  background: #f5f5f3;
+  background: var(--plate);
   display: grid;
   place-items: center;
 }
@@ -705,23 +753,64 @@ body::after {
   color: var(--accent);
 }
 
-/* ---------------- PLATE 07: Watchpost (Bold Editorial Image Plate) ---------------- */
+/* ---------------- PLATE 07: Watchpost (Unified Pure-White Triage Plate) ---------------- */
 .plate-watchpost {
-  display: block;
-  text-decoration: none;
-  background: #111112;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.75rem, 3.6vw, 3.25rem);
+  background: var(--plate);
 }
 
-.plate-watchpost img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 600ms var(--ease-museum);
+.watchpost-flow {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.plate-watchpost:hover img {
-  transform: scale(1.025);
+.watchpost-item {
+  padding-left: 1rem;
+  border-left: 1.5px solid var(--hairline-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.watchpost-item--draft {
+  border-left-color: var(--accent);
+  transition: border-color 220ms ease;
+}
+
+.plate-watchpost[data-approved='true'] .watchpost-item--draft {
+  border-left-color: var(--green);
+}
+
+.watchpost-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.watchpost-tag--draft {
+  color: var(--accent);
+  transition: color 220ms ease;
+}
+
+.plate-watchpost[data-approved='true'] .watchpost-tag--draft {
+  color: var(--green);
+}
+
+.watchpost-line {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: 450;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 /* ---------------- PLATE 08: AI Tooling (Swiss Typographic Split Poster) ---------------- */
@@ -1057,6 +1146,27 @@ body::after {
 
   .plate-intro__heading {
     font-size: clamp(1.55rem, 6.8vw, 2.2rem);
+  }
+
+  .plate-earprint {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 1.25rem;
+    gap: 0.85rem;
+  }
+
+  .earprint-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .earprint-sub {
+    display: none;
+  }
+
+  .earprint-device {
+    height: calc(var(--plate-h) - 8.5rem);
+    border-radius: 18px;
   }
 
   :lang(zh) .plate-intro__heading {

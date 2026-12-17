@@ -257,7 +257,10 @@ export function initMuseumRail(): void {
         ? earprintBtn.getAttribute('data-label-front') || 'Front'
         : earprintBtn.getAttribute('data-label-flip') || 'Flip';
     };
-    earprintPlate.addEventListener('click', toggleEarprint);
+    earprintPlate.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-stop-flip]')) return;
+      toggleEarprint();
+    });
     earprintPlate.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -357,6 +360,20 @@ export function initMuseumRail(): void {
       });
     });
   });
+
+  // 4b. Watchpost draft-first triage toggle
+  const wpPlate = document.querySelector<HTMLElement>('[data-watchpost-plate]');
+  const wpBtn = document.querySelector<HTMLButtonElement>('[data-watchpost-approve]');
+  if (wpPlate && wpBtn) {
+    wpBtn.addEventListener('click', () => {
+      const next = wpPlate.getAttribute('data-approved') !== 'true';
+      wpPlate.setAttribute('data-approved', String(next));
+      wpBtn.setAttribute('data-active', String(next));
+      wpBtn.textContent = next
+        ? wpBtn.getAttribute('data-label-approved') || 'Approved ✓'
+        : wpBtn.getAttribute('data-label-default') || 'Approve draft';
+    });
+  }
 
   // 5. CLI Homebrew copy button (quiet inline state flip)
   document.querySelectorAll<HTMLButtonElement>('[data-copy-brew]').forEach((btn) => {
