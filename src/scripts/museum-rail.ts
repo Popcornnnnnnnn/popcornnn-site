@@ -397,6 +397,59 @@ export function initMuseumRail(): void {
         earprintSlab.style.setProperty('--glare-o', '0');
       });
     }
+
+    // Earprint finish switcher (Deep Purple / Holo / Gold)
+    const finishBtns = Array.from(earprintPlate.querySelectorAll<HTMLButtonElement>('[data-finish-btn]'));
+    const finishLabel = earprintPlate.querySelector<HTMLElement>('[data-finish-label]');
+    const finishNames: Record<string, string> = {
+      purple: 'DEEP PURPLE · 400H+',
+      holo: 'HOLO · 2000H+',
+      gold: 'GOLD · EPIC',
+    };
+    finishBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const f = btn.getAttribute('data-finish-btn') || 'purple';
+        earprintPlate.setAttribute('data-finish', f);
+        finishBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        if (finishLabel) finishLabel.textContent = finishNames[f] || finishNames.purple;
+      });
+    });
+  }
+
+  // 1b. WeChat MCP interactive tool tabs + live GitHub Stars/Forks hydration
+  const mcpPlate = document.querySelector<HTMLElement>('[data-mcp-plate]');
+  if (mcpPlate) {
+    const mcpTabs = Array.from(mcpPlate.querySelectorAll<HTMLButtonElement>('[data-mcp-tab]'));
+    const mcpCall = mcpPlate.querySelector<HTMLElement>('[data-mcp-call]');
+    const mcpResult = mcpPlate.querySelector<HTMLElement>('[data-mcp-result]');
+    const mcpLatency = mcpPlate.querySelector<HTMLElement>('[data-mcp-latency]');
+    mcpTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        mcpTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        if (mcpCall) mcpCall.textContent = tab.getAttribute('data-call') || '';
+        if (mcpResult) mcpResult.textContent = tab.getAttribute('data-result') || '';
+        if (mcpLatency) mcpLatency.textContent = tab.getAttribute('data-latency') || '';
+      });
+    });
+
+    const statsEl = mcpPlate.querySelector<HTMLElement>('[data-mcp-github-stats]');
+    if (statsEl) {
+      fetch('https://api.github.com/repos/Popcornnnnnnnn/wechat-mcp', {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: AbortSignal.timeout(5000),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((repo) => {
+          if (!repo || typeof repo.stargazers_count !== 'number') return;
+          const stars = repo.stargazers_count.toLocaleString();
+          const forks = typeof repo.forks_count === 'number' ? repo.forks_count.toLocaleString() : '0';
+          statsEl.textContent = `★ ${stars} · ⑂ ${forks}`;
+        })
+        .catch(() => {
+          /* keep fallback silently */
+        });
+    }
   }
 
   // 2. Daily Brief live JSON hydration (cleanly separates Issue № into masthead)

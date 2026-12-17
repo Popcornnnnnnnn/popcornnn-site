@@ -83,6 +83,7 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
           class="plate-canvas plate-earprint"
           data-earprint-plate
           data-flipped="false"
+          data-finish="purple"
           role="button"
           tabindex="0"
           aria-label={`${content.earprint.plaque} — ${content.earprint.flipLabel}`}
@@ -90,6 +91,11 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
           <div class="earprint-copy">
             <h2 class="earprint-title">Earprint</h2>
             <p class="earprint-sub">{content.earprint.caption}</p>
+            <div class="earprint-finishes" data-stop-flip role="group" aria-label="Card finish">
+              <button type="button" class="finish-dot finish-dot--purple" data-finish-btn="purple" aria-pressed="true" title="Deep Purple"></button>
+              <button type="button" class="finish-dot finish-dot--holo" data-finish-btn="holo" aria-pressed="false" title="Holo"></button>
+              <button type="button" class="finish-dot finish-dot--gold" data-finish-btn="gold" aria-pressed="false" title="Gold"></button>
+            </div>
             <div class="earprint-actions">
               <button
                 type="button"
@@ -114,35 +120,107 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
 
           <div class="earprint-slab-stage" data-parallax-depth="0.9" data-earprint-slab-stage>
             <div class="earprint-slab" data-earprint-slab>
+              <!-- VECTOR RETINA FRONT: PSA Acrylic Slab + Deep Purple / Holo / Gold Brushed Foil -->
               <div class="earprint-slab__face earprint-slab__front">
-                <img
-                  src="/showcase/earprint-slab-front.webp"
-                  alt="Earprint graded 3D headphone collectible slab"
-                  decoding="async"
-                />
+                <div class="psa-header">
+                  <div class="psa-header__left">
+                    <span class="psa-header__kicker">EARPRINT · AUTHENTICATED</span>
+                    <strong class="psa-header__model">AirPods Pro 2 · USB-C</strong>
+                    <div class="psa-barcode-row">
+                      <svg class="psa-barcode" viewBox="0 0 84 12" fill="currentColor" aria-hidden="true">
+                        <rect x="0" y="0" width="2" height="12" /><rect x="4" y="0" width="1" height="12" /><rect x="7" y="0" width="3" height="12" />
+                        <rect x="13" y="0" width="1" height="12" /><rect x="16" y="0" width="2" height="12" /><rect x="21" y="0" width="3" height="12" />
+                        <rect x="26" y="0" width="1" height="12" /><rect x="29" y="0" width="2" height="12" /><rect x="33" y="0" width="1" height="12" />
+                        <rect x="37" y="0" width="3" height="12" /><rect x="42" y="0" width="1" height="12" /><rect x="45" y="0" width="2" height="12" />
+                        <rect x="50" y="0" width="2" height="12" /><rect x="54" y="0" width="1" height="12" /><rect x="58" y="0" width="3" height="12" />
+                        <rect x="63" y="0" width="1" height="12" /><rect x="66" y="0" width="2" height="12" /><rect x="71" y="0" width="1" height="12" />
+                        <rect x="75" y="0" width="3" height="12" /><rect x="80" y="0" width="2" height="12" />
+                      </svg>
+                      <span>#0042 · 2026</span>
+                    </div>
+                  </div>
+                  <div class="psa-header__grade">
+                    <span class="psa-grade__label">EAR GRADE</span>
+                    <strong class="psa-grade__num">9.5</strong>
+                    <span class="psa-grade__tier">GEM MINT</span>
+                  </div>
+                </div>
+
+                <div class="psa-foil-card">
+                  <div class="psa-foil__top">
+                    <span class="psa-foil__badge" data-finish-label>DEEP PURPLE · 400H+</span>
+                    <span class="psa-foil__id">#0042</span>
+                  </div>
+
+                  <!-- Ultra-crisp SVG AirPods Pro 2 emblem -->
+                  <svg class="psa-airpods-svg" viewBox="0 0 120 88" fill="none" aria-hidden="true">
+                    <g fill="currentColor" opacity="0.94">
+                      <rect x="20" y="14" width="28" height="24" rx="12" />
+                      <rect x="35" y="31" width="10" height="42" rx="5" />
+                      <ellipse cx="22" cy="26" rx="5.5" ry="9" opacity="0.52" />
+                      <rect x="72" y="14" width="28" height="24" rx="12" />
+                      <rect x="75" y="31" width="10" height="42" rx="5" />
+                      <ellipse cx="98" cy="26" rx="5.5" ry="9" opacity="0.52" />
+                    </g>
+                    <g fill="rgba(0,0,0,0.22)">
+                      <rect x="29" y="21" width="5" height="9" rx="2.5" />
+                      <rect x="86" y="21" width="5" height="9" rx="2.5" />
+                    </g>
+                  </svg>
+
+                  <div class="psa-foil__bottom">
+                    <span class="psa-foil__sub">AirPods Pro 2 · USB-C</span>
+                    <strong class="psa-foil__hours">428h 15m</strong>
+                    <div class="psa-foil__meta">
+                      <span>312 sessions</span>
+                      <span>since 2026.01</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="psa-footer">
+                  <span>EARPRINT GRADING</span>
+                  <span class="psa-seal" aria-hidden="true"></span>
+                </div>
                 <div class="earprint-slab__glare" aria-hidden="true"></div>
               </div>
+
+              <!-- VECTOR RETINA BACK: Crisp Light Swiss Grading Certificate -->
               <div class="earprint-slab__face earprint-slab__back">
-                <div class="slab-back__head">
-                  <span>28-DAY EARPRINT</span>
-                  <span>ON-DEVICE</span>
+                <div class="cert-head">
+                  <div>
+                    <span class="cert-kicker">EARPRINT GRADING AUTHORITY</span>
+                    <strong class="cert-title">Certificate #0042</strong>
+                  </div>
+                  <div class="cert-grade-box">
+                    <span>GRADE</span>
+                    <strong>9.5</strong>
+                  </div>
                 </div>
-                <img
-                  class="slab-back__rings"
-                  src="/showcase/earprint-slab-rings.webp"
-                  alt="Earprint 28-day acoustic listening rings"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div class="slab-back__stats">
-                  <div>
-                    <span>LIFETIME</span>
-                    <strong>188h 22m</strong>
-                  </div>
-                  <div>
-                    <span>AVG LEVEL</span>
-                    <strong>70 dB</strong>
-                  </div>
+
+                <dl class="cert-grid">
+                  <div><dt>MANUFACTURER</dt><dd>Apple Inc.</dd></div>
+                  <div><dt>HARDWARE</dt><dd>A3047</dd></div>
+                  <div><dt>FIRMWARE</dt><dd>7E93</dd></div>
+                  <div><dt>SAMPLES READ</dt><dd>12,206</dd></div>
+                  <div><dt>AVG VOLUME</dt><dd>68 dB(A)</dd></div>
+                  <div><dt>PRIVACY</dt><dd>100% Local</dd></div>
+                </dl>
+
+                <div class="cert-foot">
+                  <svg class="cert-barcode" viewBox="0 0 180 18" fill="currentColor" aria-hidden="true">
+                    <rect x="0" y="0" width="3" height="18" /><rect x="6" y="0" width="1.5" height="18" /><rect x="11" y="0" width="4" height="18" />
+                    <rect x="19" y="0" width="2" height="18" /><rect x="24" y="0" width="1.5" height="18" /><rect x="29" y="0" width="5" height="18" />
+                    <rect x="38" y="0" width="2" height="18" /><rect x="43" y="0" width="3" height="18" /><rect x="50" y="0" width="1.5" height="18" />
+                    <rect x="55" y="0" width="4" height="18" /><rect x="63" y="0" width="2" height="18" /><rect x="69" y="0" width="3" height="18" />
+                    <rect x="76" y="0" width="1.5" height="18" /><rect x="81" y="0" width="5" height="18" /><rect x="90" y="0" width="2" height="18" />
+                    <rect x="96" y="0" width="3" height="18" /><rect x="103" y="0" width="1.5" height="18" /><rect x="108" y="0" width="4" height="18" />
+                    <rect x="116" y="0" width="2" height="18" /><rect x="122" y="0" width="4" height="18" /><rect x="130" y="0" width="1.5" height="18" />
+                    <rect x="135" y="0" width="3" height="18" /><rect x="142" y="0" width="2" height="18" /><rect x="148" y="0" width="5" height="18" />
+                    <rect x="157" y="0" width="2" height="18" /><rect x="163" y="0" width="3" height="18" /><rect x="170" y="0" width="2" height="18" />
+                    <rect x="176" y="0" width="4" height="18" />
+                  </svg>
+                  <span class="psa-seal" aria-hidden="true"></span>
                 </div>
                 <div class="earprint-slab__glare" aria-hidden="true"></div>
               </div>
@@ -216,8 +294,78 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </a>
       </article>
 
-      <!-- PLATE 05: WordTail (Live Ghost-Text Typography Plate) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="wordtail">
+      <!-- PLATE 05: WeChat MCP (Dedicated Interactive MCP Protocol Specimen) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="wechat-mcp">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.wechatMcp.plaque}</span>
+          <span class="plate-plaque__caption">{content.wechatMcp.caption}</span>
+          <a class="plate-plaque__link" href={content.wechatMcp.href} target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+          </a>
+        </div>
+        <div class="plate-canvas plate-mcp" data-mcp-plate>
+          <div class="brief-masthead">
+            <span class="brief-masthead__live">
+              <span class="porttools-dot" aria-hidden="true"></span>
+              <span>{content.wechatMcp.status}</span>
+            </span>
+            <span class="mcp-repo-stats" data-mcp-github-stats>{content.wechatMcp.fallbackMeta}</span>
+          </div>
+
+          <div class="mcp-body">
+            <div class="mcp-tabs" role="tablist" aria-label="MCP Tools">
+              {
+                content.wechatMcp.tools.map((tool, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    class="mcp-tab"
+                    data-mcp-tab={tool.id}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    data-call={tool.call}
+                    data-result={tool.result}
+                    data-latency={tool.latency}
+                  >
+                    {tool.label}
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="mcp-console">
+              <div class="mcp-console__line mcp-console__call">
+                <span class="mcp-console__arrow">→</span>
+                <code data-mcp-call>{content.wechatMcp.tools[0].call}</code>
+              </div>
+              <div class="mcp-console__line mcp-console__res">
+                <span class="mcp-console__arrow mcp-console__arrow--ok">✓</span>
+                <span data-mcp-result>{content.wechatMcp.tools[0].result}</span>
+              </div>
+              <div class="mcp-console__latency" data-mcp-latency>
+                {content.wechatMcp.tools[0].latency}
+              </div>
+            </div>
+          </div>
+
+          <div class="brief-foot">
+            <button
+              type="button"
+              class="util-copy-btn"
+              data-copy-brew={content.wechatMcp.brewCmd}
+              data-label-default={`$ ${content.wechatMcp.brewCmd}`}
+              data-label-copied={content.chrome.copied}
+            >
+              $ {content.wechatMcp.brewCmd}
+            </button>
+            <a class="plate-plaque__link" href={content.wechatMcp.href} target="_blank" rel="noopener noreferrer">
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- PLATE 06: WordTail (Live Ghost-Text Typography Plate) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="wordtail">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.wordtail.plaque}</span>
           <span class="plate-plaque__caption">{content.wordtail.caption}</span>
@@ -246,8 +394,8 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
       </article>
 
-      <!-- PLATE 06: Port Tools (Minimalist Socket Map) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="porttools">
+      <!-- PLATE 07: Port Tools (Minimalist Socket Map) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="porttools">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.porttools.plaque}</span>
           <span class="plate-plaque__caption">{content.porttools.caption}</span>
@@ -288,8 +436,8 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
       </article>
 
-      <!-- PLATE 07: Watchpost (Unified Swiss Draft-First Triage Plate) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="watchpost">
+      <!-- PLATE 08: Watchpost (Unified Swiss Draft-First Triage Plate) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="watchpost">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.watchpost.plaque}</span>
           <span class="plate-plaque__caption">{content.watchpost.caption}</span>
@@ -332,8 +480,8 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
       </article>
 
-      <!-- PLATE 08: AI Tooling (SpecPack & Personal Skills) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="ai-tooling">
+      <!-- PLATE 09: AI Tooling (SpecPack & Personal Skills) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="ai-tooling">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.aiTooling.plaque}</span>
           <span class="plate-plaque__caption">{content.aiTooling.caption}</span>
@@ -372,8 +520,8 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
       </article>
 
-      <!-- PLATE 09: Utilities (5-Line Museum Index) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="utilities">
+      <!-- PLATE 10: Utilities (4-Line Museum Index) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="9" data-plate-id="utilities">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.utilities.plaque}</span>
           <span class="plate-plaque__caption">{content.utilities.caption}</span>
@@ -411,8 +559,8 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
         </div>
       </article>
 
-      <!-- PLATE 10: Colophon / Contact -->
-      <article class="plate-unit plate-unit--narrow" data-plate-index="9" data-plate-id="contact">
+      <!-- PLATE 11: Colophon / Contact -->
+      <article class="plate-unit plate-unit--narrow" data-plate-index="10" data-plate-id="contact">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.colophon.plaque}</span>
         </div>
@@ -464,7 +612,7 @@ const homeHref = content.locale === 'zh' ? '/zh/' : '/';
 </div>
 
 <footer class="museum-footbar" aria-hidden="true">
-  <span class="museum-footbar__counter" data-plate-counter>01 / 10</span>
+  <span class="museum-footbar__counter" data-plate-counter>01 / 11</span>
   <span>{content.chrome.scrollHint}</span>
 </footer>
 

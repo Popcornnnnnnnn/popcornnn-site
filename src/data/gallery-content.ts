@@ -60,6 +60,21 @@ export interface GalleryContent {
     href: string;
     readLabel: string;
   };
+  wechatMcp: {
+    plaque: string;
+    caption: string;
+    status: string;
+    fallbackMeta: string;
+    brewCmd: string;
+    href: string;
+    tools: {
+      id: string;
+      label: string;
+      call: string;
+      result: string;
+      latency: string;
+    }[];
+  };
   wordtail: {
     plaque: string;
     caption: string;
@@ -173,6 +188,37 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       href: 'https://brief.popcornnn.xyz/',
       readLabel: 'Read issue',
     },
+    wechatMcp: {
+      plaque: 'WeChat MCP',
+      caption: '48-tool local WeChat 4.x MCP server & SQLCipher decryptor',
+      status: 'SQLCipher 4 · 48 MCP Tools',
+      fallbackMeta: 'macOS · Windows · GPL-3.0',
+      brewCmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
+      href: 'https://github.com/Popcornnnnnnnn/wechat-mcp',
+      tools: [
+        {
+          id: 'dossier',
+          label: 'dossier',
+          call: 'wechat_core_dossier({ contact: "Alex" })',
+          result: '142 msgs · 3 shared groups · 2 open loops · 0 cloud calls',
+          latency: '18ms · local SQLite',
+        },
+        {
+          id: 'search_all',
+          label: 'search_all',
+          call: 'wechat_core_search_all({ query: "API key", mode: "fts5" })',
+          result: '9 matches across 4 shards · OCR images & PDFs indexed',
+          latency: '12ms · FTS5 trigram',
+        },
+        {
+          id: 'recalls',
+          label: 'recalls',
+          call: 'wechat_core_recalls({ days: 7 })',
+          result: '3 recalled messages preserved via dual-signal diff',
+          latency: '6ms · anti-recall log',
+        },
+      ],
+    },
     wordtail: {
       plaque: 'WordTail',
       caption: 'Zero-LLM inline ghost autocomplete for macOS',
@@ -232,12 +278,6 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
           href: 'https://github.com/Popcornnnnnnnn/feishu-doc-grabber',
         },
         {
-          name: 'WeChat MCP',
-          gloss: 'Local macOS WeChat history MCP server',
-          installCmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
-          href: 'https://github.com/Popcornnnnnnnn/wechat-mcp',
-        },
-        {
           name: 'Photo Search',
           gloss: 'Offline semantic search for Apple Photos',
           href: 'https://github.com/Popcornnnnnnnn/photo-search',
@@ -273,11 +313,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'earprint', label: 'Earprint', caption: '3D headphone cards · iOS', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '120 Hz WebGL physics', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'brief', label: 'Daily Brief', caption: 'Morning technical broadsheet', href: 'https://brief.popcornnn.xyz/' },
+      { id: 'wechat-mcp', label: 'WeChat MCP', caption: '48-tool local SQLCipher MCP', href: 'https://github.com/Popcornnnnnnnn/wechat-mcp' },
       { id: 'wordtail', label: 'WordTail', caption: 'Ghost autocomplete · macOS', href: 'https://github.com/Popcornnnnnnnn/word-tail' },
       { id: 'porttools', label: 'Port Tools', caption: 'Localhost port mapper · macOS', href: 'https://port-tools.popcornnn.xyz/' },
       { id: 'watchpost', label: 'Watchpost', caption: 'Coding agent bridge', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'ai-tooling', label: 'SpecPack & Skills', caption: 'Reproducible AI workflows', href: 'https://github.com/Popcornnnnnnnn/specpack' },
-      { id: 'utilities', label: 'Utilities', caption: '5 CLI & macOS tools', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
+      { id: 'utilities', label: 'Utilities', caption: '4 CLI & macOS tools', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
       { id: 'contact', label: 'Contact', caption: 'GitHub · X · Xiaohongshu', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },
@@ -333,6 +374,37 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       feedUrl: 'https://brief.popcornnn.xyz/feed.json',
       href: 'https://brief.popcornnn.xyz/',
       readLabel: '阅读本期',
+    },
+    wechatMcp: {
+      plaque: 'WeChat MCP',
+      caption: '48 个工具的本地微信 4.x MCP 服务与 SQLCipher 解密引擎',
+      status: 'SQLCipher 4 · 48 个 MCP 工具',
+      fallbackMeta: 'macOS · Windows · GPL-3.0',
+      brewCmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
+      href: 'https://github.com/Popcornnnnnnnn/wechat-mcp',
+      tools: [
+        {
+          id: 'dossier',
+          label: '人物档案',
+          call: 'wechat_core_dossier({ contact: "Alex" })',
+          result: '142 条记录 · 3 个共同群 · 2 项待办 · 零云端上传',
+          latency: '18ms · 本地 SQLite',
+        },
+        {
+          id: 'search_all',
+          label: '全域检索',
+          call: 'wechat_core_search_all({ query: "架构评审", mode: "fts5" })',
+          result: '跨 4 个分片命中 9 条 · 已覆盖图片 OCR 与文档正文',
+          latency: '12ms · FTS5 索引',
+        },
+        {
+          id: 'recalls',
+          label: '防撤回档案',
+          call: 'wechat_core_recalls({ days: 7 })',
+          result: '双信号比对已留存近 7 天 3 条撤回记录',
+          latency: '6ms · 本地归档',
+        },
+      ],
     },
     wordtail: {
       plaque: 'WordTail',
@@ -393,12 +465,6 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
           href: 'https://github.com/Popcornnnnnnnn/feishu-doc-grabber',
         },
         {
-          name: 'WeChat MCP',
-          gloss: 'macOS 微信本地聊天检索 MCP 服务',
-          installCmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
-          href: 'https://github.com/Popcornnnnnnnn/wechat-mcp',
-        },
-        {
           name: 'Photo Search',
           gloss: 'Apple 照片图库端侧语义搜索应用',
           href: 'https://github.com/Popcornnnnnnnn/photo-search',
@@ -434,11 +500,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'earprint', label: 'Earprint', caption: '3D 耳机收藏卡 · iOS', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '120Hz WebGL 物理实验场', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'brief', label: 'Daily Brief', caption: '每日自动编译技术晨报', href: 'https://brief.popcornnn.xyz/' },
+      { id: 'wechat-mcp', label: 'WeChat MCP', caption: '48 工具本地微信 MCP 引擎', href: 'https://github.com/Popcornnnnnnnn/wechat-mcp' },
       { id: 'wordtail', label: 'WordTail', caption: '行内幽灵补全 · macOS', href: 'https://github.com/Popcornnnnnnnn/word-tail' },
       { id: 'porttools', label: 'Port Tools', caption: '本机端口映射 · macOS', href: 'https://port-tools.popcornnn.xyz/' },
       { id: 'watchpost', label: 'Watchpost', caption: '编码 Agent 本地后台桥', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'ai-tooling', label: 'SpecPack & Skills', caption: '可复现 AI 工作流', href: 'https://github.com/Popcornnnnnnnn/specpack' },
-      { id: 'utilities', label: '效率工具', caption: '5 款开源 CLI 与工具', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
+      { id: 'utilities', label: '效率工具', caption: '4 款开源 CLI 与工具', href: 'https://github.com/Popcornnnnnnnn/homebrew-tap' },
       { id: 'contact', label: '联系与关注', caption: 'GitHub · X · 小红书', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },
