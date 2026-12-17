@@ -1494,9 +1494,7 @@ export function initVisualExhibits(): void {
   if (exhibitsInitialized) return;
   exhibitsInitialized = true;
   initMcpLoupe();
-  initPhotoSearch();
   initWordTail();
   initPatchbay();
   initWatchpost();
-  initBriefStack();
 }

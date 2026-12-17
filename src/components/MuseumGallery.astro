@@ -55,6 +55,30 @@ const patchPaths = [
 ];
 const repoOrder = [1, 0, 3, 2];
 
+const briefFallbackIssues = [
+  {
+    issue: content.brief.liveTag,
+    date: content.brief.fallbackDate,
+    title: content.brief.fallbackTitle,
+    bullets: content.brief.fallbackBullets,
+    url: content.brief.href,
+  },
+  {
+    issue: content.brief.archive2Issue,
+    date: content.brief.archive2Date,
+    title: content.brief.archive2Title,
+    bullets: [content.brief.archive2Title],
+    url: content.brief.href,
+  },
+  {
+    issue: content.brief.archive3Issue,
+    date: content.brief.archive3Date,
+    title: content.brief.archive3Title,
+    bullets: [content.brief.archive3Title],
+    url: content.brief.href,
+  },
+];
+
 const polarTicks = Array.from({ length: 72 }, (_, i) => {
   const angle = (i / 72) * Math.PI * 2 - Math.PI / 2;
   const isMajor = i % 6 === 0;
@@ -269,7 +293,7 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 05: Photo Search (Illuminated Semantic Contact-Sheet Light-Table) -->
+      <!-- PLATE 05: Photo Search (Real 35mm Film Contact Sheet · Spring-Damper Magnetic Light-Table) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="photo-search">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.photoSearch.plaque}</span>
@@ -310,92 +334,16 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
             </div>
           </div>
 
-          <div class="ps-lighttable" data-ps-grid>
-            <div class="ps-scanline" data-ps-scan aria-hidden="true"></div>
-            {
-              content.photoSearch.frames.map((frame, idx) => {
-                const initialMatch = content.photoSearch.queries[0].matches.find((m) => m.index === idx);
-                return (
-                  <div
-                    class={`ps-frame ps-frame--${frame.kind}`}
-                    data-ps-frame={idx}
-                    data-matched={initialMatch ? 'true' : 'false'}
-                  >
-                    <div class="ps-photo" aria-hidden="true">
-                      {frame.kind === 'sunset' && (
-                        <>
-                          <span class="ps-art-sun"></span>
-                          <span class="ps-art-horizon"></span>
-                          <span class="ps-art-shimmer"></span>
-                        </>
-                      )}
-                      {frame.kind === 'receipt' && (
-                        <div class="ps-art-receipt">
-                          <span>CAFE SHANGHAI</span>
-                          <i></i>
-                          <i></i>
-                          <em class="ps-ocr-box">{frame.ocrTag}</em>
-                        </div>
-                      )}
-                      {frame.kind === 'rain' && (
-                        <>
-                          <span class="ps-art-bokeh ps-art-bokeh--1"></span>
-                          <span class="ps-art-bokeh ps-art-bokeh--2"></span>
-                          <span class="ps-art-streaks"></span>
-                        </>
-                      )}
-                      {frame.kind === 'desk' && (
-                        <>
-                          <span class="ps-art-blinds"></span>
-                          <span class="ps-art-cup"></span>
-                          <span class="ps-art-sheet"></span>
-                        </>
-                      )}
-                      {frame.kind === 'gate' && (
-                        <div class="ps-art-board">
-                          <span>PVG · T2</span>
-                          <em class="ps-ocr-box">{frame.ocrTag}</em>
-                          <span>ON TIME</span>
-                        </div>
-                      )}
-                      {frame.kind === 'coast' && (
-                        <>
-                          <span class="ps-art-mist"></span>
-                          <span class="ps-art-pier"></span>
-                        </>
-                      )}
-                      {frame.kind === 'subway' && (
-                        <>
-                          <span class="ps-art-tunnel"></span>
-                          <span class="ps-art-rail"></span>
-                        </>
-                      )}
-                      {frame.kind === 'bookshop' && (
-                        <div class="ps-art-window">
-                          <span class="ps-art-mullion"></span>
-                          <em class="ps-ocr-box">{frame.ocrTag}</em>
-                        </div>
-                      )}
-                    </div>
-
-                    <!-- Leica viewfinder corners shown on matched frames -->
-                    <span class="ps-reticle" aria-hidden="true"></span>
-                    <span class="ps-badge" data-ps-score>
-                      {initialMatch ? `${initialMatch.score} · ${initialMatch.path}` : ''}
-                    </span>
-                    {frame.isVideo && <span class="ps-vid-dot" aria-hidden="true">▶</span>}
-
-                    <div class="ps-frame__foot">
-                      <span class="ps-frame__no">{frame.frameNo}</span>
-                      <span class="ps-frame__title">{frame.title}</span>
-                    </div>
-                  </div>
-                );
-              })
-            }
+          <div class="ps-canvas-stage">
+            <canvas
+              id="photo-search-canvas"
+              class="ps-canvas"
+              aria-label={content.photoSearch.plaque}
+            ></canvas>
           </div>
 
           <script type="application/json" id="photo-search-queries" set:html={JSON.stringify(content.photoSearch.queries)} />
+          <script type="application/json" id="photo-search-frames" set:html={JSON.stringify(content.photoSearch.frames)} />
 
           <div class="ps-foot">
             <span class="ps-foot__meta">{content.photoSearch.engineBadge}</span>
@@ -616,7 +564,7 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 09: Daily Brief (Full-Scale Multi-Column Swiss Broadsheet Fan + Live 90s Dispatches) -->
+      <!-- PLATE 09: Daily Brief (CSS 3D Center-Fold Interactive Letterpress Broadsheet) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="brief">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.brief.plaque}</span>
@@ -625,88 +573,81 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
             brief.popcornnn.xyz ↗
           </a>
         </div>
-        <div class="plate-canvas plate-brief-stack" data-brief-stack data-brief-feed={content.brief.feedUrl}>
-          <div class="brief-stage">
-            <!-- Back Sheet 2 (Live-hydrated Issue N-2) -->
-            <div class="broadsheet broadsheet--back" data-brief-sheet="2" data-order="2">
-              <div class="broadsheet__crease" aria-hidden="true"></div>
-              <div class="broadsheet__masthead">
-                <span class="broadsheet__issue" data-sheet-issue="2">{content.brief.archive3Issue}</span>
-                <span class="broadsheet__paper-name">{content.brief.mastheadTitle}</span>
-                <time data-sheet-date="2">{content.brief.archive3Date}</time>
-              </div>
-              <div class="broadsheet__body">
-                <div class="broadsheet__main">
-                  <h3 class="broadsheet__title broadsheet__title--sub" data-sheet-title="2">
-                    {content.brief.archive3Title}
-                  </h3>
-                  <ul class="broadsheet__bullets" data-sheet-bullets="2">
-                    <li><span class="bs-num">01</span><span>{content.brief.archive3Title}</span></li>
-                  </ul>
+        <div
+          class="plate-canvas plate-brief-fold"
+          data-brief-fold-root
+          data-brief-feed={content.brief.feedUrl}
+          data-mode="full"
+        >
+          <script type="application/json" id="brief-fallback-issues" set:html={JSON.stringify(briefFallbackIssues)} />
+
+          <div class="bf-stage" data-brief-stage data-dragging="false" style="--fold: 0; --peel-shadow: 0;">
+            <!-- UNDERNEATH NEXT ISSUE (revealed live as the lower page folds upward!) -->
+            <div class="bf-sheet bf-sheet--under" data-brief-under aria-hidden="true">
+              <div class="bf-half bf-upper">
+                <div class="bf-masthead">
+                  <span class="brief-masthead__live">
+                    <span class="studio-mark__dot" aria-hidden="true"></span>
+                    <span data-bf-issue>{content.brief.archive2Issue}</span>
+                  </span>
+                  <span class="bf-paper-name">{content.brief.mastheadTitle}</span>
+                  <time data-bf-date>{content.brief.archive2Date}</time>
                 </div>
-                <div class="broadsheet__aside">
-                  <span class="bs-aside-label">{content.brief.pulseLabel}</span>
-                  <div class="bs-seal">{content.brief.sealLabel}</div>
+                <div class="bf-hero-row">
+                  <h3 class="bf-headline" data-bf-title>{content.brief.archive2Title}</h3>
+                  <div class="bf-provenance">
+                    <span class="bs-seal-dot" aria-hidden="true"></span>
+                    <span>{content.brief.sealLabel}</span>
+                  </div>
                 </div>
               </div>
-              <div class="broadsheet__bottom">
-                <span>{content.brief.editionLabel}</span>
-                <a class="broadsheet__read" data-sheet-link="2" href={content.brief.href} target="_blank" rel="noopener noreferrer">
-                  {content.brief.readLabel} →
-                </a>
+              <div class="bf-half bf-lower-under">
+                <div class="bf-under-shade" aria-hidden="true"></div>
+                <ul class="bf-bullets" data-bf-bullets>
+                  <li><span class="bs-num">01</span><span>{content.brief.archive2Title}</span></li>
+                </ul>
+                <div class="bf-under-preview">
+                  <span class="bf-under-kicker" data-bf-under-issue>{content.brief.archive2Issue}</span>
+                  <strong class="bf-under-headline" data-bf-under-title>{content.brief.archive2Title}</strong>
+                </div>
+                <div class="bf-sheet-foot">
+                  <span>{content.brief.editionLabel}</span>
+                  <a class="broadsheet__read" data-bf-link href={content.brief.href} target="_blank" rel="noopener noreferrer">
+                    {content.brief.readLabel} →
+                  </a>
+                </div>
               </div>
             </div>
 
-            <!-- Mid Sheet 1 (Live-hydrated Issue N-1) -->
-            <div class="broadsheet broadsheet--mid" data-brief-sheet="1" data-order="1">
-              <div class="broadsheet__crease" aria-hidden="true"></div>
-              <div class="broadsheet__masthead">
-                <span class="broadsheet__issue" data-sheet-issue="1">{content.brief.archive2Issue}</span>
-                <span class="broadsheet__paper-name">{content.brief.mastheadTitle}</span>
-                <time data-sheet-date="1">{content.brief.archive2Date}</time>
-              </div>
-              <div class="broadsheet__body">
-                <div class="broadsheet__main">
-                  <h3 class="broadsheet__title broadsheet__title--sub" data-sheet-title="1">
-                    {content.brief.archive2Title}
-                  </h3>
-                  <ul class="broadsheet__bullets" data-sheet-bullets="1">
-                    <li><span class="bs-num">01</span><span>{content.brief.archive2Title}</span></li>
-                  </ul>
+            <!-- CURRENT ACTIVE BROADSHEET (Upper Static Half + Real 3D Center-Folding Lower Flap) -->
+            <div class="bf-sheet bf-sheet--current" data-brief-current>
+              <div class="bf-half bf-upper">
+                <div class="bf-masthead">
+                  <span class="brief-masthead__live">
+                    <span class="studio-mark__dot" aria-hidden="true"></span>
+                    <span data-bf-issue>{content.brief.liveTag}</span>
+                  </span>
+                  <span class="bf-paper-name">{content.brief.mastheadTitle}</span>
+                  <time data-bf-date datetime={content.brief.fallbackDate}>{content.brief.fallbackDate}</time>
                 </div>
-                <div class="broadsheet__aside">
-                  <span class="bs-aside-label">{content.brief.pulseLabel}</span>
-                  <div class="bs-seal">{content.brief.sealLabel}</div>
+
+                <div class="bf-hero-row">
+                  <h2 class="bf-headline" data-bf-title>{content.brief.fallbackTitle}</h2>
+                  <div class="bf-provenance">
+                    <span class="bs-seal-dot" aria-hidden="true"></span>
+                    <span>{content.brief.sealLabel}</span>
+                  </div>
                 </div>
               </div>
-              <div class="broadsheet__bottom">
-                <span>{content.brief.editionLabel}</span>
-                <a class="broadsheet__read" data-sheet-link="1" href={content.brief.href} target="_blank" rel="noopener noreferrer">
-                  {content.brief.readLabel} →
-                </a>
-              </div>
-            </div>
 
-            <!-- Front Live Sheet 0 -->
-            <div class="broadsheet broadsheet--live" data-brief-sheet="0" data-order="0">
-              <div class="broadsheet__crease" aria-hidden="true"></div>
-              <div class="broadsheet__masthead">
-                <span class="brief-masthead__live">
-                  <span class="studio-mark__dot" aria-hidden="true"></span>
-                  <span id="brief-plate-issue" data-sheet-issue="0">{content.brief.liveTag}</span>
-                </span>
-                <span class="broadsheet__paper-name">{content.brief.mastheadTitle}</span>
-                <time id="brief-plate-date" data-sheet-date="0" datetime={content.brief.fallbackDate}>
-                  {content.brief.fallbackDate}
-                </time>
-              </div>
+              <!-- Tactile horizontal center-fold crease line -->
+              <div class="bf-crease-bar" aria-hidden="true"></div>
 
-              <div class="broadsheet__body">
-                <div class="broadsheet__main">
-                  <h2 class="broadsheet__title" id="brief-plate-title" data-sheet-title="0">
-                    {content.brief.fallbackTitle}
-                  </h2>
-                  <ul class="broadsheet__bullets" id="brief-plate-bullets" data-sheet-bullets="0">
+              <!-- Real 3D Rotating Lower Page Flap (drag up or click dog-ear corner to peel!) -->
+              <div class="bf-half bf-flap" data-brief-flap>
+                <div class="bf-flap__front">
+                  <div class="bf-fold-lighting" aria-hidden="true"></div>
+                  <ul class="bf-bullets" data-bf-bullets>
                     {
                       content.brief.fallbackBullets.map((b, i) => (
                         <li>
@@ -716,58 +657,49 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
                       ))
                     }
                   </ul>
+                  <div class="bf-sheet-foot">
+                    <span>{content.brief.editionLabel}</span>
+                    <a
+                      class="broadsheet__read"
+                      data-bf-link
+                      href={content.brief.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {content.brief.readLabel} →
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    class="broadsheet__curl"
+                    data-brief-curl
+                    aria-label={content.brief.nextSheetLabel}
+                    title={content.brief.nextSheetLabel}
+                  ></button>
                 </div>
 
-                <aside class="broadsheet__aside">
-                  <div class="bs-pulse-box">
-                    <span class="bs-aside-label">{content.brief.pulseLabel}</span>
-                    <svg class="bs-spark" viewBox="0 0 112 46" fill="none" aria-hidden="true">
-                      <line x1="0" y1="44" x2="112" y2="44" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
-                      <rect x="4" y="24" width="10" height="20" fill="currentColor" opacity="0.14" />
-                      <rect x="20" y="16" width="10" height="28" fill="currentColor" opacity="0.2" />
-                      <rect x="36" y="28" width="10" height="16" fill="currentColor" opacity="0.16" />
-                      <rect x="52" y="12" width="10" height="32" fill="currentColor" opacity="0.24" />
-                      <rect x="68" y="20" width="10" height="24" fill="currentColor" opacity="0.2" />
-                      <rect x="84" y="14" width="10" height="30" fill="currentColor" opacity="0.28" />
-                      <rect x="100" y="6" width="10" height="38" fill="var(--accent)" />
-                    </svg>
-                  </div>
-                  <div class="bs-seal-box">
-                    <span class="bs-seal-dot" aria-hidden="true"></span>
-                    <span class="bs-seal">{content.brief.sealLabel}</span>
-                  </div>
-                  <div class="bs-formats">RSS · JSON · LLMS.TXT</div>
-                </aside>
+                <div class="bf-flap__back" aria-hidden="true">
+                  <div class="bf-back-shade"></div>
+                  <span class="bf-back-stamp" data-bf-under-issue>{content.brief.archive2Issue}</span>
+                  <span class="bf-back-meta">{content.brief.mastheadTitle} · ARCHIVE</span>
+                </div>
               </div>
-
-              <div class="broadsheet__bottom">
-                <span>{content.brief.editionLabel}</span>
-                <a
-                  class="broadsheet__read"
-                  id="brief-plate-link"
-                  data-sheet-link="0"
-                  href={content.brief.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {content.brief.readLabel} →
-                </a>
-              </div>
-
-              <!-- Tactile corner page-curl fold -->
-              <button
-                type="button"
-                class="broadsheet__curl"
-                data-brief-curl
-                aria-label={content.brief.nextSheetLabel}
-                title={content.brief.nextSheetLabel}
-              ></button>
             </div>
           </div>
 
           <div class="brief-bar">
-            <span>{content.brief.hint}</span>
+            <div class="bf-dots" data-bf-dots role="tablist" aria-label="Recent editions">
+              <button type="button" class="bf-dot" data-bf-dot="0" aria-current="true" aria-label="Latest issue"></button>
+              <button type="button" class="bf-dot" data-bf-dot="1" aria-current="false" aria-label="Previous issue"></button>
+              <button type="button" class="bf-dot" data-bf-dot="2" aria-current="false" aria-label="Earlier issue"></button>
+              <span class="bf-drag-cue">
+                {content.locale === 'zh' ? '向上掀起下半页翻阅往期' : 'Drag lower page up to peel'}
+              </span>
+            </div>
             <div class="brief-bar__actions">
+              <button type="button" class="plate-inline-btn" data-brief-90s aria-pressed="false">
+                90s
+              </button>
               <button type="button" class="plate-inline-btn" data-brief-cycle>
                 {content.brief.nextSheetLabel}
               </button>
