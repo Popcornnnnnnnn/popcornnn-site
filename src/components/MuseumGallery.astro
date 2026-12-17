@@ -269,8 +269,145 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 05: WordTail (Live Typing + 60% Mechanical Keycap Heatmap Matrix) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="wordtail">
+      <!-- PLATE 05: Photo Search (Illuminated Semantic Contact-Sheet Light-Table) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="photo-search">
+        <div class="plate-plaque">
+          <span class="plate-plaque__title">{content.photoSearch.plaque}</span>
+          <span class="plate-plaque__caption">{content.photoSearch.caption}</span>
+          <a class="plate-plaque__link" href={content.photoSearch.href} target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+          </a>
+        </div>
+        <div class="plate-canvas plate-photosearch" data-photosearch-plate>
+          <div class="ps-top">
+            <div class="ps-search-row">
+              <span class="ps-search-icon" aria-hidden="true">⌕</span>
+              <input
+                type="text"
+                class="ps-input"
+                data-ps-input
+                value={content.photoSearch.queries[0].query}
+                placeholder={content.photoSearch.placeholder}
+                aria-label={content.photoSearch.plaque}
+              />
+              <span class="ps-latency" data-ps-latency>{content.photoSearch.queries[0].latency}</span>
+            </div>
+            <div class="ps-chips" role="tablist" aria-label="Semantic queries">
+              {
+                content.photoSearch.queries.map((q, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    class="ps-chip"
+                    data-ps-chip={q.id}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                  >
+                    <span class="ps-chip__mode">{q.mode}</span>
+                    <span>{q.label}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="ps-lighttable" data-ps-grid>
+            <div class="ps-scanline" data-ps-scan aria-hidden="true"></div>
+            {
+              content.photoSearch.frames.map((frame, idx) => {
+                const initialMatch = content.photoSearch.queries[0].matches.find((m) => m.index === idx);
+                return (
+                  <div
+                    class={`ps-frame ps-frame--${frame.kind}`}
+                    data-ps-frame={idx}
+                    data-matched={initialMatch ? 'true' : 'false'}
+                  >
+                    <div class="ps-photo" aria-hidden="true">
+                      {frame.kind === 'sunset' && (
+                        <>
+                          <span class="ps-art-sun"></span>
+                          <span class="ps-art-horizon"></span>
+                          <span class="ps-art-shimmer"></span>
+                        </>
+                      )}
+                      {frame.kind === 'receipt' && (
+                        <div class="ps-art-receipt">
+                          <span>CAFE SHANGHAI</span>
+                          <i></i>
+                          <i></i>
+                          <em class="ps-ocr-box">{frame.ocrTag}</em>
+                        </div>
+                      )}
+                      {frame.kind === 'rain' && (
+                        <>
+                          <span class="ps-art-bokeh ps-art-bokeh--1"></span>
+                          <span class="ps-art-bokeh ps-art-bokeh--2"></span>
+                          <span class="ps-art-streaks"></span>
+                        </>
+                      )}
+                      {frame.kind === 'desk' && (
+                        <>
+                          <span class="ps-art-blinds"></span>
+                          <span class="ps-art-cup"></span>
+                          <span class="ps-art-sheet"></span>
+                        </>
+                      )}
+                      {frame.kind === 'gate' && (
+                        <div class="ps-art-board">
+                          <span>PVG · T2</span>
+                          <em class="ps-ocr-box">{frame.ocrTag}</em>
+                          <span>ON TIME</span>
+                        </div>
+                      )}
+                      {frame.kind === 'coast' && (
+                        <>
+                          <span class="ps-art-mist"></span>
+                          <span class="ps-art-pier"></span>
+                        </>
+                      )}
+                      {frame.kind === 'subway' && (
+                        <>
+                          <span class="ps-art-tunnel"></span>
+                          <span class="ps-art-rail"></span>
+                        </>
+                      )}
+                      {frame.kind === 'bookshop' && (
+                        <div class="ps-art-window">
+                          <span class="ps-art-mullion"></span>
+                          <em class="ps-ocr-box">{frame.ocrTag}</em>
+                        </div>
+                      )}
+                    </div>
+
+                    <!-- Leica viewfinder corners shown on matched frames -->
+                    <span class="ps-reticle" aria-hidden="true"></span>
+                    <span class="ps-badge" data-ps-score>
+                      {initialMatch ? `${initialMatch.score} · ${initialMatch.path}` : ''}
+                    </span>
+                    {frame.isVideo && <span class="ps-vid-dot" aria-hidden="true">▶</span>}
+
+                    <div class="ps-frame__foot">
+                      <span class="ps-frame__no">{frame.frameNo}</span>
+                      <span class="ps-frame__title">{frame.title}</span>
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          <script type="application/json" id="photo-search-queries" set:html={JSON.stringify(content.photoSearch.queries)} />
+
+          <div class="ps-foot">
+            <span class="ps-foot__meta">{content.photoSearch.engineBadge}</span>
+            <a class="plate-inline-btn" href={content.photoSearch.href} target="_blank" rel="noopener noreferrer">
+              {content.chrome.open}
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- PLATE 06: WordTail (Live Typing + 60% Mechanical Keycap Heatmap Matrix) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="wordtail">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.wordtail.plaque}</span>
           <span class="plate-plaque__caption">{content.wordtail.caption}</span>
@@ -338,8 +475,8 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 06: Port Tools (Modular Localhost Patch-Bay with Animated Bézier Cables) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="porttools">
+      <!-- PLATE 07: Port Tools (Modular Localhost Patch-Bay with Animated Bézier Cables) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="porttools">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.porttools.plaque}</span>
           <span class="plate-plaque__caption">{content.porttools.caption}</span>
@@ -430,8 +567,8 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 07: Watchpost (10-Channel Quiet Hours Radar + Mechanical Draft Hold-Gate) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="watchpost">
+      <!-- PLATE 08: Watchpost (10-Channel Quiet Hours Radar + Mechanical Draft Hold-Gate) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="watchpost">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.watchpost.plaque}</span>
           <span class="plate-plaque__caption">{content.watchpost.caption}</span>
@@ -479,8 +616,8 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 08: Daily Brief (3D Layered Swiss Folded Broadsheet Stack) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="brief">
+      <!-- PLATE 09: Daily Brief (Full-Scale Multi-Column Swiss Broadsheet Fan + Live 90s Dispatches) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="brief">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.brief.plaque}</span>
           <span class="plate-plaque__caption">{content.brief.caption}</span>
@@ -490,61 +627,125 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
         <div class="plate-canvas plate-brief-stack" data-brief-stack data-brief-feed={content.brief.feedUrl}>
           <div class="brief-stage">
-            <!-- Back Sheet 2 -->
-            <div class="broadsheet" data-brief-sheet="2" data-order="2" aria-label={content.brief.archive3Title}>
+            <!-- Back Sheet 2 (Live-hydrated Issue N-2) -->
+            <div class="broadsheet broadsheet--back" data-brief-sheet="2" data-order="2">
               <div class="broadsheet__crease" aria-hidden="true"></div>
-              <div class="broadsheet__head">
-                <span>ARCHIVE EDITION</span>
-                <time>{content.brief.archive3Date}</time>
+              <div class="broadsheet__masthead">
+                <span class="broadsheet__issue" data-sheet-issue="2">{content.brief.archive3Issue}</span>
+                <span class="broadsheet__paper-name">{content.brief.mastheadTitle}</span>
+                <time data-sheet-date="2">{content.brief.archive3Date}</time>
               </div>
-              <h3 class="broadsheet__title broadsheet__title--sub">{content.brief.archive3Title}</h3>
-              <div class="broadsheet__cols" aria-hidden="true">
-                <div><span></span><span></span><span></span></div>
-                <div><span></span><span></span><span></span></div>
-                <div><span></span><span></span></div>
+              <div class="broadsheet__body">
+                <div class="broadsheet__main">
+                  <h3 class="broadsheet__title broadsheet__title--sub" data-sheet-title="2">
+                    {content.brief.archive3Title}
+                  </h3>
+                  <ul class="broadsheet__bullets" data-sheet-bullets="2">
+                    <li><span class="bs-num">01</span><span>{content.brief.archive3Title}</span></li>
+                  </ul>
+                </div>
+                <div class="broadsheet__aside">
+                  <span class="bs-aside-label">{content.brief.pulseLabel}</span>
+                  <div class="bs-seal">{content.brief.sealLabel}</div>
+                </div>
+              </div>
+              <div class="broadsheet__bottom">
+                <span>{content.brief.editionLabel}</span>
+                <a class="broadsheet__read" data-sheet-link="2" href={content.brief.href} target="_blank" rel="noopener noreferrer">
+                  {content.brief.readLabel} →
+                </a>
               </div>
             </div>
 
-            <!-- Mid Sheet 1 -->
-            <div class="broadsheet" data-brief-sheet="1" data-order="1" aria-label={content.brief.archive2Title}>
+            <!-- Mid Sheet 1 (Live-hydrated Issue N-1) -->
+            <div class="broadsheet broadsheet--mid" data-brief-sheet="1" data-order="1">
               <div class="broadsheet__crease" aria-hidden="true"></div>
-              <div class="broadsheet__head">
-                <span>PREVIOUS ISSUE</span>
-                <time>{content.brief.archive2Date}</time>
+              <div class="broadsheet__masthead">
+                <span class="broadsheet__issue" data-sheet-issue="1">{content.brief.archive2Issue}</span>
+                <span class="broadsheet__paper-name">{content.brief.mastheadTitle}</span>
+                <time data-sheet-date="1">{content.brief.archive2Date}</time>
               </div>
-              <h3 class="broadsheet__title broadsheet__title--sub">{content.brief.archive2Title}</h3>
-              <div class="broadsheet__cols" aria-hidden="true">
-                <div><span></span><span></span><span></span></div>
-                <div><span></span><span></span><span></span></div>
-                <div><span></span><span></span></div>
+              <div class="broadsheet__body">
+                <div class="broadsheet__main">
+                  <h3 class="broadsheet__title broadsheet__title--sub" data-sheet-title="1">
+                    {content.brief.archive2Title}
+                  </h3>
+                  <ul class="broadsheet__bullets" data-sheet-bullets="1">
+                    <li><span class="bs-num">01</span><span>{content.brief.archive2Title}</span></li>
+                  </ul>
+                </div>
+                <div class="broadsheet__aside">
+                  <span class="bs-aside-label">{content.brief.pulseLabel}</span>
+                  <div class="bs-seal">{content.brief.sealLabel}</div>
+                </div>
+              </div>
+              <div class="broadsheet__bottom">
+                <span>{content.brief.editionLabel}</span>
+                <a class="broadsheet__read" data-sheet-link="1" href={content.brief.href} target="_blank" rel="noopener noreferrer">
+                  {content.brief.readLabel} →
+                </a>
               </div>
             </div>
 
             <!-- Front Live Sheet 0 -->
             <div class="broadsheet broadsheet--live" data-brief-sheet="0" data-order="0">
               <div class="broadsheet__crease" aria-hidden="true"></div>
-              <div class="broadsheet__head">
+              <div class="broadsheet__masthead">
                 <span class="brief-masthead__live">
                   <span class="studio-mark__dot" aria-hidden="true"></span>
-                  <span id="brief-plate-issue">{content.brief.liveTag}</span>
+                  <span id="brief-plate-issue" data-sheet-issue="0">{content.brief.liveTag}</span>
                 </span>
-                <time id="brief-plate-date" datetime={content.brief.fallbackDate}>
+                <span class="broadsheet__paper-name">{content.brief.mastheadTitle}</span>
+                <time id="brief-plate-date" data-sheet-date="0" datetime={content.brief.fallbackDate}>
                   {content.brief.fallbackDate}
                 </time>
               </div>
-              <h2 class="broadsheet__title" id="brief-plate-title">
-                {content.brief.fallbackTitle}
-              </h2>
-              <div class="broadsheet__cols" aria-hidden="true">
-                <div><span></span><span></span><span></span></div>
-                <div><span></span><span></span><span></span></div>
-                <div><span></span><span></span></div>
+
+              <div class="broadsheet__body">
+                <div class="broadsheet__main">
+                  <h2 class="broadsheet__title" id="brief-plate-title" data-sheet-title="0">
+                    {content.brief.fallbackTitle}
+                  </h2>
+                  <ul class="broadsheet__bullets" id="brief-plate-bullets" data-sheet-bullets="0">
+                    {
+                      content.brief.fallbackBullets.map((b, i) => (
+                        <li>
+                          <span class="bs-num">{String(i + 1).padStart(2, '0')}</span>
+                          <span>{b}</span>
+                        </li>
+                      ))
+                    }
+                  </ul>
+                </div>
+
+                <aside class="broadsheet__aside">
+                  <div class="bs-pulse-box">
+                    <span class="bs-aside-label">{content.brief.pulseLabel}</span>
+                    <svg class="bs-spark" viewBox="0 0 112 46" fill="none" aria-hidden="true">
+                      <line x1="0" y1="44" x2="112" y2="44" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+                      <rect x="4" y="24" width="10" height="20" fill="currentColor" opacity="0.14" />
+                      <rect x="20" y="16" width="10" height="28" fill="currentColor" opacity="0.2" />
+                      <rect x="36" y="28" width="10" height="16" fill="currentColor" opacity="0.16" />
+                      <rect x="52" y="12" width="10" height="32" fill="currentColor" opacity="0.24" />
+                      <rect x="68" y="20" width="10" height="24" fill="currentColor" opacity="0.2" />
+                      <rect x="84" y="14" width="10" height="30" fill="currentColor" opacity="0.28" />
+                      <rect x="100" y="6" width="10" height="38" fill="var(--accent)" />
+                    </svg>
+                  </div>
+                  <div class="bs-seal-box">
+                    <span class="bs-seal-dot" aria-hidden="true"></span>
+                    <span class="bs-seal">{content.brief.sealLabel}</span>
+                  </div>
+                  <div class="bs-formats">RSS · JSON · LLMS.TXT</div>
+                </aside>
               </div>
+
               <div class="broadsheet__bottom">
-                <span>DAILY BRIEF · SHANGHAI</span>
+                <span>{content.brief.editionLabel}</span>
                 <a
                   class="broadsheet__read"
                   id="brief-plate-link"
+                  data-sheet-link="0"
                   href={content.brief.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -552,6 +753,15 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
                   {content.brief.readLabel} →
                 </a>
               </div>
+
+              <!-- Tactile corner page-curl fold -->
+              <button
+                type="button"
+                class="broadsheet__curl"
+                data-brief-curl
+                aria-label={content.brief.nextSheetLabel}
+                title={content.brief.nextSheetLabel}
+              ></button>
             </div>
           </div>
 
@@ -559,7 +769,7 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
             <span>{content.brief.hint}</span>
             <div class="brief-bar__actions">
               <button type="button" class="plate-inline-btn" data-brief-cycle>
-                {content.locale === 'zh' ? '翻阅往期' : 'Next sheet'}
+                {content.brief.nextSheetLabel}
               </button>
               <a class="plate-inline-btn" href={content.brief.href} target="_blank" rel="noopener noreferrer">
                 {content.chrome.open}
@@ -569,113 +779,130 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 09: Toolbench (2×3 Animated Swiss Engineering Micro-Blueprints) -->
-      <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="toolbench">
+      <!-- PLATE 10: Toolbench (2×2 Blueprint Grid + Full-Width Homebrew Conduit Bar) -->
+      <article class="plate-unit plate-unit--medium" data-plate-index="9" data-plate-id="toolbench">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.toolbench.plaque}</span>
           <span class="plate-plaque__caption">{content.toolbench.caption}</span>
         </div>
         <div class="plate-canvas plate-toolbench">
-          <div class="tb-grid">
+          <div class="tb-grid tb-grid--2x2">
             {
-              content.toolbench.items.map((item) => (
-                <div class="tb-cell" data-blueprint={item.id}>
-                  <a class="tb-cell__link" href={item.href} target="_blank" rel="noopener noreferrer">
-                    <div class="tb-schematic" aria-hidden="true">
-                      {item.id === 'specpack' && (
-                        <svg viewBox="0 0 120 64" fill="none">
-                          <polygon class="bp-layer bp-layer--3" points="22,42 60,26 98,42 60,58" stroke="currentColor" stroke-width="1" opacity="0.24" />
-                          <polygon class="bp-layer bp-layer--2" points="22,32 60,16 98,32 60,48" stroke="currentColor" stroke-width="1" opacity="0.48" />
-                          <polygon class="bp-layer bp-layer--1" points="22,22 60,6 98,22 60,38" stroke="currentColor" stroke-width="1.1" />
-                          <circle cx="60" cy="22" r="3" fill="var(--accent)" />
-                        </svg>
-                      )}
-                      {item.id === 'skills' && (
-                        <svg viewBox="0 0 120 64" fill="none">
-                          <circle class="bp-orbit" cx="60" cy="32" r="22" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.45" />
-                          <circle cx="44" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.3" />
-                          <circle cx="76" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.72" />
-                          <line x1="16" y1="32" x2="104" y2="32" stroke="currentColor" stroke-width="0.9" opacity="0.22" />
-                          <circle cx="60" cy="32" r="3.2" fill="var(--accent)" />
-                        </svg>
-                      )}
-                      {item.id === 'linkget' && (
-                        <svg viewBox="0 0 120 64" fill="none">
-                          <path class="bp-flow" d="M 16 14 C 46 14, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
-                          <path class="bp-flow" d="M 16 50 C 46 50, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
-                          <rect x="68" y="14" width="34" height="36" stroke="currentColor" stroke-width="1.1" />
-                          <line x1="75" y1="24" x2="95" y2="24" stroke="currentColor" stroke-width="1" opacity="0.38" />
-                          <line x1="75" y1="31" x2="91" y2="31" stroke="currentColor" stroke-width="1" opacity="0.38" />
-                          <line x1="75" y1="38" x2="87" y2="38" stroke="currentColor" stroke-width="1" opacity="0.38" />
-                          <circle cx="68" cy="32" r="3" fill="var(--accent)" />
-                        </svg>
-                      )}
-                      {item.id === 'feishu' && (
-                        <svg viewBox="0 0 120 64" fill="none">
-                          <rect x="18" y="14" width="28" height="36" stroke="currentColor" stroke-width="1" opacity="0.35" />
-                          <line x1="50" y1="32" x2="70" y2="32" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" />
-                          <rect x="74" y="14" width="28" height="36" stroke="currentColor" stroke-width="1.1" />
-                          <path d="M 80 24 L 84 28 L 80 32" stroke="currentColor" stroke-width="1" />
-                          <line x1="87" y1="28" x2="96" y2="28" stroke="currentColor" stroke-width="1" />
-                          <line x1="80" y1="38" x2="96" y2="38" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                          <circle class="bp-dot-slide" cx="60" cy="32" r="3" fill="var(--accent)" />
-                        </svg>
-                      )}
-                      {item.id === 'photosearch' && (
-                        <svg viewBox="0 0 120 64" fill="none">
-                          <rect x="24" y="12" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
-                          <rect x="50" y="12" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
-                          <rect x="76" y="12" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
-                          <rect x="24" y="34" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
-                          <rect x="50" y="34" width="20" height="16" stroke="currentColor" stroke-width="1.1" />
-                          <rect x="76" y="34" width="20" height="16" stroke="currentColor" stroke-width="1" opacity="0.3" />
-                          <circle class="bp-reticle" cx="60" cy="42" r="3" fill="var(--accent)" />
-                        </svg>
-                      )}
-                      {item.id === 'homebrew' && (
-                        <svg viewBox="0 0 120 64" fill="none">
-                          <line x1="22" y1="18" x2="98" y2="18" stroke="currentColor" stroke-width="1.1" />
-                          <line x1="36" y1="18" x2="36" y2="42" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                          <line x1="60" y1="18" x2="60" y2="42" stroke="currentColor" stroke-width="1.1" />
-                          <line x1="84" y1="18" x2="84" y2="42" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                          <rect x="30" y="42" width="12" height="10" stroke="currentColor" stroke-width="1" opacity="0.45" />
-                          <rect x="54" y="42" width="12" height="10" stroke="currentColor" stroke-width="1.1" />
-                          <rect x="78" y="42" width="12" height="10" stroke="currentColor" stroke-width="1" opacity="0.45" />
-                          <circle cx="60" cy="18" r="3" fill="var(--accent)" />
-                        </svg>
-                      )}
-                    </div>
-
-                    <div class="tb-meta">
-                      <div class="tb-title-row">
-                        <strong class="tb-name">{item.name}</strong>
-                        <span class="arrow-shift">↗</span>
+              content.toolbench.items
+                .filter((item) => item.id !== 'homebrew')
+                .map((item) => (
+                  <div class="tb-cell" data-blueprint={item.id}>
+                    <a class="tb-cell__link" href={item.href} target="_blank" rel="noopener noreferrer">
+                      <div class="tb-schematic" aria-hidden="true">
+                        {item.id === 'specpack' && (
+                          <svg viewBox="0 0 120 64" fill="none">
+                            <polygon class="bp-layer bp-layer--3" points="22,42 60,26 98,42 60,58" stroke="currentColor" stroke-width="1" opacity="0.24" />
+                            <polygon class="bp-layer bp-layer--2" points="22,32 60,16 98,32 60,48" stroke="currentColor" stroke-width="1" opacity="0.48" />
+                            <polygon class="bp-layer bp-layer--1" points="22,22 60,6 98,22 60,38" stroke="currentColor" stroke-width="1.1" />
+                            <circle cx="60" cy="22" r="3" fill="var(--accent)" />
+                          </svg>
+                        )}
+                        {item.id === 'skills' && (
+                          <svg viewBox="0 0 120 64" fill="none">
+                            <circle class="bp-orbit" cx="60" cy="32" r="22" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.45" />
+                            <circle cx="44" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.3" />
+                            <circle cx="76" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.72" />
+                            <line x1="16" y1="32" x2="104" y2="32" stroke="currentColor" stroke-width="0.9" opacity="0.22" />
+                            <circle cx="60" cy="32" r="3.2" fill="var(--accent)" />
+                          </svg>
+                        )}
+                        {item.id === 'linkget' && (
+                          <svg viewBox="0 0 120 64" fill="none">
+                            <path class="bp-flow" d="M 16 14 C 46 14, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
+                            <path class="bp-flow" d="M 16 50 C 46 50, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
+                            <rect x="68" y="14" width="34" height="36" stroke="currentColor" stroke-width="1.1" />
+                            <line x1="75" y1="24" x2="95" y2="24" stroke="currentColor" stroke-width="1" opacity="0.38" />
+                            <line x1="75" y1="31" x2="91" y2="31" stroke="currentColor" stroke-width="1" opacity="0.38" />
+                            <line x1="75" y1="38" x2="87" y2="38" stroke="currentColor" stroke-width="1" opacity="0.38" />
+                            <circle cx="68" cy="32" r="3" fill="var(--accent)" />
+                          </svg>
+                        )}
+                        {item.id === 'feishu' && (
+                          <svg viewBox="0 0 120 64" fill="none">
+                            <rect x="18" y="14" width="28" height="36" stroke="currentColor" stroke-width="1" opacity="0.35" />
+                            <line x1="50" y1="32" x2="70" y2="32" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" />
+                            <rect x="74" y="14" width="28" height="36" stroke="currentColor" stroke-width="1.1" />
+                            <path d="M 80 24 L 84 28 L 80 32" stroke="currentColor" stroke-width="1" />
+                            <line x1="87" y1="28" x2="96" y2="28" stroke="currentColor" stroke-width="1" />
+                            <line x1="80" y1="38" x2="96" y2="38" stroke="currentColor" stroke-width="1" opacity="0.4" />
+                            <circle class="bp-dot-slide" cx="60" cy="32" r="3" fill="var(--accent)" />
+                          </svg>
+                        )}
                       </div>
-                      <p class="tb-gloss">{item.gloss}</p>
-                    </div>
-                  </a>
 
-                  {item.installCmd && (
-                    <button
-                      type="button"
-                      class="util-copy-btn tb-brew-btn"
-                      data-copy-brew={item.installCmd}
-                      data-label-default={content.chrome.copyBrew}
-                      data-label-copied={content.chrome.copied}
-                      title={item.installCmd}
-                    >
-                      {content.chrome.copyBrew}
-                    </button>
-                  )}
-                </div>
-              ))
+                      <div class="tb-meta">
+                        <div class="tb-title-row">
+                          <strong class="tb-name">{item.name}</strong>
+                          <span class="arrow-shift">↗</span>
+                        </div>
+                        <p class="tb-gloss">{item.gloss}</p>
+                      </div>
+                    </a>
+
+                    {item.installCmd && (
+                      <button
+                        type="button"
+                        class="util-copy-btn tb-brew-btn"
+                        data-copy-brew={item.installCmd}
+                        data-label-default={content.chrome.copyBrew}
+                        data-label-copied={content.chrome.copied}
+                        title={item.installCmd}
+                      >
+                        {content.chrome.copyBrew}
+                      </button>
+                    )}
+                  </div>
+                ))
             }
           </div>
+
+          {
+            content.toolbench.items
+              .filter((item) => item.id === 'homebrew')
+              .map((tap) => (
+                <div class="tb-conduit">
+                  <a class="tb-conduit__main" href={tap.href} target="_blank" rel="noopener noreferrer">
+                    <svg class="tb-conduit__svg" viewBox="0 0 84 28" fill="none" aria-hidden="true">
+                      <line x1="4" y1="14" x2="80" y2="14" stroke="currentColor" stroke-width="1.1" />
+                      <rect x="16" y="9" width="10" height="10" fill="#ffffff" stroke="currentColor" stroke-width="1" />
+                      <rect x="37" y="9" width="10" height="10" fill="#ffffff" stroke="currentColor" stroke-width="1.1" />
+                      <rect x="58" y="9" width="10" height="10" fill="#ffffff" stroke="currentColor" stroke-width="1" />
+                      <circle cx="42" cy="14" r="2.8" fill="var(--accent)" />
+                    </svg>
+                    <div class="tb-conduit__text">
+                      <strong class="tb-name">{tap.name}</strong>
+                      <span class="tb-conduit__gloss">{tap.gloss}</span>
+                    </div>
+                  </a>
+                  <div class="tb-conduit__actions">
+                    {tap.installCmd && (
+                      <button
+                        type="button"
+                        class="util-copy-btn"
+                        data-copy-brew={tap.installCmd}
+                        data-label-default={`$ ${tap.installCmd}`}
+                        data-label-copied={content.chrome.copied}
+                      >
+                        $ {tap.installCmd}
+                      </button>
+                    )}
+                    <a class="arrow-shift" href={tap.href} target="_blank" rel="noopener noreferrer" aria-label={tap.name}>
+                      ↗
+                    </a>
+                  </div>
+                </div>
+              ))
+          }
         </div>
       </article>
 
-      <!-- PLATE 10: Colophon / Contact -->
-      <article class="plate-unit plate-unit--narrow" data-plate-index="9" data-plate-id="contact">
+      <!-- PLATE 11: Colophon / Contact -->
+      <article class="plate-unit plate-unit--narrow" data-plate-index="10" data-plate-id="contact">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.colophon.plaque}</span>
         </div>

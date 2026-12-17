@@ -1227,15 +1227,37 @@ function initWatchpost(): void {
   });
 }
 
+function extractBriefBullets(contentText: string, summary: string): string[] {
+  const bullets: string[] = [];
+  if (contentText) {
+    const lines = contentText.split('\n');
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line.startsWith('- ')) continue;
+      const cleaned = line
+        .replace(/^- /, '')
+        .replace(/\*\*/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .trim();
+      if (cleaned.length >= 12) {
+        bullets.push(cleaned);
+        if (bullets.length >= 3) break;
+      }
+    }
+  }
+  if (!bullets.length && summary) {
+    const cleaned = summary.replace(/^- /, '').replace(/\*\*/g, '').trim();
+    if (cleaned) bullets.push(cleaned);
+  }
+  return bullets;
+}
+
 function initBriefStack(): void {
-  const issueEl = document.getElementById('brief-plate-issue');
-  const titleEl = document.getElementById('brief-plate-title');
-  const dateEl = document.getElementById('brief-plate-date');
-  const linkEl = document.getElementById('brief-plate-link');
   const feedHolder = document.querySelector<HTMLElement>('[data-brief-feed]');
   const feedUrl = feedHolder?.getAttribute('data-brief-feed') || 'https://brief.popcornnn.xyz/feed.json';
+  const stack = document.querySelector<HTMLElement>('[data-brief-stack]');
 
-  if (issueEl || titleEl || dateEl || linkEl) {
+  if (stack) {
     fetch(feedUrl, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(6000),
@@ -1245,27 +1267,58 @@ function initBriefStack(): void {
         if (!data || typeof data !== 'object') return;
         const items = (data as { items?: unknown }).items;
         if (!Array.isArray(items) || !items.length) return;
-        const latest = items[0] as Record<string, unknown> | null;
-        if (!latest || typeof latest !== 'object') return;
-        const titleValue = latest.title;
-        if (typeof titleValue !== 'string') return;
-        const rawTitle = titleValue.trim();
-        const match = rawTitle.match(/^(Issue\s*№?\s*\d+)\s*[:：]\s*(.+)$/i);
-        if (match) {
-          if (issueEl) issueEl.textContent = match[1].toUpperCase();
-          if (titleEl) titleEl.textContent = match[2].trim();
-        } else if (titleEl) {
-          titleEl.textContent = rawTitle;
-        }
-        const urlValue = latest.url ?? latest.link;
-        if (typeof urlValue === 'string' && urlValue.startsWith('https://') && linkEl instanceof HTMLAnchorElement) {
-          linkEl.href = urlValue;
-        }
-        const dateValue = latest.date_published ?? latest.date;
-        if (typeof dateValue === 'string' && dateEl) {
-          const cleanDate = dateValue.slice(0, 10);
-          dateEl.textContent = cleanDate;
-          dateEl.setAttribute('datetime', cleanDate);
+
+        for (let idx = 0; idx < Math.min(3, items.length); idx++) {
+          const item = items[idx] as Record<string, unknown> | null;
+          if (!item || typeof item !== 'object') continue;
+
+          const issueEl = stack.querySelector<HTMLElement>(`[data-sheet-issue="${idx}"]`);
+          const titleEl = stack.querySelector<HTMLElement>(`[data-sheet-title="${idx}"]`);
+          const dateEl = stack.querySelector<HTMLElement>(`[data-sheet-date="${idx}"]`);
+          const linkEl = stack.querySelector<HTMLAnchorElement>(`[data-sheet-link="${idx}"]`);
+          const bulletsEl = stack.querySelector<HTMLUListElement>(`[data-sheet-bullets="${idx}"]`);
+
+          const titleValue = typeof item.title === 'string' ? item.title.trim() : '';
+          if (titleValue) {
+            const match = titleValue.match(/^(Issue\s*№?\s*\d+)\s*[:：]\s*(.+)$/i);
+            if (match) {
+              if (issueEl) issueEl.textContent = match[1].toUpperCase();
+              if (titleEl) titleEl.textContent = match[2].trim();
+            } else if (titleEl) {
+              titleEl.textContent = titleValue;
+            }
+          }
+
+          const urlValue = item.url ?? item.link;
+          if (typeof urlValue === 'string' && urlValue.startsWith('https://') && linkEl) {
+            linkEl.href = urlValue;
+          }
+
+          const dateValue = item.date_published ?? item.date;
+          if (typeof dateValue === 'string' && dateEl) {
+            const cleanDate = dateValue.slice(0, 10);
+            dateEl.textContent = cleanDate;
+            dateEl.setAttribute('datetime', cleanDate);
+          }
+
+          if (bulletsEl) {
+            const contentText = typeof item.content_text === 'string' ? item.content_text : '';
+            const summary = typeof item.summary === 'string' ? item.summary : '';
+            const bullets = extractBriefBullets(contentText, summary);
+            if (bullets.length) {
+              bulletsEl.innerHTML = '';
+              bullets.forEach((text, bi) => {
+                const li = document.createElement('li');
+                const num = document.createElement('span');
+                num.className = 'bs-num';
+                num.textContent = String(bi + 1).padStart(2, '0');
+                const body = document.createElement('span');
+                body.textContent = text;
+                li.append(num, body);
+                bulletsEl.appendChild(li);
+              });
+            }
+          }
         }
       })
       .catch(() => {
@@ -1273,7 +1326,6 @@ function initBriefStack(): void {
       });
   }
 
-  const stack = document.querySelector<HTMLElement>('[data-brief-stack]');
   if (!stack) return;
   const sheets = Array.from(stack.querySelectorAll<HTMLElement>('[data-brief-sheet]'));
   if (!sheets.length) return;
@@ -1299,7 +1351,7 @@ function initBriefStack(): void {
 
   applyOrders();
 
-  const cycleBtn = document.querySelector<HTMLButtonElement>('[data-brief-cycle]');
+  const cycleBtn = stack.querySelector<HTMLButtonElement>('[data-brief-cycle]');
   if (cycleBtn) {
     cycleBtn.addEventListener('click', (event) => {
       event.preventDefault();
@@ -1307,8 +1359,17 @@ function initBriefStack(): void {
     });
   }
 
+  stack.querySelectorAll<HTMLButtonElement>('[data-brief-curl]').forEach((curlBtn) => {
+    curlBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      cycle();
+    });
+  });
+
   sheets.forEach((sheet) => {
     sheet.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a, button')) return;
       const order = Number.parseInt(sheet.getAttribute('data-order') ?? '0', 10);
       if (order === 0) return;
       event.preventDefault();
@@ -1317,12 +1378,123 @@ function initBriefStack(): void {
   });
 }
 
+interface PhotoQuerySpec {
+  id: string;
+  label: string;
+  query: string;
+  mode: string;
+  latency: string;
+  matches: { index: number; score: string; path: string }[];
+}
+
+function initPhotoSearch(): void {
+  const plate = document.querySelector<HTMLElement>('[data-photosearch-plate]');
+  if (!plate) return;
+
+  const rawJson = plate.querySelector<HTMLScriptElement>('#photo-search-queries')?.textContent ?? '[]';
+  let queries: PhotoQuerySpec[] = [];
+  try {
+    const parsed: unknown = JSON.parse(rawJson);
+    if (Array.isArray(parsed)) queries = parsed as PhotoQuerySpec[];
+  } catch {
+    queries = [];
+  }
+  if (!queries.length) return;
+
+  const inputEl = plate.querySelector<HTMLInputElement>('[data-ps-input]');
+  const latencyEl = plate.querySelector<HTMLElement>('[data-ps-latency]');
+  const scanEl = plate.querySelector<HTMLElement>('[data-ps-scan]');
+  const chips = Array.from(plate.querySelectorAll<HTMLButtonElement>('[data-ps-chip]'));
+  const frames = Array.from(plate.querySelectorAll<HTMLElement>('[data-ps-frame]'));
+
+  const triggerScan = (): void => {
+    if (!scanEl || prefersReducedMotion()) return;
+    scanEl.classList.remove('is-scanning');
+    void scanEl.offsetWidth;
+    scanEl.classList.add('is-scanning');
+  };
+
+  const applyMatches = (
+    matches: { index: number; score: string; path: string }[],
+    latencyText: string,
+    activeChipId: string | null,
+  ): void => {
+    const map = new Map<number, { score: string; path: string }>();
+    matches.forEach((m) => map.set(m.index, { score: m.score, path: m.path }));
+
+    frames.forEach((frame, idx) => {
+      const hit = map.get(idx);
+      frame.setAttribute('data-matched', hit ? 'true' : 'false');
+      const badge = frame.querySelector<HTMLElement>('[data-ps-score]');
+      if (badge) {
+        badge.textContent = hit ? `${hit.score} · ${hit.path}` : '';
+      }
+    });
+
+    chips.forEach((chip) => {
+      const id = chip.getAttribute('data-ps-chip');
+      chip.setAttribute('aria-selected', activeChipId !== null && id === activeChipId ? 'true' : 'false');
+    });
+
+    if (latencyEl) latencyEl.textContent = latencyText;
+    triggerScan();
+  };
+
+  const selectPreset = (id: string): void => {
+    const spec = queries.find((q) => q.id === id) ?? queries[0];
+    if (!spec) return;
+    if (inputEl) inputEl.value = spec.query;
+    applyMatches(spec.matches, spec.latency, spec.id);
+  };
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const id = chip.getAttribute('data-ps-chip') || '';
+      selectPreset(id);
+    });
+  });
+
+  // Clicking any frame directly focuses it as a visual similarity seed
+  frames.forEach((frame, idx) => {
+    frame.addEventListener('click', () => {
+      const matchingPreset = queries.find((q) => q.matches.some((m) => m.index === idx));
+      if (matchingPreset) {
+        selectPreset(matchingPreset.id);
+      }
+    });
+  });
+
+  if (inputEl) {
+    const KEYWORD_RULES: { re: RegExp; queryId: string }[] = [
+      { re: /ocr|receipt|gate|text|board|票|小票|文字|登机|机场|书/i, queryId: 'ocr' },
+      { re: /rain|night|neon|video|subway|tunnel|雨|夜|视频|地铁|光轨/i, queryId: 'night' },
+      { re: /fog|coast|mist|sea|minimal|calm|雾|海|建筑/i, queryId: 'minimal' },
+      { re: /sun|gold|warm|desk|coffee|light|日落|暖|桌|咖啡|光/i, queryId: 'sunset' },
+    ];
+    let debounceTimer = 0;
+    inputEl.addEventListener('input', () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        const val = inputEl.value.trim();
+        if (!val) {
+          selectPreset(queries[0].id);
+          return;
+        }
+        const matchedRule = KEYWORD_RULES.find((r) => r.re.test(val));
+        const spec = (matchedRule && queries.find((q) => q.id === matchedRule.queryId)) || queries[0];
+        applyMatches(spec.matches, spec.latency, matchedRule ? spec.id : null);
+      }, 160);
+    });
+  }
+}
+
 let exhibitsInitialized = false;
 
 export function initVisualExhibits(): void {
   if (exhibitsInitialized) return;
   exhibitsInitialized = true;
   initMcpLoupe();
+  initPhotoSearch();
   initWordTail();
   initPatchbay();
   initWatchpost();

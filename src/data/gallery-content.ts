@@ -8,11 +8,29 @@ export interface PlateMeta {
 }
 
 export interface BlueprintTool {
-  id: 'specpack' | 'skills' | 'linkget' | 'feishu' | 'photosearch' | 'homebrew';
+  id: 'specpack' | 'skills' | 'linkget' | 'feishu' | 'homebrew';
   name: string;
   gloss: string;
   installCmd?: string;
   href: string;
+}
+
+export interface PhotoSearchQuery {
+  id: string;
+  label: string;
+  query: string;
+  mode: string;
+  latency: string;
+  matches: { index: number; score: string; path: string }[];
+}
+
+export interface PhotoFrameItem {
+  frameNo: string;
+  title: string;
+  meta: string;
+  kind: 'sunset' | 'receipt' | 'rain' | 'desk' | 'gate' | 'coast' | 'subway' | 'bookshop';
+  ocrTag?: string;
+  isVideo?: boolean;
 }
 
 export interface GalleryContent {
@@ -69,6 +87,16 @@ export interface GalleryContent {
       badge: string;
     };
   };
+  photoSearch: {
+    plaque: string;
+    caption: string;
+    hint: string;
+    engineBadge: string;
+    placeholder: string;
+    href: string;
+    queries: PhotoSearchQuery[];
+    frames: PhotoFrameItem[];
+  };
   wordtail: {
     plaque: string;
     caption: string;
@@ -105,15 +133,23 @@ export interface GalleryContent {
     caption: string;
     hint: string;
     liveTag: string;
+    mastheadTitle: string;
+    editionLabel: string;
+    pulseLabel: string;
+    sealLabel: string;
     fallbackDate: string;
     fallbackTitle: string;
+    fallbackBullets: string[];
+    archive2Issue: string;
     archive2Date: string;
     archive2Title: string;
+    archive3Issue: string;
     archive3Date: string;
     archive3Title: string;
     feedUrl: string;
     href: string;
     readLabel: string;
+    nextSheetLabel: string;
   };
   toolbench: {
     plaque: string;
@@ -197,6 +233,72 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
         badge: 'FTS5 + VISION OCR',
       },
     },
+    photoSearch: {
+      plaque: 'Photo Search',
+      caption: 'Offline semantic, visual & OCR retrieval for Apple Photos',
+      hint: 'Click a query or type to probe the local contact sheet',
+      engineBadge: 'LOCAL 2B EMBEDDING · VISION OCR',
+      placeholder: 'Search moments, scenes, or visible text…',
+      href: 'https://github.com/Popcornnnnnnnn/photo-search',
+      queries: [
+        {
+          id: 'sunset',
+          label: 'golden hour',
+          query: 'warm sunset light over water or desk',
+          mode: 'VISUAL',
+          latency: '14 ms · 3 HITS',
+          matches: [
+            { index: 0, score: '0.94', path: 'VISUAL' },
+            { index: 3, score: '0.88', path: 'VISUAL' },
+            { index: 7, score: '0.83', path: 'HYBRID' },
+          ],
+        },
+        {
+          id: 'ocr',
+          label: 'receipt & gate OCR',
+          query: 'printed text, receipt amount, or gate sign',
+          mode: 'OCR',
+          latency: '6 ms · 3 HITS',
+          matches: [
+            { index: 1, score: '0.97', path: 'OCR' },
+            { index: 4, score: '0.92', path: 'OCR' },
+            { index: 7, score: '0.81', path: 'OCR' },
+          ],
+        },
+        {
+          id: 'night',
+          label: 'rainy night video',
+          query: 'neon reflections in rain or subway tunnel',
+          mode: 'VIDEO',
+          latency: '19 ms · 2 HITS',
+          matches: [
+            { index: 2, score: '0.95', path: 'VIDEO' },
+            { index: 6, score: '0.89', path: 'VIDEO' },
+          ],
+        },
+        {
+          id: 'minimal',
+          label: 'coastal mist',
+          query: 'quiet fog, sea horizon, architectural calm',
+          mode: 'HYBRID',
+          latency: '12 ms · 2 HITS',
+          matches: [
+            { index: 5, score: '0.93', path: 'VISUAL' },
+            { index: 0, score: '0.79', path: 'HYBRID' },
+          ],
+        },
+      ],
+      frames: [
+        { frameNo: '0184', title: 'Golden Horizon', meta: 'IMG · 35mm', kind: 'sunset' },
+        { frameNo: '0412', title: 'Coffee Receipt', meta: 'OCR · ¥48.00', kind: 'receipt', ocrTag: '¥ 48.00' },
+        { frameNo: '0731', title: 'Rainy Crosswalk', meta: 'MOV · 00:14', kind: 'rain', isVideo: true },
+        { frameNo: '0905', title: 'Sunlit Desk', meta: 'IMG · 28mm', kind: 'desk' },
+        { frameNo: '1128', title: 'Departure Board', meta: 'OCR · GATE B14', kind: 'gate', ocrTag: 'GATE B14' },
+        { frameNo: '1490', title: 'Coastal Fog', meta: 'IMG · 50mm', kind: 'coast' },
+        { frameNo: '1633', title: 'Subway Tunnel', meta: 'MOV · 00:08', kind: 'subway', isVideo: true },
+        { frameNo: '1847', title: 'Bookshop Glow', meta: 'OCR · DESIGN', kind: 'bookshop', ocrTag: 'DESIGN' },
+      ],
+    },
     wordtail: {
       plaque: 'WordTail',
       caption: 'Zero-LLM inline ghost autocomplete for macOS',
@@ -236,21 +338,33 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     brief: {
       plaque: 'Daily Brief',
       caption: 'Automated morning technical broadsheet',
-      hint: 'Click stack to fan editions',
+      hint: 'Click dog-ear corner or stack to flip real issues',
       liveTag: 'LIVE ISSUE',
+      mastheadTitle: 'THE DAILY BRIEF',
+      editionLabel: 'SHANGHAI · 90S DISPATCH',
+      pulseLabel: '7-DAY SIGNAL',
+      sealLabel: 'COMMIT-PINNED · PRIMARY SOURCES',
       fallbackDate: '2026-12-17',
-      fallbackTitle: 'Perplexity Pacing and Prompt Supply-Chain Leaks',
+      fallbackTitle: 'Apple Intelligence Connects Qwen in China, Google Ships Gemini Titanium',
+      fallbackBullets: [
+        'Apple launches first Apple Intelligence writing tools in China powered by Qwen on macOS.',
+        'Google introduces Gemini Titanium for audited vulnerability patching partners.',
+        'Redis rotates official package signing keys ahead of upcoming apt/yum updates.',
+      ],
+      archive2Issue: 'ISSUE № 074',
       archive2Date: '2026-12-16',
       archive2Title: 'Local-First SQLite Engines & Zero-Dependency Collectors',
+      archive3Issue: 'ISSUE № 073',
       archive3Date: '2026-12-15',
       archive3Title: 'Browser WebGPU Physics & SpecPack v0.2 Invariants',
       feedUrl: 'https://brief.popcornnn.xyz/feed.json',
       href: 'https://brief.popcornnn.xyz/',
-      readLabel: 'Read issue',
+      readLabel: 'Read full issue',
+      nextSheetLabel: 'Flip issue',
     },
     toolbench: {
       plaque: 'Toolbench',
-      caption: 'Specs, agent skills, CLI & macOS utilities',
+      caption: 'Specs, agent skills, CLI & Homebrew distribution',
       items: [
         {
           id: 'specpack',
@@ -279,15 +393,9 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
           href: 'https://github.com/Popcornnnnnnnn/feishu-doc-grabber',
         },
         {
-          id: 'photosearch',
-          name: 'Photo Search',
-          gloss: 'Offline semantic search for Apple Photos',
-          href: 'https://github.com/Popcornnnnnnnn/photo-search',
-        },
-        {
           id: 'homebrew',
           name: 'Homebrew Tap',
-          gloss: 'Formulae & casks in one tap',
+          gloss: 'One tap for all studio formulae & macOS casks',
           installCmd: 'brew tap Popcornnnnnnnn/tap',
           href: 'https://github.com/Popcornnnnnnnn/homebrew-tap',
         },
@@ -316,11 +424,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '360° WebGL iPhone playground', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'earprint', label: 'Earprint', caption: '3D AirPods Max & acoustic ring', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'wechat-mcp', label: 'WeChat MCP', caption: 'SQLCipher X-Ray decryption lens', href: 'https://github.com/Popcornnnnnnnn/wechat-mcp' },
+      { id: 'photo-search', label: 'Photo Search', caption: 'Semantic Apple Photos light-table', href: 'https://github.com/Popcornnnnnnnn/photo-search' },
       { id: 'wordtail', label: 'WordTail', caption: 'Mechanical keycap matrix & ghost text', href: 'https://github.com/Popcornnnnnnnn/word-tail' },
       { id: 'porttools', label: 'Port Tools', caption: 'Modular localhost patch-bay', href: 'https://port-tools.popcornnn.xyz/' },
       { id: 'watchpost', label: 'Watchpost', caption: '10-channel radar & draft gate', href: 'https://watchpost.popcornnn.xyz/' },
-      { id: 'brief', label: 'Daily Brief', caption: 'Folded Swiss broadsheet stack', href: 'https://brief.popcornnn.xyz/' },
-      { id: 'toolbench', label: 'Toolbench', caption: '6 interactive micro-blueprints', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'brief', label: 'Daily Brief', caption: 'Live multi-column broadsheet fan', href: 'https://brief.popcornnn.xyz/' },
+      { id: 'toolbench', label: 'Toolbench', caption: 'Engineering blueprints & Homebrew tap', href: 'https://github.com/Popcornnnnnnnn' },
       { id: 'contact', label: 'Contact', caption: 'GitHub · X · Xiaohongshu · WeChat', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },
@@ -384,6 +493,72 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
         badge: 'FTS5 + VISION OCR',
       },
     },
+    photoSearch: {
+      plaque: 'Photo Search',
+      caption: 'Apple 照片图库端侧语义、视觉与 OCR 混合检索',
+      hint: '点击检索词或直接输入，体验本地光学样片台检索',
+      engineBadge: '端侧 2B 向量 · VISION OCR',
+      placeholder: '输入记忆中的画面、场景或图内文字…',
+      href: 'https://github.com/Popcornnnnnnnn/photo-search',
+      queries: [
+        {
+          id: 'sunset',
+          label: '日落暖光',
+          query: '水面日落余晖或午后桌面光影',
+          mode: '视觉向量',
+          latency: '14 ms · 命中 3 项',
+          matches: [
+            { index: 0, score: '0.94', path: 'VISUAL' },
+            { index: 3, score: '0.88', path: 'VISUAL' },
+            { index: 7, score: '0.83', path: 'HYBRID' },
+          ],
+        },
+        {
+          id: 'ocr',
+          label: '票据与登机口',
+          query: '画面中的小票金额或机场指示牌文字',
+          mode: 'OCR 文本',
+          latency: '6 ms · 命中 3 项',
+          matches: [
+            { index: 1, score: '0.97', path: 'OCR' },
+            { index: 4, score: '0.92', path: 'OCR' },
+            { index: 7, score: '0.81', path: 'OCR' },
+          ],
+        },
+        {
+          id: 'night',
+          label: '雨夜视频',
+          query: '雨天霓虹倒影或地铁隧道动态光轨',
+          mode: '视频描述',
+          latency: '19 ms · 命中 2 项',
+          matches: [
+            { index: 2, score: '0.95', path: 'VIDEO' },
+            { index: 6, score: '0.89', path: 'VIDEO' },
+          ],
+        },
+        {
+          id: 'minimal',
+          label: '海面薄雾',
+          query: '银灰色海雾与极简建筑线条',
+          mode: '混合检索',
+          latency: '12 ms · 命中 2 项',
+          matches: [
+            { index: 5, score: '0.93', path: 'VISUAL' },
+            { index: 0, score: '0.79', path: 'HYBRID' },
+          ],
+        },
+      ],
+      frames: [
+        { frameNo: '0184', title: '海面日落', meta: 'IMG · 35mm', kind: 'sunset' },
+        { frameNo: '0412', title: '咖啡小票', meta: 'OCR · ¥48.00', kind: 'receipt', ocrTag: '¥ 48.00' },
+        { frameNo: '0731', title: '雨夜斑马线', meta: 'MOV · 00:14', kind: 'rain', isVideo: true },
+        { frameNo: '0905', title: '午后书桌', meta: 'IMG · 28mm', kind: 'desk' },
+        { frameNo: '1128', title: '机场出发牌', meta: 'OCR · GATE B14', kind: 'gate', ocrTag: 'GATE B14' },
+        { frameNo: '1490', title: '海岸晨雾', meta: 'IMG · 50mm', kind: 'coast' },
+        { frameNo: '1633', title: '地铁光轨', meta: 'MOV · 00:08', kind: 'subway', isVideo: true },
+        { frameNo: '1847', title: '书店橱窗', meta: 'OCR · DESIGN', kind: 'bookshop', ocrTag: 'DESIGN' },
+      ],
+    },
     wordtail: {
       plaque: 'WordTail',
       caption: '零 LLM 的 macOS 全局行内幽灵补全',
@@ -423,21 +598,33 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     brief: {
       plaque: 'Daily Brief',
       caption: '每日清晨自动编译的一手技术报刊',
-      hint: '点击纸堆展开翻阅往期',
+      hint: '点击右下角折页或纸堆翻阅近期真实报刊',
       liveTag: '今日最新',
+      mastheadTitle: 'THE DAILY BRIEF',
+      editionLabel: '上海早报 · 90 秒速览',
+      pulseLabel: '近 7 日信号',
+      sealLabel: '一手信源 · 提交版本锁定',
       fallbackDate: '2026-12-17',
       fallbackTitle: '苹果在中国接入千问，Google 推出安全模型，Redis 更换签名密钥',
+      fallbackBullets: [
+        '苹果在中国推出首批 Apple 智能功能，在 Mac 上选中文字即可从写作工具直问千问。',
+        'Google 推出 Gemini Titanium，面向通过审核的合作方开放漏洞修补能力。',
+        'Redis 更换官方软件包签名密钥，下次更新前需先同步新密钥。',
+      ],
+      archive2Issue: 'ISSUE № 074',
       archive2Date: '2026-12-16',
       archive2Title: '本地优先 SQLite 引擎与零依赖信息采集管线',
+      archive3Issue: 'ISSUE № 073',
       archive3Date: '2026-12-15',
       archive3Title: '浏览器 WebGPU 物理实验与 SpecPack v0.2 编校约束',
       feedUrl: 'https://brief.popcornnn.xyz/feed.json',
       href: 'https://brief.popcornnn.xyz/',
-      readLabel: '阅读本期',
+      readLabel: '阅读本期全文',
+      nextSheetLabel: '翻阅往期',
     },
     toolbench: {
       plaque: '工具台',
-      caption: '规格框架、Agent 技能与开源命令行工具',
+      caption: '规格框架、Agent 技能与 Homebrew 统一分发',
       items: [
         {
           id: 'specpack',
@@ -466,15 +653,9 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
           href: 'https://github.com/Popcornnnnnnnn/feishu-doc-grabber',
         },
         {
-          id: 'photosearch',
-          name: 'Photo Search',
-          gloss: 'Apple 照片图库端侧语义搜索应用',
-          href: 'https://github.com/Popcornnnnnnnn/photo-search',
-        },
-        {
           id: 'homebrew',
           name: 'Homebrew Tap',
-          gloss: '统一分发命令行与 macOS 桌面应用',
+          gloss: '统一分发工作室全部命令行与 macOS 桌面应用',
           installCmd: 'brew tap Popcornnnnnnnn/tap',
           href: 'https://github.com/Popcornnnnnnnn/homebrew-tap',
         },
@@ -503,11 +684,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '360° WebGL 物理真机展台', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'earprint', label: 'Earprint', caption: '3D AirPods Max 与声学盘', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'wechat-mcp', label: 'WeChat MCP', caption: 'SQLCipher 光学解密透视镜', href: 'https://github.com/Popcornnnnnnnn/wechat-mcp' },
+      { id: 'photo-search', label: 'Photo Search', caption: 'Apple 照片语义光学样片台', href: 'https://github.com/Popcornnnnnnnn/photo-search' },
       { id: 'wordtail', label: 'WordTail', caption: '机械键帽热力阵与实时补全', href: 'https://github.com/Popcornnnnnnnn/word-tail' },
       { id: 'porttools', label: 'Port Tools', caption: '模块化端口跳线盘', href: 'https://port-tools.popcornnn.xyz/' },
       { id: 'watchpost', label: 'Watchpost', caption: '10 通道静默雷达与机械闸门', href: 'https://watchpost.popcornnn.xyz/' },
-      { id: 'brief', label: 'Daily Brief', caption: '3D 折叠瑞士报刊纸堆', href: 'https://brief.popcornnn.xyz/' },
-      { id: 'toolbench', label: '工具台', caption: '6 枚动态瑞士工程蓝图', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'brief', label: 'Daily Brief', caption: '实时多栏瑞士报刊折页堆', href: 'https://brief.popcornnn.xyz/' },
+      { id: 'toolbench', label: '工具台', caption: '工程蓝图与 Homebrew 分发', href: 'https://github.com/Popcornnnnnnnn' },
       { id: 'contact', label: '联系与关注', caption: 'GitHub · X · 小红书 · 公众号', href: 'https://github.com/Popcornnnnnnnn' },
     ],
   },

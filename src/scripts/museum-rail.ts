@@ -338,7 +338,7 @@ export function initMuseumRail(): void {
       return;
     }
     if (modal?.getAttribute('data-open') === 'true') return;
-    if (document.activeElement?.closest('[data-wordtail-plate]')) return;
+    if (document.activeElement?.closest('[data-wordtail-plate], [data-photosearch-plate]')) return;
 
     if (e.key === 'ArrowRight') {
       e.preventDefault();
