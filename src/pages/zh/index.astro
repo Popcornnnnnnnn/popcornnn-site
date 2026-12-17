@@ -1,0 +1,8 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+import { getSiteContent } from '../../data/site-content';
+
+const content = getSiteContent('zh');
+---
+
+<StudioLayout content={content} />

@@ -1,0 +1,96 @@
+---
+import type { SiteContent } from '../data/site-content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { footer, profile } = content;
+const sitemapUrl = 'https://popcornnn.xyz/sitemap-index.xml';
+const year = new Date().getFullYear();
+
+const footerLinks = [
+  { label: 'GitHub', href: profile.githubUrl },
+  { label: 'LinkedIn', href: profile.linkedinUrl },
+  { label: 'Daily Brief', href: profile.briefUrl },
+  { label: 'Earprint', href: profile.earprintUrl },
+  { label: 'Watchpost', href: profile.watchpostUrl },
+  { label: 'Linkget', href: profile.linkgetUrl },
+  { label: 'RSS', href: `${profile.briefUrl}rss.xml` },
+  { label: 'Sitemap', href: sitemapUrl },
+];
+---
+
+<footer class="studio-footer" data-header-theme="dark" aria-labelledby="footer-statement">
+  <div class="studio-shell">
+    <div class="crosshair-rail crosshair-rail--dark footer-rail" aria-hidden="true">
+      <span class="crosshair-mark">+</span>
+      <span class="crosshair-line"></span>
+      <span class="crosshair-text mono-label">{footer.availability}</span>
+      <span class="crosshair-line"></span>
+      <span class="crosshair-mark">+</span>
+    </div>
+
+    <div class="footer-main">
+      <h2 class="footer-statement" id="footer-statement">
+        <span>{footer.statementLine1}</span>
+        <span>{footer.statementLine2}</span>
+      </h2>
+
+      <dl class="footer-telemetry">
+        <div class="footer-metric">
+          <dt class="mono-label">{footer.odometerProjects}</dt>
+          <dd>
+            <strong class="footer-odometer" data-odometer="13">13</strong>
+          </dd>
+        </div>
+        <div class="footer-metric">
+          <dt class="mono-label">{footer.odometerTrackers}</dt>
+          <dd>
+            <strong class="footer-odometer" data-odometer="0">0</strong>
+          </dd>
+        </div>
+        <div class="footer-metric">
+          <dt class="mono-label">{footer.odometerLocal}</dt>
+          <dd>
+            <strong class="footer-odometer" data-odometer="100">100</strong>
+            <span class="footer-odometer__suffix" aria-hidden="true">%</span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="footer-bar">
+      <nav class="footer-links" aria-label="Footer navigation">
+        {
+          footerLinks.map((link) => (
+            <a
+              class="footer-link mono-label"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {link.label} <span aria-hidden="true">&#8599;</span>
+            </a>
+          ))
+        }
+        <button type="button" class="footer-top-btn mono-label" data-back-to-top>
+          {footer.backToTop}
+        </button>
+      </nav>
+    </div>
+
+    <div class="footer-colophon mono-label">
+      <span>{footer.colophon}</span>
+      <span>&copy; {year} {profile.name} &middot; @{profile.handle}</span>
+    </div>
+  </div>
+
+  <div id="studio-toast-dock" class="toast-dock" aria-live="polite"></div>
+
+  <div id="studio-cursor" class="studio-cursor" aria-hidden="true">
+    <span class="studio-cursor__ring"></span>
+    <span class="studio-cursor__dot"></span>
+  </div>
+</footer>

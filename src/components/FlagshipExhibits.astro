@@ -1,0 +1,997 @@
+---
+import type { SiteContent, FlagshipProject } from '../data/site-content';
+import '../styles/exhibits.css';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const projects = content.exhibits.flagshipProjects;
+
+const requireProject = (id: string): FlagshipProject => {
+  const project = projects.find((item) => item.id === id);
+  if (!project) {
+    throw new Error(`Missing flagship project: ${id}`);
+  }
+  return project;
+};
+
+const earprint = requireProject('earprint');
+const phone3d = requireProject('phone-3d-ui-studio');
+const brief = requireProject('daily-brief');
+const wordtail = requireProject('word-tail');
+const porttools = requireProject('port-tools');
+const watchpost = requireProject('watchpost');
+const specpack = requireProject('specpack');
+const personalSkills = requireProject('personal-skills');
+
+const isZh = content.locale === 'zh';
+const systemsLabel = isZh ? '系统矩阵' : 'Systems';
+const pillPhoneLabel = 'Phone 3D';
+const pillBriefLabel = isZh ? '每日晨报' : 'Daily Brief';
+const systemsHeadLabel = isZh ? '04 — 08 · 系统与工具' : '04 — 08 · SYSTEMS & TOOLS';
+const briefKicker = isZh ? '头版' : 'FRONT PAGE';
+const holoSideFront = isZh ? '正面卡面' : 'FRONT FOIL';
+const holoSideBack = isZh ? '背面聆听档案' : 'LISTENING SPEC';
+
+const rulerPills = [
+  { href: '#exhibit-earprint', index: '01', label: earprint.name, pillStep: '1' },
+  { href: '#exhibit-phone3d', index: '02', label: pillPhoneLabel, pillStep: '2' },
+  { href: '#exhibit-brief', index: '03', label: pillBriefLabel, pillStep: '3' },
+  { href: '#exhibit-systems', index: '04–08', label: systemsLabel, pillStep: 'systems' },
+];
+
+const tickCount = 64;
+const rulerTicks = Array.from({ length: tickCount }, (_, index) => ({
+  level: index % 8 === 0 ? 'major' : index % 4 === 0 ? 'mid' : 'minor',
+}));
+
+const wordtailSamples = content.exhibits.wordtail.samples;
+const firstSample = wordtailSamples[0];
+const serializedWordtailSamples = JSON.stringify(wordtailSamples).replace(/</g, '\\u003c');
+
+const portRows = content.exhibits.porttools.rows;
+const firstFinish = content.exhibits.earprint.finishes[0];
+---
+
+<section
+  id="exhibits"
+  class="exhibits-darkroom"
+  data-header-theme="dark"
+  data-exhibits-root
+  aria-labelledby="exhibits-heading"
+>
+  <div class="exhibits-backdrop" aria-hidden="true"></div>
+
+  <div class="studio-shell exhibits-shell">
+    <!-- Sticky Rauno-style Ruler Tick Scrubber Bar -->
+    <div class="exhibits-ruler" data-ruler>
+      <div class="ruler-main">
+        <div class="ruler-meta">
+          <span class="ruler-chapter mono-label">{content.exhibits.chapterTag}</span>
+          <span class="ruler-label mono-label">{content.exhibits.rulerLabel}</span>
+        </div>
+
+        <div class="ruler-ticks" data-ruler-ticks aria-hidden="true">
+          {
+            rulerTicks.map((tick) => (
+              <span class="ruler-tick" data-ruler-tick data-level={tick.level}></span>
+            ))
+          }
+          <span class="ruler-progress" data-ruler-progress></span>
+        </div>
+
+        <div class="ruler-counter" aria-hidden="true">
+          <span class="ruler-current" data-ruler-current>01</span>
+          <span class="ruler-slash">/</span>
+          <span class="ruler-total">08</span>
+        </div>
+      </div>
+
+      <nav class="ruler-pills" aria-label={content.exhibits.rulerLabel}>
+        {
+          rulerPills.map((pill) => (
+            <a
+              class="ruler-pill"
+              href={pill.href}
+              data-ruler-pill
+              data-pill-step={pill.pillStep}
+            >
+              <span class="ruler-pill__index">{pill.index}</span>
+              <span>{pill.label}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <!-- Section Intro -->
+    <header class="exhibits-intro">
+      <div class="exhibits-intro__top">
+        <span class="exhibits-intro__eyebrow mono-label">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>{content.exhibits.chapterTag}</span>
+        </span>
+        <span class="exhibits-intro__count mono-label">01 — 08 · {content.exhibits.rulerLabel}</span>
+      </div>
+      <div class="exhibits-intro__body">
+        <h2 id="exhibits-heading" class="exhibits-title">{content.exhibits.title}</h2>
+        <p class="exhibits-subtitle">{content.exhibits.subtitle}</p>
+      </div>
+    </header>
+
+    <div class="exhibits-flow">
+      <!-- 01 · Earprint -->
+      <article
+        id="exhibit-earprint"
+        class="exhibit-panel exhibit-earprint"
+        data-exhibit-step="1"
+        aria-labelledby="exhibit-earprint-title"
+      >
+        <div class="exhibit-copy">
+          <div class="exhibit-meta-row">
+            <span class="exhibit-index mono-label">{earprint.index}</span>
+            <span class="exhibit-meta-tags mono-label">
+              <span>{earprint.platform}</span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span>{earprint.stack}</span>
+            </span>
+          </div>
+
+          <h3 id="exhibit-earprint-title" class="exhibit-title">{earprint.name}</h3>
+          <p class="exhibit-tagline">{earprint.tagline}</p>
+          <p class="exhibit-desc">{earprint.description}</p>
+
+          <div class="exhibit-actions">
+            <a
+              class="pill-btn pill-btn--cobalt"
+              href={earprint.primaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-sfx-link
+            >
+              {earprint.primaryLabel}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+            <a
+              class="pill-btn pill-btn--ghost-dark"
+              href={earprint.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-sfx-link
+            >
+              {earprint.secondaryLabel ?? content.ledger.repoLabel}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+
+          <div class="holo-controls">
+            <div class="holo-finish-group" role="group" aria-label={content.exhibits.earprint.finishLabel}>
+              <span class="mono-label holo-control-label">{content.exhibits.earprint.finishLabel}</span>
+              <div class="holo-finish-list">
+                {
+                  content.exhibits.earprint.finishes.map((finish) => (
+                    <button
+                      type="button"
+                      class="finish-pill"
+                      data-holo-finish={finish.id}
+                      aria-pressed={finish.id === 'prismatic' ? 'true' : 'false'}
+                    >
+                      <span class={`finish-swatch finish-swatch--${finish.id}`} aria-hidden="true"></span>
+                      <span>{finish.label}</span>
+                    </button>
+                  ))
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="holo-flip-btn"
+              data-holo-flip
+              aria-pressed="false"
+              data-label-flip={content.exhibits.earprint.flipToBack}
+              data-label-return={content.exhibits.earprint.flipToFront}
+            >
+              <span class="flip-icon" aria-hidden="true">&#8635;</span>
+              <span data-holo-flip-label>{content.exhibits.earprint.flipToBack}</span>
+            </button>
+
+            <p class="holo-sample-note">{content.exhibits.earprint.sampleNote}</p>
+          </div>
+        </div>
+
+        <div class="exhibit-visual earprint-visual">
+          <div
+            class="holo-stage"
+            data-holo-stage
+            data-finish="prismatic"
+            data-side-front={holoSideFront}
+            data-side-back={holoSideBack}
+          >
+            <div class="holo-aura" aria-hidden="true"></div>
+            <div class="holo-shadow" aria-hidden="true"></div>
+
+            <div
+              class="holo-card"
+              data-holo-card
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label={`${earprint.name} — ${content.exhibits.earprint.flipToBack}`}
+            >
+              <div class="holo-tilt" data-holo-tilt>
+                <div class="holo-edge holo-edge--a" aria-hidden="true"></div>
+                <div class="holo-edge holo-edge--b" aria-hidden="true"></div>
+
+                <!-- Front Face -->
+                <div class="holo-face holo-face--front" data-holo-front aria-hidden="false">
+                  <div class="holo-front-art" aria-hidden="true">
+                    <img
+                      src={earprint.previewImage ?? '/showcase/earprint-hero.webp'}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+
+                  <div class="holo-front-top">
+                    <span class="holo-badge">
+                      <span class="holo-badge-dot" aria-hidden="true"></span>
+                      {content.exhibits.earprint.frontSerial}
+                    </span>
+                    <span class="holo-model mono-label">{content.exhibits.earprint.frontModel}</span>
+                  </div>
+
+                  <div class="holo-front-foot">
+                    <span class="holo-front-name">{earprint.name}</span>
+                    <span class="holo-front-num mono-label">{earprint.index} / 08</span>
+                  </div>
+
+                  <div class="holo-foil holo-foil--a" aria-hidden="true"></div>
+                  <div class="holo-foil holo-foil--b" aria-hidden="true"></div>
+                  <div class="holo-glare" aria-hidden="true"></div>
+                  <div class="holo-edge-sheen" aria-hidden="true"></div>
+                </div>
+
+                <!-- Back Face -->
+                <div class="holo-face holo-face--back" data-holo-back aria-hidden="true">
+                  <div class="holo-back-head">
+                    <span class="mono-label">{earprint.name} // {earprint.index}</span>
+                    <h4>{content.exhibits.earprint.backHeading}</h4>
+                  </div>
+
+                  <div class="holo-back-art">
+                    <img
+                      src="/showcase/earprint-rings.webp"
+                      alt={content.exhibits.earprint.backHeading}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+
+                  <dl class="holo-metrics">
+                    {
+                      content.exhibits.earprint.backMetrics.map((metric) => (
+                        <div class="holo-metric">
+                          <dt>{metric.label}</dt>
+                          <dd>{metric.value}</dd>
+                        </div>
+                      ))
+                    }
+                  </dl>
+
+                  <p class="holo-back-caption">{content.exhibits.earprint.backCaption}</p>
+
+                  <div class="holo-foil holo-foil--a holo-foil--back" aria-hidden="true"></div>
+                  <div class="holo-foil holo-foil--b holo-foil--back" aria-hidden="true"></div>
+                  <div class="holo-glare" aria-hidden="true"></div>
+                  <div class="holo-edge-sheen" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="holo-stage-foot mono-label" aria-hidden="true">
+              <span data-holo-finish-label>{firstFinish?.label ?? 'Prismatic'}</span>
+              <span class="holo-stage-side" data-holo-side-label>{holoSideFront}</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 · Phone 3D UI Studio -->
+      <article
+        id="exhibit-phone3d"
+        class="exhibit-panel exhibit-phone3d"
+        data-exhibit-step="2"
+        aria-labelledby="exhibit-phone3d-title"
+      >
+        <div class="exhibit-copy">
+          <div class="exhibit-meta-row">
+            <span class="exhibit-index mono-label">{phone3d.index}</span>
+            <span class="exhibit-meta-tags mono-label">
+              <span>{phone3d.platform}</span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span>{phone3d.stack}</span>
+            </span>
+          </div>
+
+          <h3 id="exhibit-phone3d-title" class="exhibit-title">{phone3d.name}</h3>
+          <p class="exhibit-tagline">{phone3d.tagline}</p>
+          <p class="exhibit-desc">{phone3d.description}</p>
+
+          <div class="exhibit-actions">
+            <a
+              class="pill-btn pill-btn--cobalt"
+              href={phone3d.primaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-sfx-link
+            >
+              {content.exhibits.phone3d.cta}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+            <a
+              class="pill-btn pill-btn--ghost-dark"
+              href={phone3d.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-sfx-link
+            >
+              {phone3d.secondaryLabel ?? content.ledger.repoLabel}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+
+          <ul class="exhibit-spec-chips mono-label">
+            <li>
+              <span class="live-dot live-dot--emerald" aria-hidden="true"></span>
+              {content.exhibits.phone3d.badge}
+            </li>
+            <li>{content.exhibits.phone3d.physicsHz}</li>
+          </ul>
+        </div>
+
+        <div class="exhibit-visual phone-visual">
+          <div class="phone-stage" data-phone-stage data-mode="tray">
+            <div class="phone-stage-top">
+              <span class="mono-label phone-stage-badge">
+                <span class="live-dot live-dot--emerald" aria-hidden="true"></span>
+                {content.exhibits.phone3d.badge}
+              </span>
+              <div class="phone-mode-switch" role="group" aria-label={content.exhibits.phone3d.interactionHint}>
+                <button
+                  type="button"
+                  class="phone-mode-btn"
+                  data-phone-mode="tray"
+                  aria-pressed="true"
+                >
+                  {content.exhibits.phone3d.modeTray}
+                </button>
+                <button
+                  type="button"
+                  class="phone-mode-btn"
+                  data-phone-mode="tilt"
+                  aria-pressed="false"
+                >
+                  {content.exhibits.phone3d.modeTilt}
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="phone-scene"
+              data-phone-scene
+              tabindex="0"
+              role="group"
+              aria-label={content.exhibits.phone3d.interactionHint}
+            >
+              <div class="phone-halo" aria-hidden="true"></div>
+
+              <div class="phone-rig" data-phone-rig>
+                <div class="phone-bezel" aria-hidden="true">
+                  <span class="phone-side-btn phone-side-btn--power"></span>
+                  <span class="phone-side-btn phone-side-btn--vol"></span>
+
+                  <div class="phone-screen">
+                    <span class="phone-island"></span>
+
+                    <div class="phone-screen-head">
+                      <span class="phone-screen-time">09:41</span>
+                      <span class="phone-screen-sig">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                      </span>
+                    </div>
+
+                    <div class="phone-ui-card phone-ui-card--a" data-phone-layer>
+                      <span class="phone-ui-kicker mono-label">{content.exhibits.phone3d.physicsHz}</span>
+                      <span class="phone-ui-title">{content.exhibits.phone3d.modeTray}</span>
+                      <span class="phone-ui-wave">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                      </span>
+                    </div>
+
+                    <div class="phone-ui-card phone-ui-card--b" data-phone-layer>
+                      <span class="phone-ui-kicker mono-label">{content.exhibits.phone3d.modeTilt}</span>
+                      <span class="phone-ui-metric">120Hz</span>
+                    </div>
+
+                    <div class="phone-ui-card phone-ui-card--c" data-phone-layer>
+                      <span class="phone-ui-kicker mono-label">{phone3d.stack}</span>
+                      <span class="phone-ui-lines">
+                        <i></i>
+                        <i></i>
+                      </span>
+                    </div>
+
+                    <div class="phone-tray" data-phone-tray>
+                      <span class="phone-tray-pill phone-tray-pill--active">
+                        <span class="phone-tray-glyph phone-tray-glyph--a"></span>
+                      </span>
+                      <span class="phone-tray-pill">
+                        <span class="phone-tray-glyph phone-tray-glyph--b"></span>
+                      </span>
+                      <span class="phone-tray-pill">
+                        <span class="phone-tray-glyph phone-tray-glyph--c"></span>
+                      </span>
+                      <span class="phone-tray-pill">
+                        <span class="phone-tray-glyph phone-tray-glyph--d"></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="phone-ground-shadow" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="phone-stage-foot">
+              <span class="mono-label">{content.exhibits.phone3d.interactionHint}</span>
+              <span class="mono-label phone-tilt-readout" data-phone-readout>X +0.0° · Y +0.0°</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 · Daily Brief -->
+      <article
+        id="exhibit-brief"
+        class="exhibit-panel exhibit-brief"
+        data-exhibit-step="3"
+        aria-labelledby="exhibit-brief-title"
+      >
+        <div class="exhibit-copy">
+          <div class="exhibit-meta-row">
+            <span class="exhibit-index mono-label">{brief.index}</span>
+            <span class="exhibit-meta-tags mono-label">
+              <span>{brief.platform}</span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span>{brief.stack}</span>
+              {
+                brief.license && (
+                  <>
+                    <span class="meta-dot" aria-hidden="true">·</span>
+                    <span>{brief.license}</span>
+                  </>
+                )
+              }
+            </span>
+          </div>
+
+          <h3 id="exhibit-brief-title" class="exhibit-title">{brief.name}</h3>
+          <p class="exhibit-tagline">{brief.tagline}</p>
+          <p class="exhibit-desc">{brief.description}</p>
+
+          <div class="exhibit-actions">
+            <a
+              class="pill-btn pill-btn--cobalt"
+              href={brief.primaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-sfx-link
+            >
+              {brief.primaryLabel}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+            <a
+              class="pill-btn pill-btn--ghost-dark"
+              href={brief.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-sfx-link
+            >
+              {brief.secondaryLabel ?? content.ledger.repoLabel}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+
+          <ul class="exhibit-spec-chips mono-label">
+            <li>
+              <span class="live-dot live-dot--emerald" aria-hidden="true"></span>
+              {content.exhibits.liveWireLabel}
+            </li>
+            <li>RSS · llms.txt</li>
+          </ul>
+        </div>
+
+        <div class="exhibit-visual brief-visual">
+          <div
+            class="brief-card"
+            data-brief-card
+            data-feed-url={content.profile.briefFeedUrl}
+            data-synced-label={content.exhibits.syncedLiveLabel}
+          >
+            <div class="brief-card__masthead">
+              <span class="mono-label brief-live">
+                <span class="live-dot brief-pulse" aria-hidden="true"></span>
+                <span data-brief-status aria-live="polite">{content.exhibits.liveWireLabel}</span>
+              </span>
+              <span class="mono-label brief-issue-date" data-brief-date>{content.exhibits.fallbackBrief.date}</span>
+            </div>
+
+            <div class="brief-card__rule" aria-hidden="true"></div>
+
+            <div class="brief-card__body">
+              <span class="brief-card__kicker mono-label">{brief.name} // {briefKicker}</span>
+              <h4 class="brief-card__headline" data-brief-title>{content.exhibits.fallbackBrief.title}</h4>
+              <p class="brief-card__summary" data-brief-summary>{content.exhibits.fallbackBrief.summary}</p>
+            </div>
+
+            <div class="brief-card__footer">
+              <a
+                class="brief-read-link"
+                data-brief-link
+                href={content.exhibits.fallbackBrief.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {content.exhibits.briefReadLatest}
+                <span aria-hidden="true">→</span>
+              </a>
+
+              <nav class="brief-links mono-label" aria-label={brief.name}>
+                <a href={`${content.profile.briefUrl}archive/`} target="_blank" rel="noopener noreferrer">
+                  {content.exhibits.briefArchive}
+                </a>
+                <a href={`${content.profile.briefUrl}rss.xml`} target="_blank" rel="noopener noreferrer">RSS</a>
+                <a href={`${content.profile.briefUrl}llms.txt`} target="_blank" rel="noopener noreferrer">llms.txt</a>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04–08 · Systems Spotlight Grid -->
+      <section
+        id="exhibit-systems"
+        class="systems-section"
+        data-exhibit-step="4"
+        aria-label={systemsLabel}
+      >
+        <div class="systems-head">
+          <span class="mono-label systems-head__tag">{systemsHeadLabel}</span>
+          <span class="systems-head__line" aria-hidden="true"></span>
+          <span class="mono-label systems-head__label">04 — 08</span>
+        </div>
+
+        <div class="systems-grid">
+          <!-- 04 · WordTail -->
+          <article
+            class="beam-card beam-card--wordtail"
+            data-beam-card
+            data-exhibit-step="4"
+            data-accent={wordtail.accent}
+            aria-labelledby="beam-wordtail-title"
+          >
+            <div class="beam-card__top">
+              <div class="beam-card__id">
+                <span class="beam-card__index mono-label">{wordtail.index}</span>
+                <span class="beam-card__accent-dot" aria-hidden="true"></span>
+                <span class="mono-label">{wordtail.platform}</span>
+              </div>
+              <div class="beam-card__chips mono-label">
+                {wordtail.version && <span class="chip">{wordtail.version}</span>}
+                {wordtail.license && <span class="chip">{wordtail.license}</span>}
+                <span class="chip">{wordtail.stack}</span>
+              </div>
+            </div>
+
+            <div class="beam-card__heading">
+              <h3 id="beam-wordtail-title" class="beam-card__title">{wordtail.name}</h3>
+              <p class="beam-card__tagline">{wordtail.tagline}</p>
+              <p class="beam-card__desc">{wordtail.description}</p>
+            </div>
+
+            <div class="mini-demo wordtail-demo" data-wordtail-demo>
+              <div class="mini-demo__bar">
+                <span class="mono-label mini-demo__label">
+                  <span class="mini-demo__led" aria-hidden="true"></span>
+                  {content.exhibits.wordtail.demoLabel}
+                </span>
+                <span class="wordtail-app mono-label" data-wt-app>{firstSample?.app ?? ''}</span>
+              </div>
+
+              <div
+                class="wt-editor"
+                data-wt-editor
+                tabindex="0"
+                role="textbox"
+                aria-readonly="true"
+                aria-label={content.exhibits.wordtail.hint}
+              >
+                <span class="wt-line">
+                  <span class="wt-caret" aria-hidden="true"></span>
+                  <span class="wt-committed" data-wt-committed>{firstSample?.prefix ?? ''}</span><span class="wt-ghost" data-wt-ghost>{firstSample?.ghost ?? ''}</span>
+                </span>
+                <span class="wt-flash" data-wt-flash aria-hidden="true"></span>
+              </div>
+
+              <p class="mini-demo__hint">{content.exhibits.wordtail.hint}</p>
+
+              <div class="mini-demo__actions">
+                <button type="button" class="demo-btn demo-btn--primary" data-wt-accept>
+                  {content.exhibits.wordtail.acceptBtn}
+                </button>
+                <button type="button" class="demo-btn" data-wt-next>
+                  {content.exhibits.wordtail.resetBtn}
+                </button>
+              </div>
+            </div>
+
+            <footer class="beam-card__footer">
+              <a
+                class="beam-card__link"
+                href={wordtail.primaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-sfx-link
+              >
+                {wordtail.primaryLabel}
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+              {
+                wordtail.secondaryUrl && wordtail.secondaryLabel && (
+                  <a
+                    class="beam-card__link beam-card__link--muted"
+                    href={wordtail.secondaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-sfx-link
+                  >
+                    {wordtail.secondaryLabel}
+                    <span aria-hidden="true">&#8599;</span>
+                  </a>
+                )
+              }
+            </footer>
+          </article>
+
+          <!-- 05 · Port Tools -->
+          <article
+            class="beam-card beam-card--porttools"
+            data-beam-card
+            data-exhibit-step="5"
+            data-accent={porttools.accent}
+            aria-labelledby="beam-porttools-title"
+          >
+            <div class="beam-card__top">
+              <div class="beam-card__id">
+                <span class="beam-card__index mono-label">{porttools.index}</span>
+                <span class="beam-card__accent-dot" aria-hidden="true"></span>
+                <span class="mono-label">{porttools.platform}</span>
+              </div>
+              <div class="beam-card__chips mono-label">
+                {porttools.version && <span class="chip">{porttools.version}</span>}
+                {porttools.license && <span class="chip">{porttools.license}</span>}
+                <span class="chip">{porttools.stack}</span>
+              </div>
+            </div>
+
+            <div class="beam-card__heading">
+              <h3 id="beam-porttools-title" class="beam-card__title">{porttools.name}</h3>
+              <p class="beam-card__tagline">{porttools.tagline}</p>
+              <p class="beam-card__desc">{porttools.description}</p>
+            </div>
+
+            <div class="mini-demo port-demo" data-port-demo>
+              <div class="mini-demo__bar">
+                <span class="mono-label mini-demo__label">
+                  <span class="mini-demo__led mini-demo__led--emerald" aria-hidden="true"></span>
+                  {content.exhibits.porttools.demoLabel}
+                </span>
+                <span class="mono-label port-count">{portRows.length} LISTENING</span>
+              </div>
+
+              <div class="port-list" data-port-list>
+                {
+                  portRows.map((row) => (
+                    <div class="port-row" data-port-row>
+                      <button
+                        type="button"
+                        class="port-row__trigger"
+                        data-port-trigger
+                        aria-expanded="false"
+                        aria-controls={`port-drawer-${row.port}`}
+                      >
+                        <span class="port-dot" aria-hidden="true"></span>
+                        <span class="port-number">:{row.port}</span>
+                        <span class="port-project">{row.project}</span>
+                        <span class="port-framework mono-label">{row.framework}</span>
+                        <span class="port-branch mono-label">{row.branch}</span>
+                        <span class="port-chevron" aria-hidden="true"></span>
+                      </button>
+
+                      <div
+                        class="port-drawer"
+                        id={`port-drawer-${row.port}`}
+                        data-port-drawer
+                        data-port={row.port}
+                        data-project={row.project}
+                        hidden
+                      >
+                        <div class="port-drawer__inner">
+                          <dl class="port-drawer__grid">
+                            <div>
+                              <dt class="mono-label">PID</dt>
+                              <dd class="mono-label">{row.pid}</dd>
+                            </div>
+                            <div>
+                              <dt class="mono-label">BRANCH</dt>
+                              <dd class="mono-label">{row.branch}</dd>
+                            </div>
+                            <div>
+                              <dt class="mono-label">FRAMEWORK</dt>
+                              <dd class="mono-label">{row.framework}</dd>
+                            </div>
+                            <div>
+                              <dt class="mono-label">SOCKET</dt>
+                              <dd class="mono-label">127.0.0.1:{row.port}</dd>
+                            </div>
+                          </dl>
+
+                          <div class="port-drawer__actions">
+                            <button type="button" class="demo-btn" data-port-ping>
+                              {content.exhibits.porttools.pingAction}
+                            </button>
+                            <button
+                              type="button"
+                              class="demo-btn demo-btn--primary"
+                              data-port-copy
+                              data-copy-url={`http://localhost:${row.port}`}
+                            >
+                              {content.exhibits.porttools.openAction}
+                            </button>
+                          </div>
+
+                          <p class="port-drawer__result mono-label" data-port-result aria-live="polite"></p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                }
+              </div>
+
+              <p class="mini-demo__hint">{content.exhibits.porttools.hint}</p>
+            </div>
+
+            <footer class="beam-card__footer">
+              <a
+                class="beam-card__link"
+                href={porttools.primaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-sfx-link
+              >
+                {porttools.primaryLabel}
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+              {
+                porttools.secondaryUrl && porttools.secondaryLabel && (
+                  <a
+                    class="beam-card__link beam-card__link--muted"
+                    href={porttools.secondaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-sfx-link
+                  >
+                    {porttools.secondaryLabel}
+                    <span aria-hidden="true">&#8599;</span>
+                  </a>
+                )
+              }
+            </footer>
+          </article>
+
+          <!-- 06 · Watchpost -->
+          <article
+            class="beam-card beam-card--watchpost"
+            data-beam-card
+            data-exhibit-step="6"
+            data-accent={watchpost.accent}
+            aria-labelledby="beam-watchpost-title"
+          >
+            <div class="beam-card__top">
+              <div class="beam-card__id">
+                <span class="beam-card__index mono-label">{watchpost.index}</span>
+                <span class="beam-card__accent-dot" aria-hidden="true"></span>
+                <span class="mono-label">{watchpost.platform}</span>
+              </div>
+              <div class="beam-card__chips mono-label">
+                {watchpost.version && <span class="chip">{watchpost.version}</span>}
+                {watchpost.license && <span class="chip">{watchpost.license}</span>}
+              </div>
+            </div>
+
+            <div class="beam-card__heading">
+              <h3 id="beam-watchpost-title" class="beam-card__title">{watchpost.name}</h3>
+              <p class="beam-card__tagline">{watchpost.tagline}</p>
+              <p class="beam-card__desc">{watchpost.description}</p>
+            </div>
+
+            <div class="beam-card__media">
+              <img
+                src="/showcase/watchpost-og.webp"
+                alt={`${watchpost.name} — ${watchpost.tagline}`}
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="beam-card__media-tag mono-label">{watchpost.stack}</span>
+            </div>
+
+            <footer class="beam-card__footer">
+              <a
+                class="beam-card__link"
+                href={watchpost.primaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-sfx-link
+              >
+                {watchpost.primaryLabel}
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+              {
+                watchpost.repoUrl && (
+                  <a
+                    class="beam-card__link beam-card__link--muted"
+                    href={watchpost.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-sfx-link
+                  >
+                    {watchpost.secondaryLabel ?? content.ledger.repoLabel}
+                    <span aria-hidden="true">&#8599;</span>
+                  </a>
+                )
+              }
+            </footer>
+          </article>
+
+          <!-- 07 · SpecPack -->
+          <article
+            class="beam-card beam-card--specpack"
+            data-beam-card
+            data-exhibit-step="7"
+            data-accent={specpack.accent}
+            aria-labelledby="beam-specpack-title"
+          >
+            <div class="beam-card__top">
+              <div class="beam-card__id">
+                <span class="beam-card__index mono-label">{specpack.index}</span>
+                <span class="beam-card__accent-dot" aria-hidden="true"></span>
+                <span class="mono-label">{specpack.platform}</span>
+              </div>
+              <div class="beam-card__chips mono-label">
+                {specpack.license && <span class="chip">{specpack.license}</span>}
+                <span class="chip">{specpack.stack}</span>
+              </div>
+            </div>
+
+            <div class="beam-card__heading">
+              <h3 id="beam-specpack-title" class="beam-card__title">{specpack.name}</h3>
+              <p class="beam-card__tagline">{specpack.tagline}</p>
+              <p class="beam-card__desc">{specpack.description}</p>
+            </div>
+
+            <div class="blueprint" aria-hidden="true">
+              <div class="blueprint__head mono-label">
+                <span>specpack /</span>
+                <span class="blueprint__dots"><i></i><i></i><i></i></span>
+              </div>
+              <div class="blueprint__rows mono-label">
+                <span class="blueprint__tag">SPEC.md</span>
+                <span class="blueprint__tag">DECISIONS.md</span>
+                <span class="blueprint__tag">GOLDENS/</span>
+                <span class="blueprint__tag">TESTS/</span>
+                <span class="blueprint__tag">EVALS/</span>
+              </div>
+            </div>
+
+            <footer class="beam-card__footer">
+              <a
+                class="beam-card__link"
+                href={specpack.primaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-sfx-link
+              >
+                {specpack.primaryLabel}
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+              <span class="mono-label beam-card__foot-meta">{specpack.stack}</span>
+            </footer>
+          </article>
+
+          <!-- 08 · Personal Skills -->
+          <article
+            class="beam-card beam-card--skills"
+            data-beam-card
+            data-exhibit-step="8"
+            data-accent={personalSkills.accent}
+            aria-labelledby="beam-skills-title"
+          >
+            <div class="beam-card__top">
+              <div class="beam-card__id">
+                <span class="beam-card__index mono-label">{personalSkills.index}</span>
+                <span class="beam-card__accent-dot" aria-hidden="true"></span>
+                <span class="mono-label">{personalSkills.platform}</span>
+              </div>
+              <div class="beam-card__chips mono-label">
+                {personalSkills.license && <span class="chip">{personalSkills.license}</span>}
+                <span class="chip">{personalSkills.stack}</span>
+              </div>
+            </div>
+
+            <div class="beam-card__heading">
+              <h3 id="beam-skills-title" class="beam-card__title">{personalSkills.name}</h3>
+              <p class="beam-card__tagline">{personalSkills.tagline}</p>
+              <p class="beam-card__desc">{personalSkills.description}</p>
+            </div>
+
+            <div class="blueprint blueprint--skills" aria-hidden="true">
+              <div class="blueprint__head mono-label">
+                <span>skills /</span>
+                <span>overlay-safe</span>
+              </div>
+              <div class="blueprint__rows mono-label">
+                <span class="blueprint__tag blueprint__tag--ice">WORKFLOWS</span>
+                <span class="blueprint__tag">GUARDRAILS</span>
+                <span class="blueprint__tag">PRIVATE / OVERLAYS</span>
+              </div>
+            </div>
+
+            <footer class="beam-card__footer">
+              <a
+                class="beam-card__link"
+                href={personalSkills.primaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-sfx-link
+              >
+                {personalSkills.primaryLabel}
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+              <span class="mono-label beam-card__foot-meta">{personalSkills.stack}</span>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script
+    type="application/json"
+    data-wordtail-samples
+    is:inline
+    set:html={serializedWordtailSamples}
+  ></script>
+</section>
+
+<script src="../scripts/exhibits-interactive.ts"></script>

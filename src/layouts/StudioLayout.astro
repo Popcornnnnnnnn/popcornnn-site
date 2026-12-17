@@ -1,0 +1,74 @@
+---
+import '../styles/tokens.css';
+import '../styles/header.css';
+import '../styles/hero-stage.css';
+import '../styles/exhibits.css';
+import '../styles/ledger-chrome.css';
+
+import type { SiteContent } from '../data/site-content';
+import PreloaderCurtain from '../components/PreloaderCurtain.astro';
+import StudioHeader from '../components/StudioHeader.astro';
+import HeroStage from '../components/HeroStage.astro';
+import FlagshipExhibits from '../components/FlagshipExhibits.astro';
+import UtilityLedger from '../components/UtilityLedger.astro';
+import StudioFooter from '../components/StudioFooter.astro';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const siteOrigin = (Astro.site || new URL('https://popcornnn.xyz')).toString().replace(/\/$/, '');
+const canonicalPath = content.locale === 'zh' ? '/zh/' : '/';
+const canonicalUrl = `${siteOrigin}${canonicalPath}`;
+const enUrl = `${siteOrigin}/`;
+const zhUrl = `${siteOrigin}/zh/`;
+---
+
+<!doctype html>
+<html lang={content.htmlLang} data-locale={content.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{content.meta.title}</title>
+    <meta name="description" content={content.meta.description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={content.meta.title} />
+    <meta property="og:description" content={content.meta.description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="popcornnn.xyz" />
+    <meta property="og:locale" content={content.locale === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:locale:alternate" content={content.locale === 'zh' ? 'en_US' : 'zh_CN'} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={content.meta.title} />
+    <meta name="twitter:description" content={content.meta.description} />
+
+    <link rel="alternate" type="application/rss+xml" title="Daily Brief RSS" href={`${content.profile.briefUrl}rss.xml`} />
+    <link rel="alternate" type="application/feed+json" title="Daily Brief JSON Feed" href={`${content.profile.briefUrl}feed.json`} />
+  </head>
+  <body>
+    <PreloaderCurtain content={content} />
+    <StudioHeader content={content} />
+
+    <main>
+      <HeroStage content={content} />
+      <FlagshipExhibits content={content} />
+      <UtilityLedger content={content} />
+    </main>
+
+    <StudioFooter content={content} />
+
+    <script>
+      import { initStudioChrome } from '../scripts/studio-chrome';
+      initStudioChrome();
+    </script>
+  </body>
+</html>

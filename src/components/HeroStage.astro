@@ -1,0 +1,202 @@
+---
+import type { SiteContent } from '../data/site-content';
+import '../styles/hero-stage.css';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+
+const stageData = {
+  locale: content.locale,
+  artifacts: content.hero.artifacts,
+  fallbackBrief: content.exhibits.fallbackBrief,
+  labels: {
+    clickToInspect: content.hero.clickToInspect,
+    resetCamera: content.hero.resetCamera,
+  },
+};
+
+const serializedStageData = JSON.stringify(stageData).replace(/</g, '\\u003c');
+---
+
+<section
+  id="stage"
+  class="hero-monolith porcelain-grid-bg"
+  data-header-theme="light"
+  aria-labelledby="hero-heading"
+>
+  <div class="studio-shell">
+    <header class="hero-masthead">
+      <div class="hero-topbar">
+        <div class="hero-eyebrow-wrap">
+          <span class="live-dot" aria-hidden="true"></span>
+          <p class="mono-label hero-eyebrow">{content.hero.eyebrow}</p>
+        </div>
+
+        <dl class="hero-telemetry mono-label">
+          <div class="hero-metric">
+            <dt>{content.hero.metrics.projectsLabel}</dt>
+            <dd>
+              <strong class="hero-metric-value" data-odometer="13">13</strong>
+            </dd>
+          </div>
+          <div class="hero-metric">
+            <dt>{content.hero.metrics.architectureLabel}</dt>
+            <dd>
+              <strong class="hero-metric-value">{content.hero.metrics.architectureValue}</strong>
+            </dd>
+          </div>
+          <div class="hero-metric">
+            <dt>{content.hero.metrics.trackersLabel}</dt>
+            <dd>
+              <strong class="hero-metric-value">{content.hero.metrics.trackersValue}</strong>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-editorial">
+        <h1 class="hero-display-heading" id="hero-heading">
+          <span>{content.hero.headlineLine1}</span>
+          <span>{content.hero.headlineLine2}</span>
+        </h1>
+
+        <div class="hero-editorial-side">
+          <p class="hero-lead-copy">{content.hero.lead}</p>
+          <div class="hero-actions">
+            <a class="pill-btn pill-btn--primary" href="#exhibits">
+              {content.hero.primaryCta}
+              <span aria-hidden="true">&#8595;</span>
+            </a>
+            <a
+              class="pill-btn pill-btn--ghost-light"
+              href={content.profile.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {content.hero.secondaryCta}
+              <span aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div
+      id="hero-webgl-frame"
+      class="hero-webgl-frame"
+      data-stage
+    >
+      <canvas
+        id="hero-stage-canvas"
+        class="hero-stage-canvas"
+        role="img"
+        aria-label={content.hero.dragToOrbit}
+      ></canvas>
+
+      <div class="hero-stage-topbar">
+        <span class="stage-chip mono-label">
+          <span class="live-dot live-dot--emerald" aria-hidden="true"></span>
+          {content.hero.dragToOrbit}
+        </span>
+        <span class="stage-hint mono-label stage-hint-desktop">{content.hero.stageHint}</span>
+        <span class="stage-hint mono-label stage-hint-mobile">{content.hero.stageMobileHint}</span>
+      </div>
+
+      <div class="hero-stage-hover-badge" id="hero-hover-badge" aria-hidden="true">
+        <span class="hover-badge-title" data-hover="title"></span>
+        <span class="hover-badge-cta">{content.hero.clickToInspect}</span>
+      </div>
+
+      <aside
+        class="hero-inspector-card"
+        id="hero-inspector"
+        aria-label={content.hero.dragToOrbit}
+        aria-hidden="true"
+      >
+        <span class="mono-label inspector-badge" data-inspector="badge"></span>
+        <h2 class="inspector-title" data-inspector="title"></h2>
+        <p class="inspector-subtitle" data-inspector="subtitle"></p>
+        <div class="inspector-actions">
+          <a class="pill-btn pill-btn--cobalt inspector-cta" data-inspector="cta" href="#"></a>
+          <button
+            type="button"
+            class="pill-btn pill-btn--ghost-dark inspector-reset"
+            id="hero-reset-view"
+            data-inspector="reset"
+          >
+            {content.hero.resetCamera}
+          </button>
+        </div>
+      </aside>
+
+      <div class="hero-stage-selectors" role="group" aria-label={content.hero.dragToOrbit}>
+        {
+          content.hero.artifacts.map((artifact, index) => (
+            <button
+              type="button"
+              class="artifact-pill"
+              data-artifact-id={artifact.id}
+              aria-pressed="false"
+            >
+              <span class="pill-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span class="pill-title">{artifact.title}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="hero-stage-loader" id="hero-stage-loader" aria-hidden="true">
+        <span class="loader-orbit"></span>
+        <span class="mono-label loader-label">{content.preloader.label}</span>
+      </div>
+
+      <div class="hero-stage-fallback" id="hero-stage-fallback" hidden>
+        <div class="fallback-backdrop" aria-hidden="true">
+          <img
+            src="/showcase/earprint-hero.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="fallback-grid">
+          {
+            content.hero.artifacts.map((artifact) => {
+              const external = /^https?:\/\//i.test(artifact.href);
+              return (
+                <a
+                  class="fallback-card"
+                  href={artifact.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                >
+                  <span class="mono-label fallback-badge">{artifact.badge}</span>
+                  <h3 class="fallback-title">{artifact.title}</h3>
+                  <p class="fallback-subtitle">{artifact.subtitle}</p>
+                  <span class="fallback-cta mono-label">{artifact.ctaLabel}</span>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="crosshair-rail hero-crosshair" aria-hidden="true">
+      <span class="crosshair-mark">+</span>
+      <span class="crosshair-line"></span>
+      <span class="crosshair-text mono-label">{content.hero.scrollPrompt}</span>
+      <span class="crosshair-line"></span>
+      <span class="crosshair-mark">+</span>
+    </div>
+  </div>
+
+  <script type="application/json" id="hero-stage-data" is:inline set:html={serializedStageData}></script>
+</section>
+
+<script src="../scripts/hero-stage.ts"></script>

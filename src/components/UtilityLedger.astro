@@ -1,0 +1,212 @@
+---
+import type { SiteContent } from '../data/site-content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { ledger } = content;
+const initialTool = ledger.tools[0];
+---
+
+<section
+  id="utilities"
+  class="ledger-section porcelain-grid-bg"
+  data-header-theme="light"
+  aria-labelledby="ledger-heading"
+>
+  <div class="studio-shell">
+    <header class="ledger-head">
+      <div class="ledger-head__meta mono-label">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>{ledger.chapterTag}</span>
+      </div>
+
+      <div class="ledger-head__grid">
+        <div class="ledger-head__copy">
+          <h2 class="ledger-title" id="ledger-heading">{ledger.title}</h2>
+          <p class="ledger-subtitle">{ledger.subtitle}</p>
+        </div>
+
+        <div class="ledger-filters" role="group" aria-label={ledger.chapterTag}>
+          {
+            ledger.filters.map((filter) => (
+              <button
+                type="button"
+                class="ledger-filter"
+                data-ledger-filter={filter.id}
+                aria-pressed={filter.id === 'all' ? 'true' : 'false'}
+              >
+                <span class="ledger-filter__dot" aria-hidden="true"></span>
+                {filter.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="ledger-layout">
+      <div class="ledger-list">
+        {
+          ledger.tools.map((tool, index) => (
+            <article
+              class:list={['ledger-row', index === 0 && 'is-active']}
+              data-ledger-row
+              data-tool-id={tool.id}
+              data-ledger-category={tool.category}
+              data-index={tool.index}
+              data-name={tool.name}
+              tabindex="0"
+              data-cursor="inspect"
+            >
+              <div class="ledger-row__lead">
+                <span class="ledger-row__index mono-label">{tool.index}</span>
+                <div class="ledger-row__heading">
+                  <h3 class="ledger-row__name">{tool.name}</h3>
+                  <div class="ledger-row__pills">
+                    <span class="ledger-tag ledger-tag--kind mono-label">{tool.kind}</span>
+                    {tool.version && (
+                      <span class="ledger-tag mono-label">{tool.version}</span>
+                    )}
+                    {tool.license && (
+                      <span class="ledger-tag ledger-tag--license mono-label">{tool.license}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <p class="ledger-row__summary">{tool.summary}</p>
+
+              <div class="ledger-row__actions">
+                {tool.installCmd && (
+                  <button
+                    type="button"
+                    class="ledger-cmd"
+                    data-copy-cmd={tool.installCmd}
+                    data-copy-toast={`${ledger.copiedToast}: ${tool.installCmd}`}
+                    aria-label={`${ledger.copyLabel}: ${tool.installCmd}`}
+                  >
+                    <span class="ledger-cmd__prompt" aria-hidden="true">$</span>
+                    <code class="ledger-cmd__text">{tool.installCmd}</code>
+                    <span class="ledger-cmd__icon" aria-hidden="true">
+                      <svg
+                        class="ledger-cmd__copy"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect x="9" y="9" width="11" height="11" rx="2" />
+                        <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+                      </svg>
+                      <svg
+                        class="ledger-cmd__check"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                  </button>
+                )}
+
+                <div class="ledger-links">
+                  {tool.websiteUrl && (
+                    <a
+                      class="ledger-link mono-label"
+                      href={tool.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {ledger.websiteLabel} <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  )}
+                  <a
+                    class="ledger-link mono-label"
+                    href={tool.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {ledger.repoLabel} <span aria-hidden="true">&#8599;</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <aside
+        class="ledger-specimen"
+        data-ledger-specimen
+        data-cursor="inspect"
+        aria-label={ledger.previewLabel}
+      >
+        <div class="specimen-top">
+          <span class="mono-label specimen-label">{ledger.previewLabel}</span>
+          <span class="mono-label specimen-spec">LIVE DISSOLVE</span>
+        </div>
+
+        <div class="specimen-stage">
+          <div class="specimen-media">
+            {
+              ledger.tools.map((tool, index) => (
+                <div
+                  class:list={['specimen-layer', index === 0 && 'is-active']}
+                  data-specimen-layer={tool.id}
+                >
+                  <div class="specimen-blueprint" aria-hidden="true">
+                    <div class="specimen-blueprint__grid"></div>
+                    <div class="specimen-blueprint__ring"></div>
+                    <div class="specimen-blueprint__content">
+                      <span class="specimen-blueprint__kicker mono-label">
+                        {tool.kind}{tool.version ? ` · ${tool.version}` : ''}
+                      </span>
+                      <strong class="specimen-blueprint__title">{tool.name}</strong>
+                      <span class="specimen-blueprint__hash mono-label">
+                        POPCORNNN/TAP // {tool.id.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="specimen-halftone" aria-hidden="true"></div>
+                </div>
+              ))
+            }
+            <div class="specimen-dots" aria-hidden="true"></div>
+            <span class="specimen-badge mono-label" data-specimen-index>{initialTool.index}</span>
+          </div>
+
+          <div class="specimen-terminal">
+            <div class="specimen-terminal__bar">
+              <span class="mono-label specimen-terminal__tag">STDOUT</span>
+              <span class="specimen-terminal__name" data-specimen-name>{initialTool.name}</span>
+            </div>
+            <div class="specimen-terminal__body">
+              {
+                ledger.tools.map((tool, index) => (
+                  <pre
+                    class:list={['specimen-code__block', index === 0 && 'is-active']}
+                    data-specimen-code={tool.id}
+                  ><code>{tool.previewCode}</code></pre>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen-foot">
+          <span class="mono-label specimen-foot__note">{ledger.copyLabel}</span>
+          <span class="mono-label specimen-foot__hint">HOVER / FOCUS</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

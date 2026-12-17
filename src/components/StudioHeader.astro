@@ -1,0 +1,161 @@
+---
+import type { SiteContent } from '../data/site-content';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const homeHref = content.locale === 'zh' ? '/zh/' : '/';
+---
+
+<header class="studio-header" id="studio-header" data-theme="light">
+  <div class="studio-shell studio-header__inner">
+    <a class="studio-brand" href={homeHref} aria-label={`${content.profile.name} — popcornnn.xyz`}>
+      <span class="studio-brand__mark" aria-hidden="true">P.</span>
+      <span>popcornnn.xyz</span>
+      <span class="studio-brand__meta">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>{content.profile.locationShort}</span>
+        <span data-shanghai-clock>--:--:--</span>
+      </span>
+    </a>
+
+    <nav class="studio-nav" aria-label="Primary">
+      <a href="#stage">{content.nav.stage}</a>
+      <a href="#exhibits">{content.nav.exhibits}</a>
+      <a href="#utilities">{content.nav.ledger}</a>
+      <a href={content.profile.briefUrl} target="_blank" rel="noopener noreferrer">
+        {content.nav.brief} ↗
+      </a>
+    </nav>
+
+    <div class="studio-controls">
+      <button
+        type="button"
+        class="ctrl-pill ctrl-pill--sound"
+        data-sound-toggle
+        aria-pressed="false"
+        data-label-on={content.nav.soundOn}
+        data-label-off={content.nav.soundOff}
+        aria-label={content.nav.soundOff}
+      >
+        <span class="sound-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span class="ctrl-pill__text-desktop" data-sound-label>{content.nav.soundOff}</span>
+      </button>
+
+      <a
+        class="ctrl-pill"
+        href={content.otherLocalePath}
+        data-locale-switch={content.otherLocale}
+        hreflang={content.otherLocale === 'zh' ? 'zh-CN' : 'en'}
+      >
+        {content.otherLocaleLabel}
+      </a>
+
+      <a
+        class="ctrl-pill ctrl-pill--accent ctrl-pill__text-desktop"
+        href={content.profile.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {content.nav.github} ↗
+      </a>
+
+      <button
+        type="button"
+        class="ctrl-pill mobile-menu-btn"
+        id="mobile-menu-open"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        {content.nav.menu}
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true">
+  <div class="mobile-drawer__top">
+    <span class="mono-label">POPCORNNN.XYZ · {content.profile.locationShort}</span>
+    <button type="button" class="ctrl-pill" id="mobile-menu-close" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.22);">
+      {content.nav.close} ✕
+    </button>
+  </div>
+
+  <ul class="mobile-drawer__links">
+    <li><a href="#stage" data-drawer-link>{content.nav.stage}<span>00</span></a></li>
+    <li><a href="#exhibits" data-drawer-link>{content.nav.exhibits}<span>01</span></a></li>
+    <li><a href="#utilities" data-drawer-link>{content.nav.ledger}<span>02</span></a></li>
+    <li>
+      <a href={content.profile.briefUrl} target="_blank" rel="noopener noreferrer" data-drawer-link>
+        {content.nav.brief}<span>↗</span>
+      </a>
+    </li>
+    <li>
+      <a href={content.profile.githubUrl} target="_blank" rel="noopener noreferrer" data-drawer-link>
+        {content.nav.github}<span>↗</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="mobile-drawer__footer">
+    <span>{content.profile.name} · @{content.profile.handle}</span>
+    <a
+      class="ctrl-pill"
+      href={content.otherLocalePath}
+      data-locale-switch={content.otherLocale}
+      style="background:var(--cobalt);color:#fff;border-color:var(--cobalt);"
+    >
+      {content.otherLocaleLabel}
+    </a>
+  </div>
+</div>
+
+<script>
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+  const drawer = document.getElementById('mobile-drawer');
+
+  const setDrawer = (open: boolean) => {
+    if (!drawer || !openBtn) return;
+    drawer.setAttribute('data-open', open ? 'true' : 'false');
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
+    window.dispatchEvent(new CustomEvent('popcornnn:sfx', { detail: { cue: 'click' } }));
+  };
+
+  openBtn?.addEventListener('click', () => setDrawer(true));
+  closeBtn?.addEventListener('click', () => setDrawer(false));
+  drawer?.querySelectorAll('[data-drawer-link]').forEach((link) => {
+    link.addEventListener('click', () => setDrawer(false));
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer?.getAttribute('data-open') === 'true') {
+      setDrawer(false);
+    }
+  });
+
+  // Preserve current hash when switching EN <-> ZH and remember preference
+  document.querySelectorAll<HTMLAnchorElement>('[data-locale-switch]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const targetLocale = a.getAttribute('data-locale-switch');
+      if (targetLocale) {
+        try {
+          localStorage.setItem('popcornnn:locale', targetLocale);
+        } catch {
+          /* ignore storage restrictions */
+        }
+      }
+      if (window.location.hash) {
+        e.preventDefault();
+        window.location.href = `${a.getAttribute('href')}${window.location.hash}`;
+      }
+    });
+  });
+</script>
