@@ -1,13 +1,14 @@
 /**
- * WordTail — Authentic Apple MacBook Pro Draco GLB Specimen (Plate 06)
- * - Loads real industrial-design `/models/macbook-pro.glb` via GLTFLoader + shared DRACOLoader
- * - Tuned Space Silver anodized aluminum PBR materials under neutral RoomEnvironment softbox IBL
- *   matching the studio fidelity of Plate 02 (iPhone 17 Pro) & Plate 03 (AirPods Max)
- * - Live 1280×800 Retina LCD CanvasTexture (`toneMapped: false`) mounted flush inside the GLB's
- *   display bezel (zero washout, zero flip, dirty-flagged redraw only on text/caret change)
- * - 64 individual chamfered 3D keycaps with crisp 1024×1024 etched MacBook legend atlas &
- *   independent per-key spring-damper physics (`y'' = -k*(y-target) - c*v`) seated directly
- *   inside the real GLB keyboard pocket, plus subtle WordTail OLED Touch Bar strip
+ * WordTail — Modern Apple Silicon MacBook Pro 16" (M3, 2024) Draco GLB Specimen (Plate 06)
+ * - Model: "macbook pro M3 16 inch 2024" by jackbaeten (CC-BY-4.0, Sketchfab), Draco GLB (613 KB)
+ * - Modern flat CNC Silver Aluminum unibody slab, NO Touch Bar, black anodized keyboard well,
+ *   laser-drilled speaker grilles, massive Force Touch trackpad, and 16" Liquid Retina XDR notch display
+ * - Live 1280×800 Retina LCD CanvasTexture (`toneMapped: false`) mapped directly onto the GLB screen
+ *   mesh (`Object_123` / `sfCQkHOWyrsLmor`) with modern macOS camera-notch menu bar framing
+ * - Static GLB keycaps (`Object_58` / `WnHKXHhScfUbJQi`) hidden cleanly and replaced with 78 individual
+ *   3D chamfered MacBook Pro keycaps (full-height Esc + F1–F12 + Touch ID top row + 64 ANSI keys)
+ *   seated flush inside the black anodized well with crisp 2048×1024 etched legends & independent
+ *   per-key spring-damper physics (`y'' = -k*(y-target) - c*v`)
  * - Dual input: raycast pointer click on ANY 3D keycap + real physical keyboard keydown/keyup
  * - Tab commits ghost completion with left-to-right 3D keycap wave ripple & 1.5s bilingual cycle
  * - Subtle synthesized Web Audio aluminum scissor/thock click (±8% jitter, silent until interaction)
@@ -28,7 +29,7 @@ import {
 } from './webgl-slot-manager';
 
 /* -------------------------------------------------------------------------- */
-/*  64-Key ANSI MacBook Layout Definition (exact 15.0u per row, 64 keys)      */
+/*  78-Key Modern Apple Silicon MacBook Pro 6-Row ANSI Layout (15.0u / row)   */
 /* -------------------------------------------------------------------------- */
 
 interface KeyDef {
@@ -39,12 +40,40 @@ interface KeyDef {
   shiftChar?: string;
   width: number; // in ANSI key units (each row sums to 15.0u)
   row: number;
-  kind: 'char' | 'tab' | 'backspace' | 'enter' | 'space' | 'caps' | 'shift' | 'mod' | 'arrow';
+  kind:
+    | 'fnkey'
+    | 'touchid'
+    | 'char'
+    | 'tab'
+    | 'backspace'
+    | 'enter'
+    | 'space'
+    | 'caps'
+    | 'shift'
+    | 'mod'
+    | 'arrow';
   align?: 'center' | 'left' | 'right';
 }
 
 const KEY_ROWS: readonly (readonly Omit<KeyDef, 'row'>[])[] = [
-  // Row 0: 14 keys = 15.0u
+  // Row 0: Full-height physical Function Row (NO Touch Bar! 14 keys = 15.0u)
+  [
+    { code: 'Escape', label: 'esc', width: 1.5, kind: 'fnkey', align: 'left' },
+    { code: 'F1', label: 'F1', width: 1.0, kind: 'fnkey' },
+    { code: 'F2', label: 'F2', width: 1.0, kind: 'fnkey' },
+    { code: 'F3', label: 'F3', width: 1.0, kind: 'fnkey' },
+    { code: 'F4', label: 'F4', width: 1.0, kind: 'fnkey' },
+    { code: 'F5', label: 'F5', width: 1.0, kind: 'fnkey' },
+    { code: 'F6', label: 'F6', width: 1.0, kind: 'fnkey' },
+    { code: 'F7', label: 'F7', width: 1.0, kind: 'fnkey' },
+    { code: 'F8', label: 'F8', width: 1.0, kind: 'fnkey' },
+    { code: 'F9', label: 'F9', width: 1.0, kind: 'fnkey' },
+    { code: 'F10', label: 'F10', width: 1.0, kind: 'fnkey' },
+    { code: 'F11', label: 'F11', width: 1.0, kind: 'fnkey' },
+    { code: 'F12', label: 'F12', width: 1.0, kind: 'fnkey' },
+    { code: 'TouchID', label: '○', width: 1.5, kind: 'touchid' },
+  ],
+  // Row 1: Number row (14 keys = 15.0u)
   [
     { code: 'Backquote', label: '`', shiftLabel: '~', char: '`', shiftChar: '~', width: 1, kind: 'char' },
     { code: 'Digit1', label: '1', shiftLabel: '!', char: '1', shiftChar: '!', width: 1, kind: 'char' },
@@ -61,7 +90,7 @@ const KEY_ROWS: readonly (readonly Omit<KeyDef, 'row'>[])[] = [
     { code: 'Equal', label: '=', shiftLabel: '+', char: '=', shiftChar: '+', width: 1, kind: 'char' },
     { code: 'Backspace', label: '⌫', width: 2.0, kind: 'backspace', align: 'right' },
   ],
-  // Row 1: 14 keys = 15.0u
+  // Row 2: QWERTY row (14 keys = 15.0u)
   [
     { code: 'Tab', label: 'Tab ⇥', width: 1.5, kind: 'tab', align: 'left' },
     { code: 'KeyQ', label: 'Q', char: 'q', shiftChar: 'Q', width: 1, kind: 'char' },
@@ -78,7 +107,7 @@ const KEY_ROWS: readonly (readonly Omit<KeyDef, 'row'>[])[] = [
     { code: 'BracketRight', label: ']', shiftLabel: '}', char: ']', shiftChar: '}', width: 1, kind: 'char' },
     { code: 'Backslash', label: '\\', shiftLabel: '|', char: '\\', shiftChar: '|', width: 1.5, kind: 'char' },
   ],
-  // Row 2: 13 keys = 15.0u
+  // Row 3: ASDF row (13 keys = 15.0u)
   [
     { code: 'CapsLock', label: 'Caps', width: 1.75, kind: 'caps', align: 'left' },
     { code: 'KeyA', label: 'A', char: 'a', shiftChar: 'A', width: 1, kind: 'char' },
@@ -94,7 +123,7 @@ const KEY_ROWS: readonly (readonly Omit<KeyDef, 'row'>[])[] = [
     { code: 'Quote', label: "'", shiftLabel: '"', char: "'", shiftChar: '"', width: 1, kind: 'char' },
     { code: 'Enter', label: 'return ↵', width: 2.25, kind: 'enter', align: 'right' },
   ],
-  // Row 3: 12 keys = 15.0u
+  // Row 4: ZXCV row (12 keys = 15.0u)
   [
     { code: 'ShiftLeft', label: '⇧', width: 2.25, kind: 'shift', align: 'left' },
     { code: 'KeyZ', label: 'Z', char: 'z', shiftChar: 'Z', width: 1, kind: 'char' },
@@ -109,7 +138,7 @@ const KEY_ROWS: readonly (readonly Omit<KeyDef, 'row'>[])[] = [
     { code: 'Slash', label: '/', shiftLabel: '?', char: '/', shiftChar: '?', width: 1, kind: 'char' },
     { code: 'ShiftRight', label: '⇧', width: 2.75, kind: 'shift', align: 'right' },
   ],
-  // Row 4: 11 keys = 15.0u
+  // Row 5: Bottom modifier + arrow row (11 keys = 15.0u)
   [
     { code: 'Fn', label: 'fn', width: 1.0, kind: 'mod', align: 'left' },
     { code: 'ControlLeft', label: '⌃', width: 1.0, kind: 'mod' },
@@ -137,7 +166,7 @@ ALL_KEYS.forEach((k, idx) => {
   if (k.char) CHAR_TO_KEY_INDEX.set(k.char.toLowerCase(), idx);
   if (k.shiftChar) CHAR_TO_KEY_INDEX.set(k.shiftChar.toLowerCase(), idx);
 });
-CHAR_TO_KEY_INDEX.set(' ', CODE_TO_KEY_INDEX.get('Space') ?? 57);
+CHAR_TO_KEY_INDEX.set(' ', CODE_TO_KEY_INDEX.get('Space') ?? 71);
 
 /* -------------------------------------------------------------------------- */
 /*  Subtle Synthesized Web Audio Aluminum Scissor / Thock Click               */
@@ -227,7 +256,7 @@ class TactileKeyAudio {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Studio Contact Shadow, Touch Bar OLED & 64-Key Legend Atlas               */
+/*  Studio Contact Shadow & 78-Key Laser-Etched Legend Atlas (16×8, 2048×1024)*/
 /* -------------------------------------------------------------------------- */
 
 function createMacBookContactShadow(): THREE.CanvasTexture {
@@ -239,7 +268,6 @@ function createMacBookContactShadow(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, w, h);
 
-  // Off-canvas shadowBlur casting (100% browser-universal, zero Safari ctx.filter quirks)
   const drawSoftRect = (
     x: number,
     y: number,
@@ -261,87 +289,32 @@ function createMacBookContactShadow(): THREE.CanvasTexture {
     ctx.restore();
   };
 
-  drawSoftRect(76, 102, w - 152, h - 196, 36, 48, 'rgba(10, 10, 12, 0.16)');
-  drawSoftRect(100, 126, w - 200, h - 244, 24, 16, 'rgba(10, 10, 12, 0.24)');
+  drawSoftRect(72, 98, w - 144, h - 190, 36, 48, 'rgba(10, 10, 12, 0.16)');
+  drawSoftRect(98, 124, w - 196, h - 240, 24, 16, 'rgba(10, 10, 12, 0.25)');
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;
   return tex;
 }
 
-function createTouchBarTexture(): THREE.CanvasTexture {
-  const w = 1024;
-  const h = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-
-  ctx.fillStyle = '#0b0c0e';
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle left Esc pill
-  ctx.fillStyle = '#23252a';
-  ctx.beginPath();
-  ctx.roundRect(14, 12, 74, 40, 10);
-  ctx.fill();
-  ctx.fillStyle = '#d4d7de';
-  ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center';
-  ctx.fillText('esc', 51, 33);
-
-  // Center WordTail subtle OLED suggestion chips
-  const chips = [
-    { x: 180, w: 196, label: 'WordTail · 3 ms', accent: true },
-    { x: 392, w: 210, label: 'Tab ⇥ Complete', accent: false },
-    { x: 618, w: 170, label: 'Zero LLM', accent: false },
-  ];
-  for (const c of chips) {
-    ctx.fillStyle = c.accent ? 'rgba(255, 68, 0, 0.22)' : '#1c1e22';
-    ctx.beginPath();
-    ctx.roundRect(c.x, 12, c.w, 40, 10);
-    ctx.fill();
-    if (c.accent) {
-      ctx.strokeStyle = 'rgba(255, 68, 0, 0.65)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-    ctx.fillStyle = c.accent ? '#ff6a33' : '#cfd3db';
-    ctx.font = '600 18px "JetBrains Mono Variable", ui-monospace, Menlo, monospace';
-    ctx.fillText(c.label, c.x + c.w * 0.5, 33);
-  }
-
-  // Right system brightness/volume ticks
-  ctx.fillStyle = '#6f7480';
-  for (let i = 0; i < 4; i++) {
-    ctx.beginPath();
-    ctx.arc(870 + i * 36, 32, 6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
+const ATLAS_COLS = 16;
+const ATLAS_ROWS = 8;
 
 /**
- * Generates a crisp 8×8 (64-cell) 1024×1024 etched keycap legend texture atlas.
- * Wide keys pre-scale X by 1 / aspectCap so legends stay razor-sharp with zero horizontal distortion.
+ * Generates a crisp 16×8 power-of-two (2048×1024, 128px square cells) etched legend atlas for all
+ * 78 keys (including full-height Esc, F1–F12, and concave Touch ID sensor ring).
  */
 function createKeycapLegendAtlas(): THREE.CanvasTexture {
-  const size = 1024;
-  const cell = size / 8; // 128px per keycap cell
+  const cell = 128;
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = ATLAS_COLS * cell; // 2048
+  canvas.height = ATLAS_ROWS * cell; // 1024
   const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, size, size);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   ALL_KEYS.forEach((key, index) => {
-    const col = index % 8;
-    const row = Math.floor(index / 8);
+    const col = index % ATLAS_COLS;
+    const row = Math.floor(index / ATLAS_COLS);
     const ox = col * cell;
     const oy = row * cell;
 
@@ -361,7 +334,29 @@ function createKeycapLegendAtlas(): THREE.CanvasTexture {
     ctx.scale(1 / aspectCap, 1);
     ctx.textBaseline = 'middle';
 
-    if (key.kind === 'tab') {
+    if (key.kind === 'touchid') {
+      // Iconic MacBook Pro circular concave Touch ID sensor ring
+      ctx.strokeStyle = 'rgba(215, 220, 228, 0.52)';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(14, 15, 18, 0.72)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 31, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (key.kind === 'fnkey') {
+      ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
+      ctx.fillStyle = 'rgba(232, 235, 240, 0.84)';
+      if (key.align === 'left') {
+        ctx.textAlign = 'left';
+        ctx.fillText(key.label, -cell * 0.42 * aspectCap + 10, 4);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText(key.label, 0, 4);
+      }
+    } else if (key.kind === 'tab') {
       ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(244, 245, 248, 0.94)';
@@ -429,7 +424,7 @@ function createKeycapLegendAtlas(): THREE.CanvasTexture {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Live 1280×800 macOS Writing Window LCD Screen Renderer (Dirty-Flag Only)  */
+/*  Live 1280×800 macOS Writing Window LCD Screen Renderer (Notch-Framed!)    */
 /* -------------------------------------------------------------------------- */
 
 interface LcdScreenState {
@@ -472,30 +467,31 @@ function drawMacBookLcdScreen(ctx: CanvasRenderingContext2D, state: LcdScreenSta
   ctx.lineWidth = 1;
   for (let x = 64; x < W; x += 64) {
     ctx.beginPath();
-    ctx.moveTo(x, 42);
+    ctx.moveTo(x, 44);
     ctx.lineTo(x, H);
     ctx.stroke();
   }
-  for (let y = 104; y < H; y += 64) {
+  for (let y = 108; y < H; y += 64) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(W, y);
     ctx.stroke();
   }
 
-  // 2) Authentic macOS Menu Bar
+  // 2) Modern Apple Silicon macOS Menu Bar + Centered Camera Notch
+  const barH = 44;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-  ctx.fillRect(0, 0, W, 42);
+  ctx.fillRect(0, 0, W, barH);
   ctx.fillStyle = 'rgba(10, 10, 10, 0.09)';
-  ctx.fillRect(0, 41, W, 1);
+  ctx.fillRect(0, barH - 1, W, 1);
 
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#0a0a0a';
   ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
-  ctx.fillText('', 26, 21);
+  ctx.fillText('', 26, barH * 0.5);
 
   ctx.font = '600 17px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
-  ctx.fillText('WordTail', 60, 21);
+  ctx.fillText('WordTail', 60, barH * 0.5);
 
   ctx.fillStyle = '#525252';
   ctx.font = '400 16px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
@@ -503,26 +499,45 @@ function drawMacBookLcdScreen(ctx: CanvasRenderingContext2D, state: LcdScreenSta
     state.locale === 'zh' ? ['文件', '编辑', '补全', '词典'] : ['File', 'Edit', 'Complete', 'Dictionary'];
   let mx = 156;
   for (const m of menus) {
-    ctx.fillText(m, mx, 21);
-    mx += ctx.measureText(m).width + 26;
+    ctx.fillText(m, mx, barH * 0.5);
+    mx += ctx.measureText(m).width + 24;
   }
+
+  // Iconic Apple Silicon MacBook Pro Display Notch centered cleanly in the menu bar
+  const notchW = 190;
+  const notchH = 44;
+  const notchX = (W - notchW) * 0.5;
+  ctx.fillStyle = '#090a0c';
+  ctx.beginPath();
+  ctx.roundRect(notchX, 0, notchW, notchH, [0, 0, 13, 13]);
+  ctx.fill();
+
+  // Subtle 1080p FaceTime camera lens glint inside notch
+  ctx.fillStyle = '#151c26';
+  ctx.beginPath();
+  ctx.arc(W * 0.5, 22, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2f4562';
+  ctx.beginPath();
+  ctx.arc(W * 0.5 - 1.5, 20.5, 2, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#0a0a0a';
   ctx.font = '500 15px "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(state.capsLock ? 'CAPS · 09:41' : '09:41', W - 26, 21);
+  ctx.fillText(state.capsLock ? 'CAPS · 09:41' : '09:41', W - 26, barH * 0.5);
 
   ctx.fillStyle = '#ff4400';
   ctx.beginPath();
-  ctx.arc(W - (state.capsLock ? 154 : 96), 21, 5, 0, Math.PI * 2);
+  ctx.arc(W - (state.capsLock ? 154 : 96), barH * 0.5, 5, 0, Math.PI * 2);
   ctx.fill();
   ctx.textAlign = 'left';
 
   // 3) Minimalist macOS Writing Window
   const winX = 64;
-  const winY = 72;
+  const winY = 74;
   const winW = W - 128;
-  const winH = H - 112;
+  const winH = H - 114;
 
   ctx.save();
   ctx.shadowColor = 'rgba(10, 10, 12, 0.14)';
@@ -745,60 +760,69 @@ function drawMacBookLcdScreen(ctx: CanvasRenderingContext2D, state: LcdScreenSta
 }
 
 /* -------------------------------------------------------------------------- */
-/*  GLB Material Tuning (Authentic Space Silver MacBook Pro Studio Finish)    */
+/*  GLB Material Tuning (MacBook Pro M3 16" Space Silver Studio Finish)       */
 /* -------------------------------------------------------------------------- */
 
-function tuneMacBookMaterials(root: THREE.Object3D): void {
+const SILVER_UNIBODY_MATS = new Set(['lmwqsejxpsebdlk', 'crqixvlpahjzhjc', 'lpqxzqhagceszdu']);
+const TRACKPAD_MATS = new Set(['iydjfxmhelnmtbd', 'yywbgwvcyzvooaa']);
+const KEYBOARD_WELL_MATS = new Set(['ejobpwhgfzvfaoz']);
+const STATIC_KEYCAPS_MATS = new Set(['wnhkxhhscfubjqi']);
+const SCREEN_MATS = new Set(['sfcqkhowyrslmor']);
+
+function configureMacBookM3Scene(root: THREE.Object3D, lcdMat: THREE.MeshBasicMaterial): void {
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
+
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const firstMatName = (mats[0]?.name || '').toLowerCase();
+
+    // 1) Hide the static untextured keycaps mesh (`Object_58` / `WnHKXHhScfUbJQi`)
+    //    so our 78 interactive spring-physics keycaps seat cleanly with zero z-fighting!
+    if (mesh.name === 'Object_58' || STATIC_KEYCAPS_MATS.has(firstMatName)) {
+      mesh.visible = false;
+      return;
+    }
+
+    // 2) Bind our live high-contrast Retina LCD CanvasTexture (`toneMapped: false`)
+    //    directly onto the real M3 16" display mesh (`Object_123` / `sfCQkHOWyrsLmor`)
+    if (mesh.name === 'Object_123' || SCREEN_MATS.has(firstMatName)) {
+      mesh.material = lcdMat;
+      return;
+    }
+
+    // 3) Tune Space Silver CNC aluminum, Force Touch trackpad & black anodized keyboard well
     for (const mat of mats) {
       const std = mat as THREE.MeshStandardMaterial;
       if (!std || !std.isMeshStandardMaterial) continue;
       const name = (std.name || '').toLowerCase();
 
-      if (name.includes('alumin')) {
-        // Luminous Space Silver CNC-machined anodized aluminum
+      if (SILVER_UNIBODY_MATS.has(name)) {
         std.color.setHex(0xd6dae0);
         std.metalness = 0.9;
         std.roughness = 0.27;
-        std.envMapIntensity = 1.18;
+        std.envMapIntensity = 1.15;
         std.needsUpdate = true;
-      } else if (name.includes('trackpad')) {
-        // Precision Force Touch anodized glass trackpad
-        std.color.setHex(0xc6ccd4);
-        std.metalness = 0.78;
-        std.roughness = 0.21;
-        std.envMapIntensity = 1.12;
+      } else if (TRACKPAD_MATS.has(name)) {
+        std.color.setHex(0xc8ced6);
+        std.metalness = 0.76;
+        std.roughness = 0.2;
+        std.envMapIntensity = 1.1;
         std.needsUpdate = true;
-      } else if (name.includes('screen')) {
-        // Glossy deep-black backdrop behind our flush Retina LCD plane
-        std.color.setHex(0x07080a);
-        std.metalness = 0.05;
-        std.roughness = 0.1;
-        std.envMapIntensity = 0.6;
-        std.needsUpdate = true;
-      } else if (name.includes('matte')) {
-        // Thin glossy black glass display bezel & hinge recess
+      } else if (KEYBOARD_WELL_MATS.has(name)) {
+        // Iconic M-series deep black anodized recessed keyboard well
         std.color.setHex(0x0c0d10);
-        std.metalness = 0.12;
-        std.roughness = 0.16;
+        std.metalness = 0.24;
+        std.roughness = 0.65;
+        std.envMapIntensity = 0.75;
+        std.needsUpdate = true;
+      } else if (name === 'ndsmuudkliqgfdu') {
+        std.metalness = 0.68;
+        std.roughness = 0.36;
+        std.envMapIntensity = 1.05;
+        std.needsUpdate = true;
+      } else {
         std.envMapIntensity = 0.95;
-        std.needsUpdate = true;
-      } else if (name.includes('key')) {
-        // Dark scissor-switch recessed keyboard pocket backing
-        std.color.setHex(0x111215);
-        std.metalness = 0.12;
-        std.roughness = 0.58;
-        std.envMapIntensity = 0.65;
-        std.needsUpdate = true;
-      } else if (name.includes('touchbar')) {
-        // Glossy OLED Touch Bar glass strip
-        std.color.setHex(0x0b0c0f);
-        std.metalness = 0.08;
-        std.roughness = 0.1;
-        std.envMapIntensity = 0.9;
         std.needsUpdate = true;
       }
     }
@@ -881,7 +905,6 @@ export function initWordTailMacBook3D(): void {
 
   const audio = new TactileKeyAudio();
 
-  // Active mounted scene hooks (rebound on mount, cleared on unmount)
   let mountedActions: {
     triggerKey: (idx: number, options?: { hold?: boolean; volume?: number; fromWave?: boolean }) => void;
     releaseKey: (idx: number) => void;
@@ -936,7 +959,7 @@ export function initWordTailMacBook3D(): void {
     cancelNextPhraseTimer();
     clearRippleTimers();
 
-    const tabIdx = CODE_TO_KEY_INDEX.get('Tab') ?? 14;
+    const tabIdx = CODE_TO_KEY_INDEX.get('Tab') ?? 28;
     if (playAudio) audio.playClick({ wide: true, volume: 0.95 });
     mountedActions?.triggerKey(tabIdx, { volume: 0 });
 
@@ -1025,7 +1048,22 @@ export function initWordTailMacBook3D(): void {
       return;
     }
 
-    if (def.kind === 'shift' || def.kind === 'mod' || def.kind === 'arrow') {
+    if (def.kind === 'fnkey' && def.code === 'Escape') {
+      // Pressing Esc cleanly dismisses ghost suggestion (authentic WordTail behavior!)
+      if (ghostText) {
+        ghostText = '';
+        mountedActions?.markScreenDirty();
+      }
+      return;
+    }
+
+    if (
+      def.kind === 'fnkey' ||
+      def.kind === 'touchid' ||
+      def.kind === 'shift' ||
+      def.kind === 'mod' ||
+      def.kind === 'arrow'
+    ) {
       return;
     }
 
@@ -1153,6 +1191,7 @@ export function initWordTailMacBook3D(): void {
         e.key === ' ' ||
         e.key === 'Backspace' ||
         e.key === 'Enter' ||
+        e.key === 'Escape' ||
         e.key.startsWith('Arrow')
       ) {
         e.preventDefault();
@@ -1214,11 +1253,11 @@ export function initWordTailMacBook3D(): void {
     const camera = new THREE.PerspectiveCamera(30, 1.31, 0.1, 40);
     const updateCameraProjection = (aspect: number): void => {
       const safeAspect = Math.max(0.58, aspect);
-      const baseDist = 6.95;
+      const baseDist = 7.85;
       const dist = safeAspect < 1.24 ? baseDist * (1.24 / safeAspect) : baseDist;
       const elev = 0.41; // ~23.5° elevated 3/4 studio angle
       camera.position.set(0, dist * Math.sin(elev), dist * Math.cos(elev));
-      camera.lookAt(0, 0.08, 0);
+      camera.lookAt(0, 0.02, 0);
       camera.aspect = safeAspect;
       camera.updateProjectionMatrix();
     };
@@ -1237,24 +1276,24 @@ export function initWordTailMacBook3D(): void {
     rearRimLight.position.set(-2.4, 4.2, -5.2);
     scene.add(rearRimLight);
 
-    // Root Orbit Pivot
+    // Root Orbit Pivot (lifted slightly so front aluminum corner & floor shadow clear bottom chrome)
     const pivot = new THREE.Group();
-    pivot.position.set(0, 0.1, 0);
+    pivot.position.set(0, 0.14, 0);
     scene.add(pivot);
 
-    // Baked Soft Studio Floor Contact Shadow (positioned dynamically once GLB loads)
+    // Baked Soft Studio Floor Contact Shadow (seated beneath GLB base once loaded)
     const shadowTex = createMacBookContactShadow();
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
       depthWrite: false,
     });
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.15, 3.15), shadowMat);
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.25, 3.2), shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.set(0, -0.92, 0.08);
     pivot.add(shadowPlane);
 
-    // Live 1280×800 Retina LCD CanvasTexture (updated ONLY when dirty, toneMapped: false!)
+    // Live 1280×800 Retina LCD CanvasTexture (`toneMapped: false`, dirty-flagged redraw only!)
     const lcdCanvas = document.createElement('canvas');
     lcdCanvas.width = 1280;
     lcdCanvas.height = 800;
@@ -1270,14 +1309,8 @@ export function initWordTailMacBook3D(): void {
       toneMapped: false,
     });
 
-    const touchBarTex = createTouchBarTexture();
-    const touchBarMat = new THREE.MeshBasicMaterial({
-      map: touchBarTex,
-      toneMapped: false,
-    });
-
     const keycapRestMat = new THREE.MeshStandardMaterial({
-      color: 0x1a1b1f,
+      color: 0x191a1e,
       metalness: 0.14,
       roughness: 0.42,
       envMapIntensity: 0.85,
@@ -1307,35 +1340,36 @@ export function initWordTailMacBook3D(): void {
       lcdTexture.needsUpdate = true;
     };
 
-    // Per-key runtime arrays (populated once GLB mounts)
+    // Per-key runtime arrays (populated once M3 GLB mounts)
     const keys: KeyCapRuntime[] = [];
     const keyHitMeshes: THREE.Mesh[] = [];
     let sortedAlphaKeys: number[] = [];
-    const tabKeyIdx = CODE_TO_KEY_INDEX.get('Tab') ?? 14;
+    const tabKeyIdx = CODE_TO_KEY_INDEX.get('Tab') ?? 28;
 
-    // Spring-damper physical constants in GLB local keyboard scale (~8.81u wide laptop)
-    const KEY_TRAVEL = 0.058;
+    // Spring-damper physical constants in M3 GLB cm coordinates (~35.48cm wide chassis)
+    const KEY_TRAVEL = 0.14; // ~1.4mm physical travel in cm units
     const SPRING_K = 540;
     const SPRING_C = 28;
 
-    const buildInteractiveKeyboardOverlay = (parent: THREE.Object3D): void => {
-      // Exact millimeter pocket of `keyboard` (Cube.001) inside macbook-pro.glb:
-      // X: [-3.445, +3.448] (W=6.893), Z: [+1.384, +3.662] (D=2.278), top Y=+0.039
-      const innerW = 6.84;
-      const innerD = 2.24;
-      const centerZ = 2.523;
-      const unitW = innerW / 15.0; // 0.456
-      const rowStepZ = innerD / 5.0; // 0.448
-      const keyGap = 0.055;
-      const keyH = 0.052;
-      const keyRestY = 0.036; // Top sits at +0.062, flush with sculpted MacBook Pro keycap deck
+    const buildInteractiveKeyboardM3 = (parent: THREE.Object3D): void => {
+      // Exact millimeter pocket of hidden `Object_58` inside macbook-pro.glb (cm space):
+      // X: [-13.621, +13.615] (W=27.236), Z: [-9.610, +1.228] (D=10.838, center -4.191),
+      // black anodized well floor Y=+0.245..+0.339, original keycap top Y=+0.349
+      const innerW = 27.18;
+      const innerD = 10.78;
+      const centerZ = -4.19;
+      const unitW = innerW / 15.0; // ~1.812 cm
+      const rowStepZ = innerD / 6.0; // ~1.797 cm (6 full-height rows!)
+      const keyGap = 0.22;
+      const keyH = 0.17;
+      const keyRestY = 0.345; // Top sits at +0.43cm, proud of well floor (+0.339) by ~0.9mm
 
       const geoCache = new Map<string, RoundedBoxGeometry>();
       const getKeyGeo = (w: number, d: number): RoundedBoxGeometry => {
-        const cacheKey = `${w.toFixed(4)}x${d.toFixed(4)}`;
+        const cacheKey = `${w.toFixed(3)}x${d.toFixed(3)}`;
         let geo = geoCache.get(cacheKey);
         if (!geo) {
-          geo = new RoundedBoxGeometry(w, keyH, d, 2, 0.018);
+          geo = new RoundedBoxGeometry(w, keyH, d, 2, 0.055);
           geoCache.set(cacheKey, geo);
         }
         return geo;
@@ -1344,8 +1378,10 @@ export function initWordTailMacBook3D(): void {
       const keyGroupRoot = new THREE.Group();
       parent.add(keyGroupRoot);
 
-      const atlasCell = 1 / 8;
-      const uvPad = 0.004;
+      const cellU = 1 / ATLAS_COLS;
+      const cellV = 1 / ATLAS_ROWS;
+      const uvPadU = 0.002;
+      const uvPadV = 0.004;
 
       let flatIdx = 0;
       KEY_ROWS.forEach((rowDefs, rowIdx) => {
@@ -1374,12 +1410,12 @@ export function initWordTailMacBook3D(): void {
             const quadW = Math.min(keyW * 0.9, quadH * aspectCap);
 
             const lGeo = new THREE.PlaneGeometry(quadW, quadH);
-            const col = flatIdx % 8;
-            const row = Math.floor(flatIdx / 8);
-            const u0 = col * atlasCell + uvPad;
-            const u1 = (col + 1) * atlasCell - uvPad;
-            const v1 = 1 - row * atlasCell - uvPad;
-            const v0 = 1 - (row + 1) * atlasCell + uvPad;
+            const col = flatIdx % ATLAS_COLS;
+            const row = Math.floor(flatIdx / ATLAS_COLS);
+            const u0 = col * cellU + uvPadU;
+            const u1 = (col + 1) * cellU - uvPadU;
+            const v1 = 1 - row * cellV - uvPadV;
+            const v0 = 1 - (row + 1) * cellV + uvPadV;
 
             const uvAttr = lGeo.attributes.uv as THREE.BufferAttribute;
             uvAttr.setXY(0, u0, v1);
@@ -1390,7 +1426,7 @@ export function initWordTailMacBook3D(): void {
 
             const legendMesh = new THREE.Mesh(lGeo, legendMat);
             legendMesh.rotation.x = -Math.PI / 2;
-            legendMesh.position.y = keyH * 0.5 + 0.0025;
+            legendMesh.position.y = keyH * 0.5 + 0.008;
             kGroup.add(legendMesh);
           }
 
@@ -1448,7 +1484,7 @@ export function initWordTailMacBook3D(): void {
       const k = keys[idx];
       if (!k) return;
       k.targetY = -KEY_TRAVEL;
-      k.vy -= options?.fromWave ? 0.95 : 1.25;
+      k.vy -= options?.fromWave ? 2.4 : 3.2;
       k.glow = options?.fromWave ? 0.88 : 1.0;
       if (options?.hold) {
         k.physicallyHeld = true;
@@ -1487,7 +1523,6 @@ export function initWordTailMacBook3D(): void {
     let didDrag = false;
 
     const stepPhysics = (dt: number, now: number): void => {
-      // Smooth 360° flick inertia when released
       if (!didDrag) {
         if (Math.abs(velYaw) > 0.0003 || Math.abs(velPitch) > 0.0003) {
           targetYaw += velYaw;
@@ -1501,10 +1536,8 @@ export function initWordTailMacBook3D(): void {
       yaw += (targetYaw - yaw) * lerpAlpha;
       pitch += (targetPitch - pitch) * lerpAlpha;
 
-      // Gentle breathing vermilion cue on Tab key when ghost text is waiting
       const tabPulse = ghostText ? 0.16 + Math.sin(now * 0.0042) * 0.09 : 0;
 
-      // Sub-step per-key spring-damper twice for unconditional stability
       const subDt = dt * 0.5;
       for (let i = 0; i < keys.length; i++) {
         const k = keys[i];
@@ -1517,7 +1550,7 @@ export function initWordTailMacBook3D(): void {
         }
 
         const isMoving =
-          Math.abs(k.y - k.targetY) > 0.0002 || Math.abs(k.vy) > 0.0012;
+          Math.abs(k.y - k.targetY) > 0.0005 || Math.abs(k.vy) > 0.003;
         if (isMoving) {
           for (let s = 0; s < 2; s++) {
             const acc = -SPRING_K * (k.y - k.targetY) - SPRING_C * k.vy;
@@ -1592,7 +1625,7 @@ export function initWordTailMacBook3D(): void {
       rafId = window.requestAnimationFrame(animate);
     };
 
-    // Load the authentic Apple MacBook Pro Draco GLB!
+    // Load the modern Apple Silicon MacBook Pro 16" (M3, 2024) Draco GLB (NO Touch Bar!)
     const loader = new GLTFLoader();
     loader.setDRACOLoader(getSharedDracoLoader());
     loader.load(
@@ -1604,57 +1637,23 @@ export function initWordTailMacBook3D(): void {
         }
 
         const root = gltf.scene;
-        tuneMacBookMaterials(root);
+        configureMacBookM3Scene(root, lcdMat);
+        buildInteractiveKeyboardM3(root);
 
-        // Open the real MacBook Pro hinge to an ergonomic ~107° studio display angle
-        const screenFlip = root.getObjectByName('screenflip');
-        if (screenFlip) {
-          screenFlip.rotation.set(-0.3, 0, 0);
-        }
-
-        // Mount our crisp toneMapped:false Retina LCD plane flush inside the real GLB screen bezel!
-        // Verified exact screen.001 bounds in `screen` (Cube.008) local space:
-        // X: [-4.154, +4.154] (8.309), Z: [-2.779, +2.602] (5.381, center -0.0882), surface Y = +0.05
-        const screenNode = root.getObjectByName('screen');
-        const lcdMesh = new THREE.Mesh(new THREE.PlaneGeometry(8.3, 5.37), lcdMat);
-        lcdMesh.rotation.x = -Math.PI / 2;
-        lcdMesh.position.set(0, 0.052, -0.0882);
-        if (screenNode) {
-          screenNode.add(lcdMesh);
-        } else if (screenFlip) {
-          lcdMesh.rotation.x = 0;
-          lcdMesh.position.set(0, 3.05, -0.075);
-          screenFlip.add(lcdMesh);
-        }
-
-        // Recess the untextured raw GLB keyboard slightly so it acts as the dark scissor well floor
-        // directly beneath our 64 crisp etched spring-physics keycaps!
-        const rawKeyboard = root.getObjectByName('keyboard');
-        if (rawKeyboard) {
-          rawKeyboard.position.y -= 0.028;
-        }
-        buildInteractiveKeyboardOverlay(root);
-
-        // Subtle OLED WordTail Touch Bar overlay aligned flush on top of `touchbar` (z=1.201)
-        const tbOverlay = new THREE.Mesh(new THREE.PlaneGeometry(6.82, 0.25), touchBarMat);
-        tbOverlay.rotation.x = -Math.PI / 2;
-        tbOverlay.position.set(0, 0.036, 1.201);
-        root.add(tbOverlay);
-
-        // Normalize real MacBook Pro GLB to crisp studio scale & center inside pivot
+        // Normalize real 16" M3 MacBook Pro GLB to crisp studio scale & center inside pivot
         root.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(root);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
-        const targetWidth = 3.16;
+        const targetWidth = 3.04;
         const scale = targetWidth / (size.x || 1);
 
         root.scale.setScalar(scale);
         root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
 
-        // Seat soft studio floor contact shadow cleanly beneath the MacBook Pro base
+        // Seat soft studio floor contact shadow cleanly beneath the flat unibody base
         const baseBottomY = (box.min.y - center.y) * scale;
-        shadowPlane.position.set(0, baseBottomY - 0.025, 0.14);
+        shadowPlane.position.set(0, baseBottomY - 0.025, 0.22);
 
         pivot.add(root);
         screenDirty = true;
@@ -1875,8 +1874,6 @@ export function initWordTailMacBook3D(): void {
         legendAtlas.dispose();
         lcdMat.dispose();
         lcdTexture.dispose();
-        touchBarMat.dispose();
-        touchBarTex.dispose();
         shadowTex.dispose();
         scene.environment = null;
         envTex.dispose();
