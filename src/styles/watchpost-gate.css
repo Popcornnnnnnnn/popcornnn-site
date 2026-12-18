@@ -1,0 +1,904 @@
+/* ==========================================================================
+   PLATE 08 · WATCHPOST — Frosted Glass Quiet Gate + Tactile Sliding Bolt
+   Swiss architectural light-studio material palette
+   ========================================================================== */
+
+.plate-watchpost-gate {
+  display: flex;
+  flex-direction: column;
+  height: var(--plate-h);
+  background: var(--plate);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+  --wp-open: 0;
+}
+
+/* ---------------- Top 10-Channel Status Strip + Scenario Switcher ---------------- */
+.wpg-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.8rem 1.1rem 0.72rem;
+  border-bottom: 1px solid var(--hairline);
+  background: linear-gradient(180deg, #fcfcfa 0%, #f7f6f2 100%);
+}
+
+.wpg-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wpg-daemon-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.wpg-daemon-led {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 68, 0, 0.14);
+  flex-shrink: 0;
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-daemon-led {
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.wpg-scenarios {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: rgba(10, 10, 10, 0.055);
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  border-radius: 2px;
+}
+
+.wpg-scenario-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.24rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-radius: 1px;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  white-space: nowrap;
+}
+
+.wpg-scenario-btn:hover {
+  color: var(--ink);
+}
+
+.wpg-scenario-btn[aria-selected='true'] {
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow:
+    0 1px 2px rgba(10, 10, 10, 0.09),
+    0 0 0 1px rgba(10, 10, 10, 0.06);
+}
+
+/* 10-channel miniature pill / LED matrix */
+.wpg-channels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.34rem;
+}
+
+.wpg-chan {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  min-width: 0;
+  padding: 0.22rem 0.46rem;
+  border: 1px solid rgba(10, 10, 10, 0.075);
+  background: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.wpg-chan__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wpg-chan__led {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(10, 10, 10, 0.18);
+  flex-shrink: 0;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.wpg-chan[data-state='active'] {
+  background: #ffffff;
+  border-color: rgba(255, 68, 0, 0.42);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(255, 68, 0, 0.08);
+}
+
+.wpg-chan[data-state='active'] .wpg-chan__led {
+  background: var(--accent);
+  animation: wpg-led-breathe 2.1s ease-in-out infinite;
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-chan[data-state='active'] {
+  border-color: rgba(22, 163, 74, 0.4);
+  box-shadow: 0 1px 3px rgba(22, 163, 74, 0.08);
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-chan[data-state='active'] .wpg-chan__led {
+  background: var(--green);
+  animation: none;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.wpg-chan[data-state='standby'] {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(10, 10, 10, 0.13);
+  color: var(--ink-2);
+}
+
+.wpg-chan[data-state='standby'] .wpg-chan__led {
+  background: rgba(22, 163, 74, 0.72);
+}
+
+@keyframes wpg-led-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1.5px rgba(255, 68, 0, 0.18);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 4.5px rgba(255, 68, 0, 0.06);
+    opacity: 0.72;
+  }
+}
+
+/* ---------------- Main Split Workspace: Incoming Thread → Frosted Draft Gate ---------------- */
+.wpg-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+  padding: 0.82rem 1.1rem 0.75rem;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(255, 68, 0, 0.025) 0%, transparent 48%),
+    var(--plate);
+}
+
+/* Compact incoming thread bubble */
+.wpg-incoming {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding: 0.62rem 0.8rem;
+  background: #f8f7f4;
+  border: 1px solid var(--hairline);
+  border-left: 2.5px solid var(--ink);
+  transition: border-left-color 220ms ease;
+}
+
+.plate-watchpost-gate[data-scenario='quiet'] .wpg-incoming {
+  border-left-color: #7c6f64;
+}
+
+.wpg-incoming__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.wpg-incoming__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.wpg-incoming__badge {
+  padding: 0.1rem 0.36rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(10, 10, 10, 0.12);
+  background: #ffffff;
+  color: var(--ink-2);
+}
+
+.plate-watchpost-gate[data-scenario='quiet'] .wpg-incoming__badge {
+  border-color: rgba(255, 68, 0, 0.28);
+  color: var(--accent);
+}
+
+.wpg-incoming__text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.wpg-incoming__text code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.06rem 0.28rem;
+  background: rgba(10, 10, 10, 0.06);
+  color: var(--ink);
+}
+
+/* ---------------- Lower Chamber: Draft Card + Real Frosted Glass Shutter ---------------- */
+.wpg-chamber {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(10, 10, 10, 0.15);
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 22px -18px rgba(10, 10, 10, 0.22);
+}
+
+/* Crisp Draft Card underneath the frosted glass */
+.wpg-draft {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.85rem 0.95rem 0.78rem;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+  z-index: 1;
+}
+
+.wpg-draft__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.wpg-draft__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.wpg-draft__guard {
+  padding: 0.12rem 0.4rem;
+  border: 1px solid rgba(255, 68, 0, 0.28);
+  color: var(--accent);
+  background: rgba(255, 68, 0, 0.04);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  transition: border-color 220ms ease, color 220ms ease, background-color 220ms ease;
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-draft__guard {
+  border-color: rgba(22, 163, 74, 0.34);
+  color: var(--green);
+  background: rgba(22, 163, 74, 0.06);
+}
+
+.wpg-draft__copy {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-weight: 440;
+  color: var(--ink);
+  max-width: 54ch;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.wpg-draft__patch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.6rem;
+  background: #f5f4f0;
+  border: 1px solid rgba(10, 10, 10, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-2);
+}
+
+.wpg-draft__patch-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wpg-draft__patch-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.wpg-diff-add {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.wpg-diff-del {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Physical #FF4400 Ink Seal — stamps down on approval */
+.wpg-seal {
+  position: absolute;
+  right: 1rem;
+  bottom: 2.55rem;
+  z-index: 3;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  padding: 0.34rem 0.62rem;
+  border: 2px solid var(--accent);
+  outline: 1px solid rgba(255, 68, 0, 0.32);
+  outline-offset: 2px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-7deg) scale(1.55) translateY(-10px);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  box-shadow: 0 6px 16px -10px rgba(255, 68, 0, 0.45);
+}
+
+.wpg-seal__main {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+
+.wpg-seal__sub {
+  font-size: 0.54rem;
+  letter-spacing: 0.09em;
+  opacity: 0.82;
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-seal {
+  opacity: 1;
+  transform: rotate(-7deg) scale(1) translateY(0);
+  animation: wpg-stamp-impact 320ms cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+@keyframes wpg-stamp-impact {
+  0% {
+    opacity: 0;
+    transform: rotate(-11deg) scale(1.75) translateY(-14px);
+  }
+  58% {
+    opacity: 1;
+    transform: rotate(-6.5deg) scale(0.93) translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-7deg) scale(1) translateY(0);
+  }
+}
+
+/* Real Frosted Glass Shutter over the Draft Card */
+.wpg-shutter {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 1rem;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(244, 244, 240, 0.58) 52%,
+      rgba(255, 255, 255, 0.68) 100%
+    );
+  backdrop-filter: blur(calc((1 - var(--wp-open, 0)) * 12px)) saturate(1.12);
+  -webkit-backdrop-filter: blur(calc((1 - var(--wp-open, 0)) * 12px)) saturate(1.12);
+  opacity: calc(1 - var(--wp-open, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(10, 10, 10, 0.08);
+  transition:
+    backdrop-filter 240ms var(--ease-museum),
+    -webkit-backdrop-filter 240ms var(--ease-museum),
+    opacity 240ms var(--ease-museum);
+  pointer-events: auto;
+}
+
+/* Fine frosted satin texture inside the glass */
+.wpg-shutter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.32;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.35) 0px,
+      rgba(255, 255, 255, 0.35) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+}
+
+.plate-watchpost-gate[data-dragging='true'] .wpg-shutter {
+  transition: none;
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-shutter {
+  pointer-events: none;
+}
+
+.wpg-shutter__badge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.68rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+  box-shadow: 0 4px 12px -8px rgba(10, 10, 10, 0.28);
+}
+
+.wpg-shutter__sub {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+/* ---------------- Tactile Brushed-Aluminum Sliding Bolt Rail ---------------- */
+.wpg-bolt-wrap {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.46rem 0.6rem;
+  border-top: 1px solid rgba(10, 10, 10, 0.12);
+  background: linear-gradient(180deg, #ecebe6 0%, #e4e2dc 100%);
+  position: relative;
+  z-index: 5;
+}
+
+.wpg-bolt-rail {
+  position: relative;
+  flex: 1 1 auto;
+  height: 2.35rem;
+  border-radius: 2px;
+  border: 1px solid rgba(10, 10, 10, 0.18);
+  background: linear-gradient(180deg, #d7d5cf 0%, #e4e2dc 55%, #ebe9e4 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(10, 10, 10, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  touch-action: none;
+  overflow: hidden;
+  outline: none;
+}
+
+.wpg-bolt-rail:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Machined center slot track */
+.wpg-bolt-groove {
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  background: rgba(10, 10, 10, 0.16);
+  box-shadow: inset 0 1px 1px rgba(10, 10, 10, 0.22);
+  pointer-events: none;
+}
+
+/* Illuminated active travel behind bolt thumb */
+.wpg-bolt-fill {
+  position: absolute;
+  inset: 0;
+  width: calc(var(--wp-open, 0) * 100%);
+  background: linear-gradient(90deg, rgba(255, 68, 0, 0.14) 0%, rgba(255, 68, 0, 0.26) 100%);
+  border-right: 1px solid rgba(255, 68, 0, 0.35);
+  transition: width 240ms var(--ease-museum);
+  pointer-events: none;
+}
+
+.plate-watchpost-gate[data-dragging='true'] .wpg-bolt-fill {
+  transition: none;
+}
+
+/* Rail cue labels */
+.wpg-bolt-prompts {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.wpg-bolt-prompt--left {
+  color: rgba(10, 10, 10, 0.48);
+  opacity: calc(var(--wp-open, 0));
+  transition: opacity 200ms ease;
+}
+
+.wpg-bolt-prompt--right {
+  color: var(--ink-2);
+  opacity: calc(1 - var(--wp-open, 0) * 0.92);
+  transition: opacity 200ms ease;
+}
+
+/* Physical Brushed-Aluminum Sliding Thumb Handle */
+.wpg-bolt-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 6.4rem;
+  transform: translate3d(var(--wp-thumb-x, 0px), 0, 0);
+  border-radius: 1.5px;
+  border: 1px solid rgba(10, 10, 10, 0.28);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
+      rgba(10, 10, 10, 0.02) 1px,
+      rgba(10, 10, 10, 0.02) 3px
+    ),
+    linear-gradient(180deg, #fafaf8 0%, #e5e4df 48%, #d2d0ca 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(10, 10, 10, 0.12),
+    0 2px 5px rgba(10, 10, 10, 0.18),
+    0 1px 1px rgba(10, 10, 10, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  cursor: grab;
+  transition: transform 240ms cubic-bezier(0.22, 1.18, 0.36, 1), border-color 180ms ease;
+  will-change: transform;
+}
+
+.plate-watchpost-gate[data-dragging='true'] .wpg-bolt-thumb {
+  cursor: grabbing;
+  transition: none;
+  border-color: var(--ink);
+}
+
+.wpg-bolt-knurl {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 12px;
+}
+
+.wpg-bolt-knurl span {
+  display: block;
+  width: 1.5px;
+  height: 100%;
+  background: rgba(10, 10, 10, 0.28);
+  box-shadow: 0.8px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+.wpg-bolt-thumb__label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-bolt-thumb {
+  border-color: rgba(255, 68, 0, 0.58);
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-bolt-thumb__label {
+  color: var(--accent);
+}
+
+/* Detent indicator lamp right of rail */
+.wpg-detent-lamp {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.34rem 0.56rem;
+  border: 1px solid rgba(10, 10, 10, 0.14);
+  background: #f5f4f0;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  color: var(--ink-2);
+  min-width: 4.5rem;
+  justify-content: center;
+  transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+
+.wpg-detent-lamp__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(10, 10, 10, 0.22);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-detent-lamp {
+  border-color: rgba(255, 68, 0, 0.42);
+  background: #ffffff;
+  color: var(--accent);
+}
+
+.plate-watchpost-gate[data-approved='true'] .wpg-detent-lamp__dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 68, 0, 0.18);
+}
+
+/* ---------------- Footer Live Status Timeline ---------------- */
+.wpg-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.62rem 1.1rem;
+  border-top: 1px solid var(--hairline);
+  background: #faf9f6;
+}
+
+.wpg-timeline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.03em;
+}
+
+.wpg-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+
+.wpg-step__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(10, 10, 10, 0.26);
+  background: transparent;
+  flex-shrink: 0;
+  transition: background-color 220ms ease, border-color 220ms ease, transform 220ms var(--ease-museum);
+}
+
+.wpg-step[data-lit='done'] {
+  color: var(--ink-2);
+}
+
+.wpg-step[data-lit='done'] .wpg-step__dot {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.wpg-step[data-lit='approved'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.wpg-step[data-lit='approved'] .wpg-step__dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.2);
+  box-shadow: 0 0 0 3px rgba(255, 68, 0, 0.18);
+}
+
+.wpg-step-arrow {
+  color: rgba(10, 10, 10, 0.24);
+  font-size: 0.64rem;
+  user-select: none;
+}
+
+.wpg-footer__link {
+  flex-shrink: 0;
+}
+
+/* ---------------- Responsive Mobile (< 768px) ---------------- */
+@media (max-width: 767px) {
+  .wpg-header {
+    padding: 0.6rem 0.75rem 0.55rem;
+    gap: 0.42rem;
+  }
+
+  .wpg-daemon-meta {
+    font-size: 0.58rem;
+  }
+
+  .wpg-scenario-btn {
+    padding: 0.2rem 0.44rem;
+    font-size: 0.58rem;
+  }
+
+  .wpg-channels {
+    gap: 0.22rem;
+  }
+
+  .wpg-chan {
+    padding: 0.16rem 0.3rem;
+    font-size: 0.53rem;
+    gap: 0.24rem;
+  }
+
+  .wpg-body {
+    padding: 0.58rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .wpg-incoming {
+    padding: 0.46rem 0.6rem;
+    gap: 0.22rem;
+  }
+
+  .wpg-incoming__text {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .wpg-draft {
+    padding: 0.62rem 0.7rem;
+    gap: 0.4rem;
+  }
+
+  .wpg-draft__copy {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .wpg-draft__patch {
+    padding: 0.32rem 0.48rem;
+    font-size: 0.57rem;
+  }
+
+  .wpg-seal {
+    right: 0.65rem;
+    bottom: 2.1rem;
+    padding: 0.24rem 0.46rem;
+  }
+
+  .wpg-seal__main {
+    font-size: 0.62rem;
+  }
+
+  .wpg-bolt-wrap {
+    padding: 0.36rem 0.48rem;
+    gap: 0.45rem;
+  }
+
+  .wpg-bolt-rail {
+    height: 2.05rem;
+  }
+
+  .wpg-bolt-thumb {
+    width: 5.1rem;
+  }
+
+  .wpg-bolt-prompt--left,
+  .wpg-bolt-prompt--right {
+    font-size: 0.55rem;
+  }
+
+  .wpg-detent-lamp {
+    display: none;
+  }
+
+  .wpg-footer {
+    padding: 0.48rem 0.75rem;
+  }
+
+  .wpg-timeline {
+    font-size: 0.55rem;
+    gap: 0.22rem;
+  }
+
+  .wpg-footer__link {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wpg-chan[data-state='active'] .wpg-chan__led,
+  .plate-watchpost-gate[data-approved='true'] .wpg-seal {
+    animation: none;
+  }
+
+  .wpg-shutter,
+  .wpg-bolt-thumb,
+  .wpg-bolt-fill {
+    transition: none;
+  }
+}

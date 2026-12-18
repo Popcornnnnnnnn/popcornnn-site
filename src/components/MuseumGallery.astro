@@ -9,51 +9,56 @@ const { content } = Astro.props;
 const homeHref = content.locale === 'zh' ? '/zh/' : '/';
 const totalPlates = String(content.plates.length).padStart(2, '0');
 
-const keyRows: { label: string; key: string; wide?: 'tab' | 'enter' | 'space' | 'mod' }[][] = [
-  [
-    { label: 'Tab', key: 'tab', wide: 'tab' },
-    { label: 'Q', key: 'q' },
-    { label: 'W', key: 'w' },
-    { label: 'E', key: 'e' },
-    { label: 'R', key: 'r' },
-    { label: 'T', key: 't' },
-    { label: 'Y', key: 'y' },
-    { label: 'U', key: 'u' },
-    { label: 'I', key: 'i' },
-    { label: 'O', key: 'o' },
-    { label: 'P', key: 'p' },
-  ],
-  [
-    { label: 'A', key: 'a' },
-    { label: 'S', key: 's' },
-    { label: 'D', key: 'd' },
-    { label: 'F', key: 'f' },
-    { label: 'G', key: 'g' },
-    { label: 'H', key: 'h' },
-    { label: 'J', key: 'j' },
-    { label: 'K', key: 'k' },
-    { label: 'L', key: 'l' },
-    { label: '↵', key: 'enter', wide: 'enter' },
-  ],
-  [
-    { label: 'Z', key: 'z' },
-    { label: 'X', key: 'x' },
-    { label: 'C', key: 'c' },
-    { label: 'V', key: 'v' },
-    { label: 'B', key: 'b' },
-    { label: 'N', key: 'n' },
-    { label: 'M', key: 'm' },
-    { label: 'Space', key: 'space', wide: 'space' },
-  ],
+const watchpostChannels = [
+  { id: 'feishu', label: 'Feishu' },
+  { id: 'slack', label: 'Slack' },
+  { id: 'telegram', label: 'Telegram' },
+  { id: 'discord', label: 'Discord' },
+  { id: 'wechat', label: 'WeChat' },
+  { id: 'whatsapp', label: 'WhatsApp' },
+  { id: 'signal', label: 'Signal' },
+  { id: 'imessage', label: 'iMessage' },
+  { id: 'email', label: 'Email' },
+  { id: 'github', label: 'GitHub' },
 ];
 
-const patchPaths = [
-  'M 0 36 C 110 36, 150 108, 260 108',
-  'M 0 108 C 110 108, 150 36, 260 36',
-  'M 0 180 C 110 180, 150 252, 260 252',
-  'M 0 252 C 110 252, 150 180, 260 180',
+const brewPackages = [
+  {
+    pkg: 'linkget',
+    kind: 'formula',
+    cmd: 'brew install Popcornnnnnnnn/tap/linkget',
+    en: 'Media & article archiver',
+    zh: '社媒图集与长文归档',
+  },
+  {
+    pkg: 'feishu-grab',
+    kind: 'formula',
+    cmd: 'brew install Popcornnnnnnnn/tap/feishu-grab',
+    en: 'Feishu/Lark → Markdown',
+    zh: '飞书文档离线导出',
+  },
+  {
+    pkg: 'wechat-mcp',
+    kind: 'formula',
+    cmd: 'brew install Popcornnnnnnnn/tap/wechat-mcp',
+    en: '48-tool SQLCipher MCP',
+    zh: '48 工具微信解密 MCP',
+  },
+  {
+    pkg: 'port-tools',
+    kind: 'cask',
+    cmd: 'brew install --cask Popcornnnnnnnn/tap/port-tools',
+    en: 'Localhost → repo mapper',
+    zh: '本机端口与仓库映射',
+  },
+  {
+    pkg: 'word-tail',
+    kind: 'cask',
+    cmd: 'brew install --cask Popcornnnnnnnn/tap/word-tail',
+    en: '3ms zero-LLM autocomplete',
+    zh: '3ms 零大模型行内补全',
+  },
 ];
-const repoOrder = [1, 0, 3, 2];
 
 const briefFallbackIssues = [
   {
@@ -293,7 +298,7 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 05: Photo Search (Real 35mm Film Contact Sheet · Spring-Damper Magnetic Light-Table) -->
+      <!-- PLATE 05: Photo Search (Apple Photos 12-Photo Album Wall + FLIP Reflow + Lightbox OCR) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="4" data-plate-id="photo-search">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.photoSearch.plaque}</span>
@@ -302,59 +307,185 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
             GitHub ↗
           </a>
         </div>
-        <div class="plate-canvas plate-photosearch" data-photosearch-plate>
-          <div class="ps-top">
-            <div class="ps-search-row">
-              <span class="ps-search-icon" aria-hidden="true">⌕</span>
-              <input
-                type="text"
-                class="ps-input"
-                data-ps-input
-                value={content.photoSearch.queries[0].query}
-                placeholder={content.photoSearch.placeholder}
-                aria-label={content.photoSearch.plaque}
-              />
-              <span class="ps-latency" data-ps-latency>{content.photoSearch.queries[0].latency}</span>
+        <div class="plate-canvas plate-photo-album" data-photo-album-plate>
+          <div class="pa-chrome">
+            <div class="pa-bar-top">
+              <div class="pa-album-head">
+                <span class="pa-album-title">{content.photoAlbum.albumTitle}</span>
+                <span class="pa-album-sub">{content.photoAlbum.albumSubtitle}</span>
+              </div>
+              <div class="pa-search-pill">
+                <svg class="pa-search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M10.7 10.7L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <input
+                  type="text"
+                  class="pa-input"
+                  data-pa-input
+                  placeholder={content.photoAlbum.placeholder}
+                  aria-label={content.photoSearch.plaque}
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  class="pa-clear-btn"
+                  data-pa-clear
+                  aria-label={content.photoAlbum.clearLabel}
+                  hidden
+                >
+                  ×
+                </button>
+                <span class="pa-latency" data-pa-latency data-filtered="false">
+                  {content.photoAlbum.scopes[0].latency}
+                </span>
+              </div>
             </div>
-            <div class="ps-chips" role="tablist" aria-label="Semantic queries">
+
+            <div class="pa-bar-scopes">
+              <div class="pa-segmented" role="tablist" aria-label="Album search scopes">
+                {
+                  content.photoAlbum.scopes.map((scope, idx) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      class="pa-seg-btn"
+                      data-pa-scope={scope.id}
+                      aria-selected={idx === 0 ? 'true' : 'false'}
+                    >
+                      {scope.id !== 'all' && <span class="pa-seg-dot" aria-hidden="true"></span>}
+                      <span>{scope.label}</span>
+                    </button>
+                  ))
+                }
+              </div>
+              <span class="pa-chrome-meta">{content.photoAlbum.engineBadge}</span>
+            </div>
+          </div>
+
+          <div class="pa-wall-wrap">
+            <div class="pa-wall" data-pa-wall>
               {
-                content.photoSearch.queries.map((q, idx) => (
+                content.photoAlbum.frames.map((frame, idx) => (
                   <button
                     type="button"
-                    role="tab"
-                    class="ps-chip"
-                    data-ps-chip={q.id}
-                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    class="pa-tile"
+                    data-pa-tile
+                    data-frame-index={idx}
+                    data-match="all"
+                    aria-label={frame.title}
                   >
-                    <span class="ps-chip__mode">{q.mode}</span>
-                    <span>{q.label}</span>
+                    <img
+                      class="pa-tile__img"
+                      src={frame.src}
+                      alt={frame.title}
+                      width="640"
+                      height="480"
+                      loading="eager"
+                      decoding="async"
+                    />
+                    <span class="pa-tile__score" aria-hidden="true">
+                      <span class="pa-tile__score-dot"></span>
+                      <span data-pa-score-text></span>
+                    </span>
+                    <span class="pa-tile__scrim" aria-hidden="true">
+                      <span class="pa-tile__title">{frame.title}</span>
+                    </span>
+                    <span class="pa-tile__badges" aria-hidden="true">
+                      {frame.ocrBox && (
+                        <span class="pa-tile__ocr-glyph" title={frame.ocrBox.label}>
+                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                            <path
+                              d="M1.5 4V2.5C1.5 1.95 1.95 1.5 2.5 1.5H4M8 1.5H9.5C10.05 1.5 10.5 1.95 10.5 2.5V4M10.5 8V9.5C10.5 10.05 10.05 10.5 9.5 10.5H8M4 10.5H2.5C1.95 10.5 1.5 10.05 1.5 9.5V8"
+                              stroke="currentColor"
+                              stroke-width="1.2"
+                              stroke-linecap="round"
+                            />
+                            <path
+                              d="M3.5 4.8H8.5M3.5 7.2H7"
+                              stroke="currentColor"
+                              stroke-width="1.15"
+                              stroke-linecap="round"
+                            />
+                          </svg>
+                        </span>
+                      )}
+                      {frame.isVideo && frame.duration && (
+                        <span class="pa-tile__video">
+                          <svg width="6" height="7" viewBox="0 0 6 7" fill="currentColor">
+                            <path d="M0.8 0.7L5.4 3.5L0.8 6.3V0.7Z" />
+                          </svg>
+                          <span>{frame.duration}</span>
+                        </span>
+                      )}
+                    </span>
                   </button>
                 ))
               }
             </div>
           </div>
 
-          <div class="ps-canvas-stage">
-            <canvas
-              id="photo-search-canvas"
-              class="ps-canvas"
-              aria-label={content.photoSearch.plaque}
-            ></canvas>
+          <!-- In-Plate Apple Photos Lightbox Viewer -->
+          <div
+            class="pa-lightbox"
+            data-pa-lightbox
+            data-open="false"
+            role="dialog"
+            aria-modal="true"
+            aria-label={content.photoSearch.plaque}
+            aria-hidden="true"
+            hidden
+          >
+            <div class="pa-lb-top">
+              <div class="pa-lb-heading">
+                <span class="pa-lb-title" data-pa-lb-title></span>
+                <span class="pa-lb-sub" data-pa-lb-sub></span>
+              </div>
+              <div class="pa-lb-actions">
+                <span class="pa-lb-pill" data-pa-lb-pill hidden></span>
+                <button
+                  type="button"
+                  class="pa-lb-close"
+                  data-pa-lb-close
+                  aria-label={content.photoAlbum.closeLabel}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="pa-lb-stage-wrap">
+              <button type="button" class="pa-lb-nav pa-lb-nav--prev" data-pa-lb-prev aria-label="Previous photo">‹</button>
+              <div class="pa-lb-stage">
+                <div class="pa-lb-frame">
+                  <img class="pa-lb-img" data-pa-lb-img src="" alt="" />
+                  <div class="pa-lb-ocr" data-pa-lb-ocr hidden>
+                    <span class="pa-lb-ocr__tag" data-pa-lb-ocr-tag></span>
+                  </div>
+                  <span class="pa-lb-video-badge" data-pa-lb-video hidden></span>
+                </div>
+              </div>
+              <button type="button" class="pa-lb-nav pa-lb-nav--next" data-pa-lb-next aria-label="Next photo">›</button>
+            </div>
+
+            <div class="pa-lb-bottom">
+              <div class="pa-lb-strip" data-pa-lb-strip></div>
+              <div class="pa-lb-meta-row">
+                <span class="pa-lb-meta-text" data-pa-lb-meta></span>
+                <span class="pa-lb-meta-right">
+                  <span data-pa-lb-count>01 / 12</span>
+                  <span class="pa-lb-kbd">ESC</span>
+                </span>
+              </div>
+            </div>
           </div>
 
-          <script type="application/json" id="photo-search-queries" set:html={JSON.stringify(content.photoSearch.queries)} />
-          <script type="application/json" id="photo-search-frames" set:html={JSON.stringify(content.photoSearch.frames)} />
-
-          <div class="ps-foot">
-            <span class="ps-foot__meta">{content.photoSearch.engineBadge}</span>
-            <a class="plate-inline-btn" href={content.photoSearch.href} target="_blank" rel="noopener noreferrer">
-              {content.chrome.open}
-            </a>
-          </div>
+          <script type="application/json" id="photo-album-data" set:html={JSON.stringify(content.photoAlbum)} />
         </div>
       </article>
 
-      <!-- PLATE 06: WordTail (Live Typing + 60% Mechanical Keycap Heatmap Matrix) -->
+      <!-- PLATE 06: WordTail (Procedural 3D Aluminum Unibody MacBook + Live LCD + 64-Key Spring Physics) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="5" data-plate-id="wordtail">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.wordtail.plaque}</span>
@@ -364,66 +495,53 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
           </a>
         </div>
         <div
-          class="plate-canvas plate-wordtail-mech"
+          class="plate-canvas plate-wordtail-3d"
+          tabindex="0"
+          role="region"
+          aria-label={content.wordtail.plaque}
           data-wordtail-plate
           data-prefix-a={content.wordtail.prefix}
           data-ghost-a={content.wordtail.ghost}
           data-prefix-b={content.wordtail.nextPrefix}
           data-ghost-b={content.wordtail.nextGhost}
+          data-badge={content.wordtail.badge}
         >
-          <div class="wt-top">
-            <span class="brief-masthead__live">
-              <span class="studio-mark__dot" aria-hidden="true"></span>
-              <span>{content.wordtail.badge}</span>
-            </span>
-            <span class="wt-hint">{content.wordtail.hint}</span>
-          </div>
+          <span class="stage-telemetry wordtail-telemetry">
+            <span class="studio-mark__dot" aria-hidden="true"></span>
+            <span>{content.wordtail.badge}</span>
+          </span>
 
-          <div class="wt-editor-box">
-            <div class="wt-editor-line">
-              <span
-                class="wt-input"
-                data-wt-input
-                contenteditable="true"
-                spellcheck="false"
-                role="textbox"
-                aria-label={content.wordtail.plaque}
-              >{content.wordtail.prefix}</span><span class="wordtail-caret" aria-hidden="true"></span><span class="wordtail-ghost" data-wt-ghost>{content.wordtail.ghost}</span>
-            </div>
-            <button type="button" class="wt-tab-pill" data-wt-tab-key>
+          <span class="wordtail-focus-pill" data-wordtail-status aria-live="polite">
+            {content.locale === 'zh' ? '点击键盘或直接打字' : 'Click keys or type live'}
+          </span>
+
+          <canvas
+            class="wordtail-3d-canvas"
+            id="wordtail-3d-canvas"
+            aria-label={content.wordtail.plaque}
+          ></canvas>
+
+          <span class="stage-hint">{content.wordtail.hint}</span>
+          <div class="stage-controls">
+            <button type="button" class="plate-inline-btn wordtail-tab-btn" data-wordtail-tab>
               Tab ⇥
             </button>
-          </div>
-
-          <div class="wt-keyboard" aria-hidden="true">
-            {
-              keyRows.map((row) => (
-                <div class="wt-keyrow">
-                  {row.map((k) => (
-                    <button
-                      type="button"
-                      tabindex="-1"
-                      class={`wt-keycap${k.wide ? ` wt-keycap--${k.wide}` : ''}`}
-                      data-keycap={k.key}
-                    >
-                      <span>{k.label}</span>
-                    </button>
-                  ))}
-                </div>
-              ))
-            }
-          </div>
-
-          <div class="wt-foot">
-            <span>macOS · Swift · Offline Dictionary</span>
-            <a class="plate-inline-btn" href={content.wordtail.href} target="_blank" rel="noopener noreferrer">
+            <button type="button" class="plate-inline-btn" data-wordtail-reset>
+              {content.chrome.reset}
+            </button>
+            <a
+              class="plate-inline-btn"
+              href={content.wordtail.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {content.chrome.open}
             </a>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 07: Port Tools (Modular Localhost Patch-Bay with Animated Bézier Cables) -->
+      <!-- PLATE 07: Port Tools (A · Authentic macOS Menu Bar Popover | B · Milled Aluminum Thunderbolt Dock) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="porttools">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.porttools.plaque}</span>
@@ -432,90 +550,54 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
             port-tools.popcornnn.xyz ↗
           </a>
         </div>
-        <div class="plate-canvas plate-patchbay" data-patchbay data-active-idx="0">
-          <div class="pb-readout">
-            <span class="brief-masthead__live">
-              <span class="porttools-dot" aria-hidden="true"></span>
-              <span class="pb-readout__host" data-pb-host>{content.porttools.routes[0].host}</span>
+        <div
+          class="plate-canvas plate-porttools-ab"
+          data-porttools-ab
+          data-pt-variant="a"
+          data-locale={content.locale}
+          data-href={content.porttools.href}
+        >
+          <div class="ptab-topbar">
+            <span class="ptab-topbar__meta">
+              <span class="ptab-live-dot" aria-hidden="true"></span>
+              <span data-pt-top-meta>
+                {content.locale === 'zh' ? '本机回环控制面 · v1.0.10' : 'LOCAL LOOPBACK CONTROL PLANE · v1.0.10'}
+              </span>
             </span>
-            <span class="pb-readout__meta">
-              <span data-pb-stack>{content.porttools.routes[0].stack}</span>
-              <span>·</span>
-              <span data-pb-pid>{content.porttools.routes[0].pid}</span>
-            </span>
-          </div>
-
-          <div class="pb-matrix">
-            <div class="pb-col pb-col--ports">
-              {
-                content.porttools.routes.map((route, idx) => (
-                  <button
-                    type="button"
-                    class="pb-jack"
-                    data-port-idx={idx}
-                    data-host={route.host}
-                    data-stack={route.stack}
-                    data-pid={route.pid}
-                    aria-pressed={idx === 0 ? 'true' : 'false'}
-                  >
-                    <span class="pb-jack__port">{route.port}</span>
-                    <span class="pb-jack__socket" aria-hidden="true"></span>
-                  </button>
-                ))
-              }
-            </div>
-
-            <svg class="pb-cables" viewBox="0 0 260 288" preserveAspectRatio="none" fill="none" aria-hidden="true">
-              {
-                patchPaths.map((d, idx) => (
-                  <>
-                    <path
-                      class="pb-cable"
-                      data-cable-idx={idx}
-                      data-active={idx === 0 ? 'true' : 'false'}
-                      d={d}
-                    />
-                    <circle
-                      class="pb-packet"
-                      data-packet-idx={idx}
-                      data-active={idx === 0 ? 'true' : 'false'}
-                      cx="0"
-                      cy={36 + idx * 72}
-                      r="3.2"
-                    />
-                  </>
-                ))
-              }
-            </svg>
-
-            <div class="pb-col pb-col--repos">
-              {
-                repoOrder.map((idx) => {
-                  const route = content.porttools.routes[idx];
-                  return (
-                    <div class="pb-node" data-node-idx={idx} data-active={idx === 0 ? 'true' : 'false'}>
-                      <span class="pb-node__socket" aria-hidden="true"></span>
-                      <div class="pb-node__text">
-                        <strong class="pb-node__repo">{route.project}</strong>
-                        <span class="pb-node__stack">{route.stack}</span>
-                      </div>
-                    </div>
-                  );
-                })
-              }
+            <div class="ptab-seg" role="tablist" aria-label="Port Tools exhibit variants">
+              <button
+                type="button"
+                role="tab"
+                class="ptab-seg__btn"
+                data-pt-switch="a"
+                data-label-en="A · macOS Menu Bar"
+                data-label-zh="A · macOS 菜单栏"
+                aria-selected="true"
+              >
+                {content.locale === 'zh' ? 'A · macOS 菜单栏' : 'A · macOS Menu Bar'}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="ptab-seg__btn"
+                data-pt-switch="b"
+                data-label-en="B · Thunderbolt Dock"
+                data-label-zh="B · 雷雳金属底座"
+                aria-selected="false"
+              >
+                {content.locale === 'zh' ? 'B · 雷雳金属底座' : 'B · Thunderbolt Dock'}
+              </button>
             </div>
           </div>
 
-          <div class="pb-foot">
-            <span>{content.porttools.hint}</span>
-            <a class="plate-inline-btn" href={content.porttools.href} target="_blank" rel="noopener noreferrer">
-              {content.chrome.open}
-            </a>
+          <div class="ptab-stages">
+            <div class="ptab-stage ptab-stage--a" data-pt-stage="a" aria-hidden="false"></div>
+            <div class="ptab-stage ptab-stage--b" data-pt-stage="b" aria-hidden="true"></div>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 08: Watchpost (10-Channel Quiet Hours Radar + Mechanical Draft Hold-Gate) -->
+      <!-- PLATE 08: Watchpost (Frosted Glass Quiet Gate + Brushed-Aluminum Approval Bolt) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="7" data-plate-id="watchpost">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.watchpost.plaque}</span>
@@ -524,47 +606,174 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
             watchpost.popcornnn.xyz ↗
           </a>
         </div>
-        <div class="plate-canvas plate-watchpost-radar" data-watchpost-plate data-approved="false">
-          <div class="wp-radar-pane">
-            <span class="wp-radar-label">{content.watchpost.quietLabel}</span>
-            <canvas class="wp-radar-canvas" id="watchpost-radar-canvas" aria-label={content.watchpost.quietLabel}></canvas>
-          </div>
-
-          <div class="wp-gate-pane">
-            <div class="wp-gate-head">
-              <span class="wp-gate-channel">{content.watchpost.channel}</span>
-              <span class="wp-gate-hold">{content.watchpost.holdLabel}</span>
-            </div>
-
-            <div class="wp-gate-body">
-              <p class="wp-gate-incoming">{content.watchpost.incoming}</p>
-              <div class="wp-gate-draft-box">
-                <p class="wp-gate-draft">{content.watchpost.draft}</p>
-                <span class="wp-rubber-stamp" data-watchpost-stamp aria-hidden="true">
-                  {content.watchpost.approvedStamp}
+        <div
+          class="plate-canvas plate-watchpost-gate"
+          data-watchpost-gate
+          data-locale={content.locale}
+          data-scenario="ops"
+          data-approved="false"
+          data-dragging="false"
+        >
+          <div class="wpg-header">
+            <div class="wpg-header__top">
+              <span class="wpg-daemon-meta">
+                <span class="wpg-daemon-led" aria-hidden="true"></span>
+                <span data-wp-daemon-meta>
+                  {content.locale === 'zh' ? 'WATCHPOST 守护进程 · 10 平台' : 'WATCHPOST DAEMON · 10 CHANNELS'}
                 </span>
+              </span>
+              <div class="wpg-scenarios" role="tablist" aria-label="Watchpost scenarios">
+                <button type="button" role="tab" class="wpg-scenario-btn" data-wp-scenario="ops" aria-selected="true">
+                  {content.locale === 'zh' ? '运维告警' : 'Ops Alert'}
+                </button>
+                <button type="button" role="tab" class="wpg-scenario-btn" data-wp-scenario="quiet" aria-selected="false">
+                  {content.locale === 'zh' ? '勿扰暂存' : 'Quiet Hours Hold'}
+                </button>
               </div>
             </div>
 
-            <div class="wp-gate-foot">
-              <button
-                type="button"
-                class="plate-inline-btn wp-approve-btn"
-                data-watchpost-approve
-                data-label-default={content.watchpost.approveBtn}
-                data-label-approved={content.watchpost.approvedStamp}
-              >
-                {content.watchpost.approveBtn}
-              </button>
-              <a class="plate-plaque__link" href={content.watchpost.href} target="_blank" rel="noopener noreferrer">
-                {content.chrome.open}
-              </a>
+            <div class="wpg-channels" aria-label="10 chat channels">
+              {
+                watchpostChannels.map((ch) => (
+                  <span
+                    class="wpg-chan"
+                    data-wp-channel={ch.id}
+                    data-state={ch.id === 'slack' ? 'active' : ch.id === 'telegram' ? 'standby' : 'quiet'}
+                  >
+                    <span class="wpg-chan__led" aria-hidden="true"></span>
+                    <span class="wpg-chan__name">{ch.label}</span>
+                  </span>
+                ))
+              }
             </div>
+          </div>
+
+          <div class="wpg-body">
+            <div class="wpg-incoming">
+              <div class="wpg-incoming__meta">
+                <span class="wpg-incoming__source">
+                  <span data-wp-source>{content.locale === 'zh' ? 'SLACK · #运维告警' : 'SLACK · #OPS'}</span>
+                  <span data-wp-time>14:22 · @ops-bot</span>
+                </span>
+                <span class="wpg-incoming__badge" data-wp-badge>
+                  {content.locale === 'zh' ? '只读沙盒诊断' : 'READ-ONLY SANDBOX'}
+                </span>
+              </div>
+              <p class="wpg-incoming__text" data-wp-incoming>
+                {content.locale === 'zh' ? (
+                  <>检测到 <code>worker/db.py</code> 连接池耗尽，结账接口 p99 飙升至 4.2s。</>
+                ) : (
+                  <>Pool exhaustion spotted in <code>worker/db.py</code> — checkout p99 spiked to 4.2s.</>
+                )}
+              </p>
+            </div>
+
+            <div class="wpg-chamber">
+              <div class="wpg-draft">
+                <div class="wpg-draft__head">
+                  <span class="wpg-draft__eyebrow" data-wp-draft-eyebrow>
+                    {content.locale === 'zh' ? '诊断草稿 · 一键复制回复' : 'DRAFT REPLY · 1-TAP COPY'}
+                  </span>
+                  <span class="wpg-draft__guard" data-wp-guard>
+                    {content.locale === 'zh' ? '绝不自动代发' : 'NEVER AUTO-SENDS'}
+                  </span>
+                </div>
+
+                <p class="wpg-draft__copy" data-wp-draft-copy>
+                  {content.locale === 'zh'
+                    ? '已定位根因：空闲连接绕过了 pool_recycle。只读沙盒已完成补丁验证——确认「go」后即可在独立 worktree 中应用并提交。'
+                    : 'Root cause confirmed: idle sessions bypass pool_recycle. Patched & verified in read-only sandbox — reply "go" to apply in isolated worktree.'}
+                </p>
+
+                <div class="wpg-draft__patch">
+                  <span class="wpg-draft__patch-file" data-wp-patch-file>
+                    worker/db.py · pool_recycle=300 · max_overflow=8
+                  </span>
+                  <span class="wpg-draft__patch-diff">
+                    <span class="wpg-diff-add" data-wp-diff-add>+12</span>
+                    <span class="wpg-diff-del" data-wp-diff-del>-3</span>
+                  </span>
+                </div>
+
+                <div class="wpg-seal" data-wp-seal aria-hidden="true">
+                  <span class="wpg-seal__main" data-wp-seal-main>APPROVED · GO</span>
+                  <span class="wpg-seal__sub" data-wp-seal-sub>
+                    {content.locale === 'zh' ? '沙盒 → 授权写入' : 'SANDBOX → WRITE'}
+                  </span>
+                </div>
+              </div>
+
+              <div class="wpg-shutter" data-wp-shutter>
+                <span class="wpg-shutter__badge" data-wp-shutter-badge>
+                  {content.locale === 'zh' ? '草稿已锁定 · 绝不自动代发' : 'DRAFT HELD · NEVER AUTO-SENDS'}
+                </span>
+                <span class="wpg-shutter__sub" data-wp-shutter-sub>
+                  {content.locale === 'zh'
+                    ? '向右滑动铝合金插销或点击即可盖章放行'
+                    : 'Slide bolt right or click to stamp explicit "go"'}
+                </span>
+              </div>
+
+              <div class="wpg-bolt-wrap">
+                <div
+                  class="wpg-bolt-rail"
+                  data-wp-bolt
+                  role="switch"
+                  tabindex="0"
+                  aria-checked="false"
+                  aria-label={content.locale === 'zh' ? '滑动插销放行草稿' : 'Slide bolt to approve draft'}
+                >
+                  <div class="wpg-bolt-groove" aria-hidden="true"></div>
+                  <div class="wpg-bolt-fill" aria-hidden="true"></div>
+                  <div class="wpg-bolt-prompts" aria-hidden="true">
+                    <span class="wpg-bolt-prompt--left">{content.locale === 'zh' ? '← 重新锁定' : '← RE-LOCK'}</span>
+                    <span class="wpg-bolt-prompt--right">{content.locale === 'zh' ? '向右滑动放行 →' : 'SLIDE TO GO →'}</span>
+                  </div>
+                  <div class="wpg-bolt-thumb" data-wp-thumb aria-hidden="true">
+                    <span class="wpg-bolt-knurl"><span></span><span></span><span></span></span>
+                    <span class="wpg-bolt-thumb__label" data-wp-thumb-label>
+                      {content.locale === 'zh' ? '锁定' : 'LOCK'}
+                    </span>
+                  </div>
+                </div>
+                <span class="wpg-detent-lamp" aria-live="polite">
+                  <span class="wpg-detent-lamp__dot" aria-hidden="true"></span>
+                  <span data-wp-lamp-label>{content.locale === 'zh' ? '拦截中' : 'HELD'}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wpg-footer">
+            <ol class="wpg-timeline">
+              <li class="wpg-step" data-wp-step="0" data-lit="done">
+                <span class="wpg-step__dot" aria-hidden="true"></span>
+                <span data-wp-step-label>{content.locale === 'zh' ? '防抖聚合' : 'Debounced'}</span>
+              </li>
+              <li class="wpg-step-arrow" aria-hidden="true">→</li>
+              <li class="wpg-step" data-wp-step="1" data-lit="done">
+                <span class="wpg-step__dot" aria-hidden="true"></span>
+                <span data-wp-step-label>{content.locale === 'zh' ? '只读沙盒' : 'Read-Only Sandbox'}</span>
+              </li>
+              <li class="wpg-step-arrow" aria-hidden="true">→</li>
+              <li class="wpg-step" data-wp-step="2" data-lit="idle">
+                <span class="wpg-step__dot" aria-hidden="true"></span>
+                <span data-wp-step-label>{content.locale === 'zh' ? '批准放行 ✓' : 'Approved Go ✓'}</span>
+              </li>
+            </ol>
+            <a
+              class="plate-inline-btn wpg-footer__link"
+              href={content.watchpost.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {content.chrome.open}
+            </a>
           </div>
         </div>
       </article>
 
-      <!-- PLATE 09: Daily Brief (CSS 3D Center-Fold Interactive Letterpress Broadsheet) -->
+      <!-- PLATE 09: Daily Brief (A · Multi-Column Editorial Broadsheet | B · True Curved Canvas 2D Page Curl) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="brief">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.brief.plaque}</span>
@@ -574,262 +783,496 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
           </a>
         </div>
         <div
-          class="plate-canvas plate-brief-fold"
-          data-brief-fold-root
+          class="plate-canvas plate-brief-ab"
+          data-brief-ab-root
+          data-db-variant="a"
+          data-db-mode="full"
           data-brief-feed={content.brief.feedUrl}
-          data-mode="full"
+          data-locale={content.locale}
         >
           <script type="application/json" id="brief-fallback-issues" set:html={JSON.stringify(briefFallbackIssues)} />
 
-          <div class="bf-stage" data-brief-stage data-dragging="false" style="--fold: 0; --peel-shadow: 0;">
-            <!-- UNDERNEATH NEXT ISSUE (revealed live as the lower page folds upward!) -->
-            <div class="bf-sheet bf-sheet--under" data-brief-under aria-hidden="true">
-              <div class="bf-half bf-upper">
-                <div class="bf-masthead">
-                  <span class="brief-masthead__live">
-                    <span class="studio-mark__dot" aria-hidden="true"></span>
-                    <span data-bf-issue>{content.brief.archive2Issue}</span>
-                  </span>
-                  <span class="bf-paper-name">{content.brief.mastheadTitle}</span>
-                  <time data-bf-date>{content.brief.archive2Date}</time>
-                </div>
-                <div class="bf-hero-row">
-                  <h3 class="bf-headline" data-bf-title>{content.brief.archive2Title}</h3>
-                  <div class="bf-provenance">
-                    <span class="bs-seal-dot" aria-hidden="true"></span>
-                    <span>{content.brief.sealLabel}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="bf-half bf-lower-under">
-                <div class="bf-under-shade" aria-hidden="true"></div>
-                <ul class="bf-bullets" data-bf-bullets>
-                  <li><span class="bs-num">01</span><span>{content.brief.archive2Title}</span></li>
-                </ul>
-                <div class="bf-under-preview">
-                  <span class="bf-under-kicker" data-bf-under-issue>{content.brief.archive2Issue}</span>
-                  <strong class="bf-under-headline" data-bf-under-title>{content.brief.archive2Title}</strong>
-                </div>
-                <div class="bf-sheet-foot">
-                  <span>{content.brief.editionLabel}</span>
-                  <a class="broadsheet__read" data-bf-link href={content.brief.href} target="_blank" rel="noopener noreferrer">
-                    {content.brief.readLabel} →
-                  </a>
-                </div>
-              </div>
+          <!-- Top Subtle A/B Comparison Chrome -->
+          <div class="db-ab-bar">
+            <div
+              class="db-ab-toggle"
+              role="tablist"
+              aria-label={content.locale === 'zh' ? 'Daily Brief 视图方案切换' : 'Daily Brief display mode'}
+            >
+              <button type="button" role="tab" class="db-ab-toggle__btn" data-db-switch="a" aria-selected="true">
+                <span class="db-ab-toggle__dot" aria-hidden="true"></span>
+                <span>{content.locale === 'zh' ? 'A · 报刊编辑' : 'A · Editorial'}</span>
+              </button>
+              <button type="button" role="tab" class="db-ab-toggle__btn" data-db-switch="b" aria-selected="false">
+                <span class="db-ab-toggle__dot" aria-hidden="true"></span>
+                <span>{content.locale === 'zh' ? 'B · 物理卷页' : 'B · Paper Curl'}</span>
+              </button>
             </div>
 
-            <!-- CURRENT ACTIVE BROADSHEET (Upper Static Half + Real 3D Center-Folding Lower Flap) -->
-            <div class="bf-sheet bf-sheet--current" data-brief-current>
-              <div class="bf-half bf-upper">
-                <div class="bf-masthead">
-                  <span class="brief-masthead__live">
-                    <span class="studio-mark__dot" aria-hidden="true"></span>
-                    <span data-bf-issue>{content.brief.liveTag}</span>
-                  </span>
-                  <span class="bf-paper-name">{content.brief.mastheadTitle}</span>
-                  <time data-bf-date datetime={content.brief.fallbackDate}>{content.brief.fallbackDate}</time>
+            <div class="db-ab-status">
+              <span class="db-live-dot" data-db-live-dot aria-hidden="true"></span>
+              <span data-db-feed-status>{content.brief.liveTag}</span>
+            </div>
+          </div>
+
+          <!-- VARIANT A: Lush Interactive Multi-Column Editorial Broadsheet -->
+          <section
+            class="db-panel db-panel--a"
+            data-db-panel="a"
+            aria-label={content.locale === 'zh' ? '方案 A · 交互多栏报刊' : 'Variant A · Editorial Broadsheet'}
+          >
+            <div class="db-sheet" data-db-sheet>
+              <header class="db-masthead">
+                <div
+                  class="db-issue-pills"
+                  role="tablist"
+                  aria-label={content.locale === 'zh' ? '选择近期报刊' : 'Recent issues'}
+                  data-db-issue-pills
+                >
+                  <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="0" aria-selected="true">№ 076</button>
+                  <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="1" aria-selected="false">№ 075</button>
+                  <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="2" aria-selected="false">№ 074</button>
                 </div>
 
-                <div class="bf-hero-row">
-                  <h2 class="bf-headline" data-bf-title>{content.brief.fallbackTitle}</h2>
-                  <div class="bf-provenance">
-                    <span class="bs-seal-dot" aria-hidden="true"></span>
-                    <span>{content.brief.sealLabel}</span>
+                <span class="db-paper-name">{content.brief.mastheadTitle}</span>
+
+                <div class="db-masthead-right">
+                  <time class="db-date" data-db-date datetime={content.brief.fallbackDate}>{content.brief.fallbackDate}</time>
+                  <div class="db-mode-switch" role="group" aria-label={content.locale === 'zh' ? '阅读密度' : 'Reading density'}>
+                    <button type="button" class="db-mode-btn" data-db-mode-btn="90s" aria-pressed="false">90s</button>
+                    <button type="button" class="db-mode-btn" data-db-mode-btn="full" aria-pressed="true">
+                      {content.locale === 'zh' ? '全文' : 'Full'}
+                    </button>
                   </div>
                 </div>
-              </div>
+              </header>
 
-              <!-- Tactile horizontal center-fold crease line -->
-              <div class="bf-crease-bar" aria-hidden="true"></div>
+              <div class="db-editorial" data-db-editorial data-swapping="false">
+                <div class="db-lead-col">
+                  <div class="db-kicker-row">
+                    <span class="db-kicker-issue" data-db-issue-label>{content.brief.liveTag}</span>
+                    <span class="db-mode-badge" data-db-mode-badge>
+                      {content.locale === 'zh' ? '90 秒速览' : '90S SCAN'}
+                    </span>
+                  </div>
+                  <h2 class="db-headline" data-db-headline>{content.brief.fallbackTitle}</h2>
+                  <p class="db-deck" data-db-deck>
+                    {content.locale === 'zh'
+                      ? '点击任意条目展开原文深度摘录与一手信源链接。'
+                      : 'Click any dispatch to reveal its full editorial excerpt & primary source.'}
+                  </p>
+                </div>
 
-              <!-- Real 3D Rotating Lower Page Flap (drag up or click dog-ear corner to peel!) -->
-              <div class="bf-half bf-flap" data-brief-flap>
-                <div class="bf-flap__front">
-                  <div class="bf-fold-lighting" aria-hidden="true"></div>
-                  <ul class="bf-bullets" data-bf-bullets>
+                <div class="db-dispatches-col">
+                  <ol class="db-dispatches" data-db-dispatches>
                     {
                       content.brief.fallbackBullets.map((b, i) => (
-                        <li>
-                          <span class="bs-num">{String(i + 1).padStart(2, '0')}</span>
-                          <span>{b}</span>
+                        <li class="db-dispatch" data-db-dispatch={i} data-expanded="false">
+                          <button type="button" class="db-dispatch__trigger" aria-expanded="false">
+                            <span class="db-dispatch__num">{String(i + 1).padStart(2, '0')}</span>
+                            <span class="db-dispatch__copy">
+                              <span class="db-dispatch__summary">{b}</span>
+                            </span>
+                            <span class="db-dispatch__chevron" aria-hidden="true">+</span>
+                          </button>
+                          <div class="db-dispatch__drawer" data-db-drawer>
+                            <div class="db-dispatch__drawer-inner"></div>
+                          </div>
                         </li>
                       ))
                     }
-                  </ul>
-                  <div class="bf-sheet-foot">
-                    <span>{content.brief.editionLabel}</span>
-                    <a
-                      class="broadsheet__read"
-                      data-bf-link
-                      href={content.brief.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {content.brief.readLabel} →
-                    </a>
-                  </div>
-                  <button
-                    type="button"
-                    class="broadsheet__curl"
-                    data-brief-curl
-                    aria-label={content.brief.nextSheetLabel}
-                    title={content.brief.nextSheetLabel}
-                  ></button>
-                </div>
-
-                <div class="bf-flap__back" aria-hidden="true">
-                  <div class="bf-back-shade"></div>
-                  <span class="bf-back-stamp" data-bf-under-issue>{content.brief.archive2Issue}</span>
-                  <span class="bf-back-meta">{content.brief.mastheadTitle} · ARCHIVE</span>
+                  </ol>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div class="brief-bar">
-            <div class="bf-dots" data-bf-dots role="tablist" aria-label="Recent editions">
-              <button type="button" class="bf-dot" data-bf-dot="0" aria-current="true" aria-label="Latest issue"></button>
-              <button type="button" class="bf-dot" data-bf-dot="1" aria-current="false" aria-label="Previous issue"></button>
-              <button type="button" class="bf-dot" data-bf-dot="2" aria-current="false" aria-label="Earlier issue"></button>
-              <span class="bf-drag-cue">
-                {content.locale === 'zh' ? '向上掀起下半页翻阅往期' : 'Drag lower page up to peel'}
-              </span>
+              <footer class="db-colophon">
+                <div class="db-colophon__left">
+                  <span class="db-seal-dot" aria-hidden="true"></span>
+                  <span class="db-colophon__seal">{content.brief.sealLabel}</span>
+                  <span class="db-colophon__sep" aria-hidden="true">·</span>
+                  <a class="db-colophon__feed" href="https://brief.popcornnn.xyz/rss.xml" target="_blank" rel="noopener noreferrer">RSS</a>
+                  <span class="db-colophon__sep" aria-hidden="true">·</span>
+                  <a class="db-colophon__feed" href={content.brief.feedUrl} target="_blank" rel="noopener noreferrer">JSON</a>
+                </div>
+                <a
+                  class="db-colophon__read"
+                  data-db-read-link
+                  href={content.brief.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {content.brief.readLabel} →
+                </a>
+              </footer>
             </div>
-            <div class="brief-bar__actions">
-              <button type="button" class="plate-inline-btn" data-brief-90s aria-pressed="false">
-                90s
-              </button>
-              <button type="button" class="plate-inline-btn" data-brief-cycle>
-                {content.brief.nextSheetLabel}
-              </button>
-              <a class="plate-inline-btn" href={content.brief.href} target="_blank" rel="noopener noreferrer">
-                {content.chrome.open}
-              </a>
+          </section>
+
+          <!-- VARIANT B: True Curved Canvas 2D Physical Page Curl -->
+          <section
+            class="db-panel db-panel--b"
+            data-db-panel="b"
+            aria-label={content.locale === 'zh' ? '方案 B · 物理卷页画布' : 'Variant B · Physical Page Curl'}
+            hidden
+          >
+            <div class="db-curl-stage" data-db-curl-stage data-dragging="false">
+              <canvas
+                id="brief-curl-canvas"
+                class="db-curl-canvas"
+                aria-label={content.locale === 'zh' ? '可拖拽卷页的 Daily Brief 实体报刊' : 'Interactive physical page-curl broadsheet'}
+              ></canvas>
             </div>
-          </div>
+
+            <div class="db-curl-bar">
+              <div class="db-curl-bar__left">
+                <div class="db-curl-dots" data-db-curl-dots role="tablist" aria-label={content.locale === 'zh' ? '往期索引' : 'Recent editions'}>
+                  <button type="button" class="db-curl-dot" data-db-curl-dot="0" aria-current="true" aria-label="Issue 1"></button>
+                  <button type="button" class="db-curl-dot" data-db-curl-dot="1" aria-current="false" aria-label="Issue 2"></button>
+                  <button type="button" class="db-curl-dot" data-db-curl-dot="2" aria-current="false" aria-label="Issue 3"></button>
+                </div>
+                <span class="db-curl-hint">
+                  {content.locale === 'zh' ? '拖拽右下角斜向卷页翻阅' : 'Drag bottom-right corner to curl page'}
+                </span>
+              </div>
+
+              <div class="db-curl-bar__actions">
+                <button type="button" class="plate-inline-btn" data-db-next>
+                  {content.locale === 'zh' ? '翻阅下期' : 'Next issue'}
+                </button>
+                <a
+                  class="plate-inline-btn"
+                  data-db-b-read-link
+                  href={content.brief.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {content.brief.readLabel} ↗
+                </a>
+              </div>
+            </div>
+          </section>
         </div>
       </article>
 
-      <!-- PLATE 10: Toolbench (2×2 Blueprint Grid + Full-Width Homebrew Conduit Bar) -->
+      <!-- PLATE 10: Toolbench (Rauno 2-Column Swiss Interactive Specimen Drawer) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="9" data-plate-id="toolbench">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.toolbench.plaque}</span>
           <span class="plate-plaque__caption">{content.toolbench.caption}</span>
         </div>
-        <div class="plate-canvas plate-toolbench">
-          <div class="tb-grid tb-grid--2x2">
-            {
-              content.toolbench.items
-                .filter((item) => item.id !== 'homebrew')
-                .map((item) => (
-                  <div class="tb-cell" data-blueprint={item.id}>
-                    <a class="tb-cell__link" href={item.href} target="_blank" rel="noopener noreferrer">
-                      <div class="tb-schematic" aria-hidden="true">
-                        {item.id === 'specpack' && (
-                          <svg viewBox="0 0 120 64" fill="none">
-                            <polygon class="bp-layer bp-layer--3" points="22,42 60,26 98,42 60,58" stroke="currentColor" stroke-width="1" opacity="0.24" />
-                            <polygon class="bp-layer bp-layer--2" points="22,32 60,16 98,32 60,48" stroke="currentColor" stroke-width="1" opacity="0.48" />
-                            <polygon class="bp-layer bp-layer--1" points="22,22 60,6 98,22 60,38" stroke="currentColor" stroke-width="1.1" />
-                            <circle cx="60" cy="22" r="3" fill="var(--accent)" />
-                          </svg>
-                        )}
-                        {item.id === 'skills' && (
-                          <svg viewBox="0 0 120 64" fill="none">
-                            <circle class="bp-orbit" cx="60" cy="32" r="22" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.45" />
-                            <circle cx="44" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.3" />
-                            <circle cx="76" cy="32" r="14" stroke="currentColor" stroke-width="1" opacity="0.72" />
-                            <line x1="16" y1="32" x2="104" y2="32" stroke="currentColor" stroke-width="0.9" opacity="0.22" />
-                            <circle cx="60" cy="32" r="3.2" fill="var(--accent)" />
-                          </svg>
-                        )}
-                        {item.id === 'linkget' && (
-                          <svg viewBox="0 0 120 64" fill="none">
-                            <path class="bp-flow" d="M 16 14 C 46 14, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
-                            <path class="bp-flow" d="M 16 50 C 46 50, 46 32, 66 32" stroke="currentColor" stroke-width="1" opacity="0.55" />
-                            <rect x="68" y="14" width="34" height="36" stroke="currentColor" stroke-width="1.1" />
-                            <line x1="75" y1="24" x2="95" y2="24" stroke="currentColor" stroke-width="1" opacity="0.38" />
-                            <line x1="75" y1="31" x2="91" y2="31" stroke="currentColor" stroke-width="1" opacity="0.38" />
-                            <line x1="75" y1="38" x2="87" y2="38" stroke="currentColor" stroke-width="1" opacity="0.38" />
-                            <circle cx="68" cy="32" r="3" fill="var(--accent)" />
-                          </svg>
-                        )}
-                        {item.id === 'feishu' && (
-                          <svg viewBox="0 0 120 64" fill="none">
-                            <rect x="18" y="14" width="28" height="36" stroke="currentColor" stroke-width="1" opacity="0.35" />
-                            <line x1="50" y1="32" x2="70" y2="32" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" />
-                            <rect x="74" y="14" width="28" height="36" stroke="currentColor" stroke-width="1.1" />
-                            <path d="M 80 24 L 84 28 L 80 32" stroke="currentColor" stroke-width="1" />
-                            <line x1="87" y1="28" x2="96" y2="28" stroke="currentColor" stroke-width="1" />
-                            <line x1="80" y1="38" x2="96" y2="38" stroke="currentColor" stroke-width="1" opacity="0.4" />
-                            <circle class="bp-dot-slide" cx="60" cy="32" r="3" fill="var(--accent)" />
-                          </svg>
-                        )}
-                      </div>
+        <div class="plate-canvas plate-toolbench-drawer" data-toolbench-drawer data-locale={content.locale}>
+          <aside class="tbd-index" aria-label={content.toolbench.plaque}>
+            <div class="tbd-index__head">
+              <span>{content.locale === 'zh' ? '05 件工坊标本' : '05 SPECIMENS · LOCAL-FIRST'}</span>
+              <span class="tbd-kbd-hint" aria-hidden="true">
+                <span class="tbd-kbd">↑</span>
+                <span class="tbd-kbd">↓</span>
+              </span>
+            </div>
 
-                      <div class="tb-meta">
-                        <div class="tb-title-row">
-                          <strong class="tb-name">{item.name}</strong>
-                          <span class="arrow-shift">↗</span>
-                        </div>
-                        <p class="tb-gloss">{item.gloss}</p>
-                      </div>
-                    </a>
-
-                    {item.installCmd && (
-                      <button
-                        type="button"
-                        class="util-copy-btn tb-brew-btn"
-                        data-copy-brew={item.installCmd}
-                        data-label-default={content.chrome.copyBrew}
-                        data-label-copied={content.chrome.copied}
-                        title={item.installCmd}
-                      >
-                        {content.chrome.copyBrew}
-                      </button>
-                    )}
+            <div class="tbd-list" role="tablist" aria-orientation="vertical">
+              {
+                content.toolbench.items.map((item, idx) => (
+                  <div
+                    class="tbd-row"
+                    role="tab"
+                    tabindex={idx === 0 ? '0' : '-1'}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    data-tb-row={item.id}
+                    data-tb-title={item.name}
+                    data-tb-href={item.href}
+                    data-active={idx === 0 ? 'true' : 'false'}
+                  >
+                    <div class="tbd-row__top">
+                      <span class="tbd-row__lead">
+                        <span class="tbd-row__dot" aria-hidden="true"></span>
+                        <span class="tbd-row__num">{String(idx + 1).padStart(2, '0')}</span>
+                        <span class="tbd-row__name">{item.name}</span>
+                      </span>
+                      <span class="tbd-row__actions">
+                        {item.installCmd && (
+                          <button
+                            type="button"
+                            class="tbd-mini-copy"
+                            data-tb-copy={item.installCmd}
+                            data-label-default={content.chrome.copyBrew}
+                            data-label-copied={content.chrome.copied}
+                            title={item.installCmd}
+                          >
+                            {content.chrome.copyBrew}
+                          </button>
+                        )}
+                        <a
+                          class="tbd-row__link"
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${item.name} ↗`}
+                        >
+                          ↗
+                        </a>
+                      </span>
+                    </div>
+                    <p class="tbd-row__gloss">{item.gloss}</p>
                   </div>
                 ))
-            }
-          </div>
+              }
+            </div>
+          </aside>
 
-          {
-            content.toolbench.items
-              .filter((item) => item.id === 'homebrew')
-              .map((tap) => (
-                <div class="tb-conduit">
-                  <a class="tb-conduit__main" href={tap.href} target="_blank" rel="noopener noreferrer">
-                    <svg class="tb-conduit__svg" viewBox="0 0 84 28" fill="none" aria-hidden="true">
-                      <line x1="4" y1="14" x2="80" y2="14" stroke="currentColor" stroke-width="1.1" />
-                      <rect x="16" y="9" width="10" height="10" fill="#ffffff" stroke="currentColor" stroke-width="1" />
-                      <rect x="37" y="9" width="10" height="10" fill="#ffffff" stroke="currentColor" stroke-width="1.1" />
-                      <rect x="58" y="9" width="10" height="10" fill="#ffffff" stroke="currentColor" stroke-width="1" />
-                      <circle cx="42" cy="14" r="2.8" fill="var(--accent)" />
-                    </svg>
-                    <div class="tb-conduit__text">
-                      <strong class="tb-name">{tap.name}</strong>
-                      <span class="tb-conduit__gloss">{tap.gloss}</span>
-                    </div>
-                  </a>
-                  <div class="tb-conduit__actions">
-                    {tap.installCmd && (
-                      <button
-                        type="button"
-                        class="util-copy-btn"
-                        data-copy-brew={tap.installCmd}
-                        data-label-default={`$ ${tap.installCmd}`}
-                        data-label-copied={content.chrome.copied}
-                      >
-                        $ {tap.installCmd}
-                      </button>
-                    )}
-                    <a class="arrow-shift" href={tap.href} target="_blank" rel="noopener noreferrer" aria-label={tap.name}>
-                      ↗
-                    </a>
+          <section class="tbd-stage" aria-live="polite">
+            <div class="tbd-stage__head">
+              <span class="tbd-stage__id">
+                <span class="tbd-stage__dot" aria-hidden="true"></span>
+                <span data-tb-stage-label>01 / 05 · SPECPACK</span>
+              </span>
+              <a
+                class="tbd-stage__open"
+                data-tb-stage-open
+                href={content.toolbench.items[0].href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {content.chrome.open}
+              </a>
+            </div>
+
+            <div class="tbd-viewport">
+              <!-- 01 SpecPack -->
+              <div class="tbd-specimen" data-tb-specimen="specpack" data-active="true" aria-hidden="false">
+                <div class="tbd-card">
+                  <div class="tbd-chrome">
+                    <span class="tbd-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="tbd-chrome__title">examples/port-tools/spec.yaml</span>
+                    <button type="button" class="tbd-spec-recheck" data-spec-recheck>
+                      {content.locale === 'zh' ? '重新校验' : 'Re-check'}
+                    </button>
+                  </div>
+                  <div class="tbd-code-sheet">
+                    <div class="tbd-code-line"><span class="tbd-ln">01</span><span><span class="tbd-yk">pack:</span> <span class="tbd-ys">port-tools</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">02</span><span><span class="tbd-yk">format_version:</span> <span class="tbd-yv">"0.2"</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">03</span><span><span class="tbd-yk">invariants:</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">04</span><span>  - <span class="tbd-yk">id:</span> <span class="tbd-ys">INV-01</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">05</span><span>    <span class="tbd-yk">rule:</span> <span class="tbd-yv">"Map live TCP listeners → repo root"</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">06</span><span>  - <span class="tbd-yk">id:</span> <span class="tbd-ys">INV-02</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">07</span><span>    <span class="tbd-yk">rule:</span> <span class="tbd-yv">"Zero daemon · zero root privilege"</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">08</span><span>  - <span class="tbd-yk">id:</span> <span class="tbd-ys">INV-03</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">09</span><span>    <span class="tbd-yk">verify:</span> <span class="tbd-yv">"eval/validate.py --strict"</span></span></div>
+                    <div class="tbd-code-line"><span class="tbd-ln">10</span><span class="tbd-yc"># rebuildable surface · invariant truths locked</span></div>
+                  </div>
+                  <div class="tbd-verify-strip" data-spec-verify data-checking="false">
+                    <span class="tbd-verify-left">
+                      <span class="tbd-green-led" aria-hidden="true"></span>
+                      <span data-spec-verify-text>
+                        {content.locale === 'zh'
+                          ? 'specpack check · 14/14 条不变量通过 · 0 漂移'
+                          : 'specpack check · 14/14 invariants passed · 0 drift'}
+                      </span>
+                    </span>
                   </div>
                 </div>
-              ))
-          }
+              </div>
+
+              <!-- 02 Personal Skills -->
+              <div class="tbd-specimen" data-tb-specimen="skills" data-active="false" aria-hidden="true">
+                <div class="tbd-card">
+                  <div class="tbd-chrome">
+                    <span class="tbd-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="tbd-chrome__title">~/.skills/ · SKILL.md</span>
+                    <span class="tbd-chrome__pill">MIT</span>
+                  </div>
+                  <div class="tbd-skills-body">
+                    <div class="tbd-tree">
+                      <span class="tbd-tree__root">.skills/</span>
+                      <div class="tbd-tree__grid">
+                        <button type="button" class="tbd-skill-node" data-skill-node="delivery" aria-pressed="true">
+                          <span>delivery/</span><span class="tbd-skill-node__tag">SKILL.md</span>
+                        </button>
+                        <button type="button" class="tbd-skill-node" data-skill-node="ui-vault" aria-pressed="false">
+                          <span>ui-vault/</span><span class="tbd-skill-node__tag">SKILL.md</span>
+                        </button>
+                        <button type="button" class="tbd-skill-node" data-skill-node="humanize-text" aria-pressed="false">
+                          <span>humanize-text/</span><span class="tbd-skill-node__tag">SKILL.md</span>
+                        </button>
+                        <button type="button" class="tbd-skill-node" data-skill-node="lark" aria-pressed="false">
+                          <span>lark/</span><span class="tbd-skill-node__tag">SKILL.md</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="tbd-frontmatter">
+                      <span class="tbd-fm-delim">---</span>
+                      <span class="tbd-fm-row"><span class="tbd-yk">name:</span> <span class="tbd-ys" data-fm-name>delivery</span></span>
+                      <span class="tbd-fm-row"><span class="tbd-yk">trigger:</span> <span class="tbd-yv" data-fm-trigger>"deliver changes, open PR, or clean up branch"</span></span>
+                      <span class="tbd-fm-row"><span class="tbd-yk">scope:</span> <span class="tbd-yv" data-fm-scope>git-push | github-pr | worktree-cleanup</span></span>
+                      <span class="tbd-fm-row"><span class="tbd-yk">guardrail:</span> <span class="tbd-yv" data-fm-guardrail>"independent review before merge · verify HEAD"</span></span>
+                      <span class="tbd-fm-delim">---</span>
+                    </div>
+                  </div>
+                  <div class="tbd-compat-bar">
+                    <span class="tbd-compat-dots">
+                      <span class="tbd-compat-item"><i></i>agy</span>
+                      <span class="tbd-compat-item"><i></i>codex</span>
+                      <span class="tbd-compat-item"><i></i>claude</span>
+                    </span>
+                    <span>{content.locale === 'zh' ? '本地私有配置隔离' : 'LOCAL PROFILE'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 03 Linkget -->
+              <div class="tbd-specimen" data-tb-specimen="linkget" data-active="false" aria-hidden="true">
+                <div class="tbd-card">
+                  <div class="tbd-chrome">
+                    <span class="tbd-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="tbd-chrome__title">linkget v0.4.1 · ffprobe ✓</span>
+                    <span class="tbd-chrome__pill">0 CLOUD</span>
+                  </div>
+                  <div class="tbd-linkget-body">
+                    <div class="tbd-media-strip">
+                      <div class="tbd-thumb tbd-thumb--photo">
+                        <span class="tbd-thumb__tag">PHOTO</span>
+                        <span class="tbd-thumb__foot"><span>IMG_01.jpg</span><span>1.9M</span></span>
+                      </div>
+                      <div class="tbd-thumb tbd-thumb--live">
+                        <span class="tbd-thumb__tag">◎ LIVE</span>
+                        <span class="tbd-thumb__foot"><span>LIVE_02.mov</span><span>2.4s</span></span>
+                      </div>
+                      <div class="tbd-thumb tbd-thumb--audio">
+                        <span class="tbd-thumb__tag">AUDIO</span>
+                        <div class="tbd-waveform" aria-hidden="true">
+                          <span style="height: 36%"></span><span style="height: 72%"></span><span style="height: 52%"></span>
+                          <span style="height: 92%"></span><span style="height: 64%"></span><span style="height: 84%"></span>
+                          <span style="height: 44%"></span><span style="height: 68%"></span><span style="height: 34%"></span>
+                        </div>
+                        <span class="tbd-thumb__foot"><span>TRACK.m4a</span><span>320k</span></span>
+                      </div>
+                    </div>
+                    <div class="tbd-md-snippet">
+                      <h4 class="tbd-md-snippet__h1">
+                        {content.locale === 'zh' ? '本地优先软件的归档手感' : 'Local-First Software Archives'}
+                      </h4>
+                      <p class="tbd-md-snippet__p">
+                        {content.locale === 'zh'
+                          ? '提取干净的 Markdown 正文、实况照片配对与无损音频，经 ffprobe 完整性校验后直存本地。'
+                          : 'Extracted clean Markdown, Live Photo pairs, and tagged audio — byte-verified with ffprobe and saved offline.'}
+                      </p>
+                      <span class="tbd-md-snippet__code">![cover](./assets/IMG_01.jpg) · SHA-256 verified</span>
+                    </div>
+                  </div>
+                  <div class="tbd-path-bar">
+                    <span class="tbd-path-str">~/Archives/2026-12/local-first-interfaces/</span>
+                    <span>4.8 MB</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 04 Feishu Grabber -->
+              <div class="tbd-specimen" data-tb-specimen="feishu" data-active="false" aria-hidden="true">
+                <div class="tbd-card">
+                  <div class="tbd-chrome">
+                    <span class="tbd-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="tbd-chrome__title">feishu-grab · Chrome AppleScript</span>
+                    <span class="tbd-chrome__pill">NO EXT</span>
+                  </div>
+                  <div class="tbd-feishu-body">
+                    <div class="tbd-pane">
+                      <div class="tbd-pane__head">
+                        <span>FEISHU CLOUD DOC</span>
+                        <span>WIKI</span>
+                      </div>
+                      <div class="tbd-feishu-doc-title">
+                        {content.locale === 'zh' ? 'Q4 架构设计评审纪要' : 'Q4 Architecture RFC'}
+                      </div>
+                      <div class="tbd-feishu-callout">
+                        {content.locale === 'zh' ? '复用日常 Chrome 登录态，免插件零配置导出。' : 'Reuses daily Chrome session — zero tokens or extensions.'}
+                      </div>
+                      <div class="tbd-feishu-blocks">
+                        <span class="tbd-skel"></span>
+                        <span class="tbd-skel tbd-skel--short"></span>
+                        <div class="tbd-skel--img">embedded-diagram.png</div>
+                      </div>
+                    </div>
+
+                    <div class="tbd-arrow-bridge" aria-hidden="true">
+                      <strong>→</strong>
+                      <span>EXPORT</span>
+                    </div>
+
+                    <div class="tbd-pane tbd-pane--local">
+                      <div class="tbd-pane__head">
+                        <span>LOCAL MARKDOWN</span>
+                        <span>.MD</span>
+                      </div>
+                      <div class="tbd-local-files">
+                        <div class="tbd-local-file"><strong>index.md</strong><span>18 KB</span></div>
+                        <div class="tbd-local-file"><span>assets/arch-01.png</span><span>214 KB</span></div>
+                        <div class="tbd-local-file"><span>assets/flow-02.webp</span><span>96 KB</span></div>
+                      </div>
+                      <span class="tbd-offline-badge">
+                        ✓ {content.locale === 'zh' ? '100% 离线静态资源' : '100% offline assets'}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="tbd-cli-bar">
+                    <span>$ feishu-grab --folder ~/Exports</span>
+                    <button
+                      type="button"
+                      class="tbd-mini-copy"
+                      data-tb-copy="feishu-grab --folder ~/Exports"
+                      data-label-default={content.locale === 'zh' ? '复制' : 'Copy'}
+                      data-label-copied={content.chrome.copied}
+                    >
+                      {content.locale === 'zh' ? '复制' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 05 Homebrew Tap -->
+              <div class="tbd-specimen" data-tb-specimen="homebrew" data-active="false" aria-hidden="true">
+                <div class="tbd-card">
+                  <div class="tbd-chrome">
+                    <span class="tbd-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="tbd-chrome__title">zsh — ~/Workspace</span>
+                    <span class="tbd-chrome__pill">MACOS ARM64</span>
+                  </div>
+                  <div class="tbd-term-cmd">
+                    <span class="tbd-term-prompt">
+                      <span class="tbd-term-dollar">$</span>
+                      <span>brew tap Popcornnnnnnnn/tap</span>
+                    </span>
+                    <button
+                      type="button"
+                      class="tbd-mini-copy"
+                      data-tb-copy="brew tap Popcornnnnnnnn/tap"
+                      data-label-default={content.locale === 'zh' ? '复制' : 'Copy'}
+                      data-label-copied={content.chrome.copied}
+                    >
+                      {content.locale === 'zh' ? '复制' : 'Copy'}
+                    </button>
+                  </div>
+                  <div class="tbd-brew-table">
+                    {
+                      brewPackages.map((bp) => (
+                        <button
+                          type="button"
+                          class="tbd-brew-item"
+                          data-tb-copy={bp.cmd}
+                          data-label-default={content.locale === 'zh' ? '复制' : 'Copy'}
+                          data-label-copied={content.chrome.copied}
+                          title={bp.cmd}
+                        >
+                          <span class="tbd-brew-pkg">{bp.pkg}</span>
+                          <span class={`tbd-brew-kind${bp.kind === 'cask' ? ' tbd-brew-kind--cask' : ''}`}>{bp.kind}</span>
+                          <span class="tbd-brew-desc">{content.locale === 'zh' ? bp.zh : bp.en}</span>
+                          <span class="tbd-brew-copy-pill" data-tb-copy-label>{content.locale === 'zh' ? '复制' : 'Copy'}</span>
+                        </button>
+                      ))
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </article>
 

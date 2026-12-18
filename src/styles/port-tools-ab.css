@@ -1,0 +1,2002 @@
+/* ============================================================================
+   Plate 07 · Port Tools A/B Comparison Exhibit
+   Variant A: Authentic macOS Menu Bar Popover (Light & Dark Glass)
+   Variant B: CNC-Milled Anodized Aluminum Thunderbolt Dock (4-Bay Cartridges)
+   ============================================================================ */
+
+.plate-porttools-ab {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--plate-h);
+  position: relative;
+  overflow: hidden;
+  background: #f5f5f4;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------------- Top Museum Sub-Bar & A/B Segmented Toggle ---------------- */
+.ptab-topbar {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(252, 252, 251, 0.96);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.08);
+  z-index: 20;
+}
+
+.ptab-topbar__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ptab-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.18);
+  flex-shrink: 0;
+}
+
+.ptab-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgba(10, 10, 10, 0.06);
+  border: 1px solid rgba(10, 10, 10, 0.07);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ptab-seg__btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #52525b;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.15;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.ptab-seg__btn:hover {
+  color: #09090b;
+}
+
+.ptab-seg__btn[aria-selected='true'] {
+  background: #ffffff;
+  color: #09090b;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.09),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------------- Stage Container & Smooth A/B Cross-Fade ---------------- */
+.ptab-stages {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.ptab-stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0) scale(0.992);
+  transition:
+    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0ms linear 260ms;
+}
+
+.plate-porttools-ab[data-pt-variant='a'] .ptab-stage--a,
+.plate-porttools-ab[data-pt-variant='b'] .ptab-stage--b {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0ms linear 0ms;
+}
+
+/* ============================================================================
+   VARIANT A — AUTHENTIC macOS MENU BAR POPOVER
+   ============================================================================ */
+.pt-mac-desktop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', var(--font-sans);
+  /* Light macOS Studio Wallpaper (Sonoma/Sequoia gallery satin mesh) */
+  background:
+    radial-gradient(110% 80% at 12% 18%, rgba(255, 255, 255, 0.82) 0%, transparent 55%),
+    radial-gradient(85% 90% at 88% 82%, rgba(164, 191, 224, 0.56) 0%, transparent 60%),
+    radial-gradient(75% 65% at 44% 72%, rgba(226, 214, 200, 0.52) 0%, transparent 58%),
+    linear-gradient(142deg, #e7edf4 0%, #dce4ee 42%, #e9e6e0 74%, #d7e1ec 100%);
+  transition: background 320ms ease;
+}
+
+.pt-mac-desktop::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8%;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 42% at 24% 46%, rgba(255, 255, 255, 0.42) 0%, transparent 72%),
+    linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.34) 49%, transparent 62%);
+  opacity: 0.9;
+  transition: opacity 320ms ease;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] {
+  background:
+    radial-gradient(92% 72% at 14% 16%, rgba(52, 82, 128, 0.38) 0%, transparent 58%),
+    radial-gradient(80% 85% at 84% 84%, rgba(30, 58, 95, 0.42) 0%, transparent 62%),
+    radial-gradient(60% 50% at 48% 68%, rgba(88, 60, 110, 0.22) 0%, transparent 60%),
+    linear-gradient(145deg, #0f131b 0%, #151b26 48%, #0d1118 100%);
+}
+
+.pt-mac-desktop[data-pt-theme='dark']::before {
+  background:
+    radial-gradient(50% 42% at 22% 44%, rgba(96, 165, 250, 0.09) 0%, transparent 70%),
+    linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.04) 49%, transparent 62%);
+}
+
+/* ---- Authentic Top macOS Menu Bar ---- */
+.pt-menubar {
+  position: relative;
+  z-index: 12;
+  height: 26px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+  color: #161618;
+  font-size: 12px;
+  line-height: 1;
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease,
+    color 280ms ease;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-menubar {
+  background: rgba(26, 29, 36, 0.72);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  color: #f3f4f6;
+}
+
+.pt-menubar__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.pt-menubar__apple {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.92;
+}
+
+.pt-menubar__app {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.pt-menubar__item {
+  font-weight: 400;
+  opacity: 0.72;
+  font-size: 11.5px;
+}
+
+.pt-menubar__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pt-menubar__status {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.pt-menubar__status:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.pt-menubar__status[aria-expanded='true'] {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-menubar__status:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-menubar__status[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pt-menubar__status:active {
+  transform: scale(0.95);
+}
+
+.pt-menubar__status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #22c55e;
+  box-shadow: 0 0 4px rgba(34, 197, 94, 0.7);
+}
+
+.pt-menubar__icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.84;
+}
+
+.pt-menubar__clock {
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  opacity: 0.9;
+}
+
+/* ---- Quiet Left Desktop Architectural Aside (Desktop Only) ---- */
+.pt-desktop-aside {
+  position: absolute;
+  left: 22px;
+  bottom: 20px;
+  max-width: 280px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 240ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pt-desktop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.54);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.22);
+  color: #18181b;
+  transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-desktop-badge {
+  background: rgba(24, 28, 36, 0.56);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f4f4f5;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+.pt-desktop-badge__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(6, 13, 54, 0.28);
+}
+
+.pt-desktop-badge__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pt-desktop-badge__title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.pt-desktop-badge__sub {
+  font-size: 10.5px;
+  opacity: 0.68;
+  line-height: 1.3;
+}
+
+.pt-reopen-btn {
+  appearance: none;
+  align-self: flex-start;
+  border: 0.5px solid rgba(0, 0, 0, 0.11);
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #27272a;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.pt-reopen-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
+  transform: translateY(-1px);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-reopen-btn {
+  background: rgba(34, 38, 48, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e4e4e7;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-reopen-btn:hover {
+  background: rgba(48, 54, 68, 0.88);
+}
+
+/* ---- macOS HUD Toast Notification (for Open in Browser / Copy URL feedback) ---- */
+.pt-mac-toast {
+  position: absolute;
+  left: 22px;
+  top: 40px;
+  z-index: 15;
+  max-width: 280px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 0.5px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.25);
+  color: #111827;
+  font-size: 11px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pt-mac-toast[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-mac-toast {
+  background: rgba(32, 36, 44, 0.9);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.6);
+}
+
+.pt-mac-toast__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+/* ---- 360px Authentic macOS SwiftUI Popover ---- */
+.pt-popover-wrap {
+  position: absolute;
+  top: 33px;
+  right: 16px;
+  width: 360px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 42px);
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  transform-origin: calc(100% - var(--pt-caret-right, 94px)) -7px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1.14, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.pt-popover-wrap[data-open='false'] {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.86);
+  pointer-events: none;
+}
+
+/* Crisp macOS Popover Caret Arrow aligned under Menu Bar Status Icon */
+.pt-popover-caret {
+  position: absolute;
+  top: -5px;
+  right: var(--pt-caret-right, 94px);
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  background: rgba(246, 247, 249, 0.92);
+  border-top: 0.5px solid rgba(0, 0, 0, 0.13);
+  border-left: 0.5px solid rgba(0, 0, 0, 0.13);
+  border-radius: 1.5px 0 0 0;
+  z-index: 1;
+  transition: background-color 260ms ease, border-color 260ms ease;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-popover-caret {
+  background: rgba(28, 31, 38, 0.94);
+  border-top-color: rgba(255, 255, 255, 0.15);
+  border-left-color: rgba(255, 255, 255, 0.15);
+}
+
+.pt-popover {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(246, 247, 249, 0.88);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 0.5px solid rgba(0, 0, 0, 0.13);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.78),
+    0 22px 48px -12px rgba(15, 23, 42, 0.28),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  color: #141517;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-popover {
+  background: rgba(26, 29, 36, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.09),
+    0 24px 56px -10px rgba(0, 0, 0, 0.62),
+    0 6px 16px rgba(0, 0, 0, 0.34);
+  color: #f3f4f6;
+}
+
+/* ---- Popover Header ---- */
+.pt-pop-header {
+  flex: 0 0 auto;
+  padding: 10px 12px 8px;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-pop-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.pt-pop-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pt-pop-title-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pt-pop-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pt-pop-brand h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.pt-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-live-pill {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+}
+
+.pt-live-pill__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+.pt-pop-subtitle {
+  font-size: 10.5px;
+  color: #6b7280;
+  line-height: 1.2;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-pop-subtitle {
+  color: #9ca3af;
+}
+
+.pt-pop-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pt-tool-btn {
+  appearance: none;
+  border: 0.5px solid transparent;
+  background: transparent;
+  color: #4b5563;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pt-tool-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111827;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-tool-btn {
+  color: #9ca3af;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.pt-tool-btn[data-spinning='true'] svg {
+  animation: pt-spin 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pt-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Inline macOS Filter Input ---- */
+.pt-filter-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pt-filter-icon {
+  position: absolute;
+  left: 8px;
+  color: #8b919c;
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.pt-filter-input {
+  width: 100%;
+  height: 25px;
+  padding: 0 24px 0 25px;
+  border-radius: 6px;
+  border: 0.5px solid rgba(0, 0, 0, 0.11);
+  background: rgba(255, 255, 255, 0.78);
+  color: #111827;
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 220ms ease;
+}
+
+.pt-filter-input::placeholder {
+  color: #8c929d;
+}
+
+.pt-filter-input:focus {
+  border-color: #0a84ff;
+  box-shadow: 0 0 0 2.5px rgba(10, 132, 255, 0.22);
+  background: #ffffff;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-filter-input {
+  background: rgba(15, 17, 22, 0.62);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f3f4f6;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-filter-input::placeholder {
+  color: #717684;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-filter-input:focus {
+  border-color: #0a84ff;
+  background: rgba(15, 17, 22, 0.9);
+}
+
+.pt-filter-clear {
+  appearance: none;
+  position: absolute;
+  right: 5px;
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.14);
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pt-filter-clear[data-visible='true'] {
+  display: inline-flex;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-filter-clear {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ---- Popover Cards Scrollable Area ---- */
+.pt-pop-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 7px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 120, 128, 0.3) transparent;
+}
+
+.pt-card {
+  position: relative;
+  border-radius: 9px;
+  padding: 7px 10px 7px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 0.5px solid rgba(0, 0, 0, 0.075);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.pt-card:hover {
+  border-color: rgba(0, 0, 0, 0.14);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.pt-card[data-highlight='true'] {
+  border-color: rgba(10, 132, 255, 0.55);
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.14);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-card {
+  background: rgba(38, 42, 51, 0.78);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-card:hover {
+  background: rgba(45, 50, 61, 0.86);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.pt-card[hidden] {
+  display: none;
+}
+
+.pt-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pt-card__title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pt-card__name {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pt-verified {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: #30c457;
+}
+
+.pt-fw-chip {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.06);
+  color: #4b5563;
+  letter-spacing: 0.01em;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-fw-chip {
+  background: rgba(255, 255, 255, 0.09);
+  color: #cbd5e1;
+}
+
+.pt-card__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pt-pid {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #8b919c;
+  letter-spacing: 0.01em;
+}
+
+.pt-more-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  width: 22px;
+  height: 18px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pt-more-btn:hover,
+.pt-more-btn[aria-expanded='true'] {
+  background: rgba(0, 0, 0, 0.07);
+  color: #111827;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-more-btn {
+  color: #9ca3af;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-more-btn:hover,
+.pt-mac-desktop[data-pt-theme='dark'] .pt-more-btn[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.pt-card__branch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-card__branch {
+  color: #9aa2b1;
+}
+
+.pt-branch-icon {
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.pt-card__addr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 1px;
+}
+
+.pt-host-pill {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 6px 2px 2px;
+  margin-left: -2px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #0066cc;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pt-host-pill:hover {
+  background: rgba(0, 102, 204, 0.09);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-host-pill {
+  color: #4da3ff;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-host-pill:hover {
+  background: rgba(77, 163, 255, 0.14);
+}
+
+.pt-host-pill[data-copied='true'] {
+  background: rgba(22, 163, 74, 0.13);
+  color: #15803d;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-host-pill[data-copied='true'] {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+.pt-port-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #9ca3af;
+}
+
+/* ---- Native macOS Floating Context Menu (•••) ---- */
+.pt-ctx-menu {
+  position: absolute;
+  z-index: 30;
+  min-width: 158px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgba(250, 250, 252, 0.94);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 0.5px solid rgba(0, 0, 0, 0.14);
+  box-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 130ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pt-ctx-menu[data-open='true'] {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-ctx-menu {
+  background: rgba(36, 40, 48, 0.95);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.65);
+}
+
+.pt-ctx-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 450;
+  padding: 5px 8px;
+  border-radius: 5px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background-color 90ms ease, color 90ms ease;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-ctx-item {
+  color: #f3f4f6;
+}
+
+.pt-ctx-item:hover {
+  background: #0a84ff;
+  color: #ffffff;
+}
+
+.pt-ctx-sep {
+  height: 0.5px;
+  margin: 2px 6px;
+  background: rgba(0, 0, 0, 0.09);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-ctx-sep {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---- Inline Process Inspector Sheet inside Popover ---- */
+.pt-inspector {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  background: rgba(247, 248, 250, 0.96);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  padding: 12px;
+  gap: 9px;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pt-inspector[data-open='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-inspector {
+  background: rgba(26, 29, 36, 0.96);
+}
+
+.pt-inspector__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.09);
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-inspector__head {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.pt-inspector__title {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.pt-inspector__close {
+  appearance: none;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.85);
+  color: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-inspector__close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.pt-inspector__grid {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 6px 8px;
+  font-size: 10.5px;
+}
+
+.pt-inspector__k {
+  color: #6b7280;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-inspector__k {
+  color: #9ca3af;
+}
+
+.pt-inspector__v {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.pt-inspector__cmd {
+  margin-top: 2px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.055);
+  border: 0.5px solid rgba(0, 0, 0, 0.07);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.45;
+  color: #334155;
+  word-break: break-all;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-inspector__cmd {
+  background: rgba(0, 0, 0, 0.34);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+/* ---- Collapsible Other Listeners (3) Drawer ---- */
+.pt-listeners {
+  margin-top: 1px;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.07);
+  padding-top: 5px;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-listeners {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.pt-listeners__toggle {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #52525b;
+  padding: 4px 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pt-listeners__toggle:hover {
+  background: rgba(0, 0, 0, 0.045);
+  color: #18181b;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-listeners__toggle {
+  color: #a1a1aa;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-listeners__toggle:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f4f4f5;
+}
+
+.pt-listeners__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pt-listeners__chev {
+  display: inline-flex;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pt-listeners[data-expanded='true'] .pt-listeners__chev {
+  transform: rotate(90deg);
+}
+
+.pt-listeners__count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.075);
+  color: #52525b;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-listeners__count {
+  background: rgba(255, 255, 255, 0.11);
+  color: #d4d4d8;
+}
+
+.pt-listeners__drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pt-listeners[data-expanded='true'] .pt-listeners__drawer {
+  grid-template-rows: 1fr;
+}
+
+.pt-listeners__inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pt-listeners[data-expanded='true'] .pt-listeners__inner {
+  padding-top: 4px;
+}
+
+.pt-listener-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 0.5px solid rgba(0, 0, 0, 0.06);
+  font-size: 10.5px;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-listener-row {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.pt-listener-row[hidden] {
+  display: none;
+}
+
+.pt-listener-row__name {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.pt-listener-row__meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #71717a;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-listener-row__meta {
+  color: #a1a1aa;
+}
+
+.pt-empty-state {
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 11px;
+  color: #71717a;
+}
+
+/* ---- Popover Footer ---- */
+.pt-pop-footer {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #71717a;
+}
+
+.pt-mac-desktop[data-pt-theme='dark'] .pt-pop-footer {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  color: #8c929d;
+}
+
+/* ============================================================================
+   VARIANT B — MILLED ANODIZED ALUMINUM THUNDERBOLT DOCK (HARDWARE METAPHOR)
+   ============================================================================ */
+.pt-dock-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 18px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background:
+    radial-gradient(85% 65% at 50% 18%, #ffffff 0%, #f1f1ef 56%, #e3e3df 100%);
+  overflow: hidden;
+}
+
+/* Subtle architectural drafting crosshairs on the pedestal */
+.pt-dock-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(to right, rgba(10, 10, 10, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.pt-dock-assembly {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 648px);
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ---- Machined Anodized Aluminum 4-Bay Chassis ---- */
+.pt-dock-chassis {
+  position: relative;
+  z-index: 6;
+  border-radius: 14px;
+  padding: 14px 18px 16px;
+  /* Realistic brushed anodized silver aluminum */
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.07) 0px,
+      rgba(255, 255, 255, 0.07) 1px,
+      rgba(0, 0, 0, 0.025) 1px,
+      rgba(0, 0, 0, 0.025) 2px
+    ),
+    linear-gradient(
+      180deg,
+      #f2f4f7 0%,
+      #dde1e6 16%,
+      #e6e9ed 48%,
+      #cfd4db 84%,
+      #bcc2ca 100%
+    );
+  border: 1px solid rgba(10, 14, 20, 0.16);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.16),
+    inset 1px 0 0 rgba(255, 255, 255, 0.55),
+    inset -1px 0 0 rgba(255, 255, 255, 0.45),
+    0 18px 34px -16px rgba(15, 23, 42, 0.34),
+    0 5px 12px -4px rgba(15, 23, 42, 0.18);
+  transition: transform 140ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.pt-dock-chassis[data-recoil='true'] {
+  transform: translateY(-2px);
+}
+
+/* Precision CNC corner micro-screws */
+.pt-dock-screw {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #eef1f5 0%, #9fa6b0 70%, #6e7580 100%);
+  box-shadow:
+    inset 0 0.5px 1px rgba(0, 0, 0, 0.35),
+    0 0.5px 0 rgba(255, 255, 255, 0.85);
+}
+
+.pt-dock-screw::after {
+  content: '';
+  position: absolute;
+  left: 1.5px;
+  right: 1.5px;
+  top: 3px;
+  height: 0.8px;
+  background: rgba(30, 35, 42, 0.55);
+  transform: rotate(-28deg);
+}
+
+.pt-dock-screw--tl { top: 8px; left: 8px; }
+.pt-dock-screw--tr { top: 8px; right: 8px; }
+.pt-dock-screw--bl { bottom: 8px; left: 8px; }
+.pt-dock-screw--br { bottom: 8px; right: 8px; }
+
+.pt-dock-engraving {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 9px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(36, 42, 50, 0.58);
+  text-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.72);
+}
+
+.pt-dock-engraving__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---- Laser-Etched Recessed OLED Display Panel on Top of Chassis ---- */
+.pt-dock-display {
+  position: relative;
+  border-radius: 8px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  background: linear-gradient(180deg, #101215 0%, #171a1f 100%);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* Subtle smoked glass diagonal reflection */
+.pt-dock-display::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0%, transparent 44%);
+}
+
+.pt-dock-display__left {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pt-dock-display__led {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #3a3f47;
+  flex-shrink: 0;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.pt-dock-display[data-active='true'] .pt-dock-display__led {
+  background: #ff4400;
+  box-shadow:
+    0 0 8px #ff4400,
+    0 0 18px rgba(255, 68, 0, 0.65);
+}
+
+.pt-dock-display__host {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f4f5f7;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 160ms ease;
+}
+
+.pt-dock-display[data-active='false'] .pt-dock-display__host {
+  color: #717682;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: default;
+}
+
+.pt-dock-display__host[data-copied='true'] {
+  color: #4ade80;
+}
+
+.pt-dock-display__right {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #a1a8b5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pt-dock-display__port {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 68, 0, 0.16);
+  border: 0.5px solid rgba(255, 68, 0, 0.45);
+  color: #ff7a4d;
+  font-weight: 600;
+}
+
+.pt-dock-display[data-active='false'] .pt-dock-display__port {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #6b7280;
+}
+
+/* ---- 4 Recessed Chamfered Milled Bays ---- */
+.pt-dock-bays {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.pt-bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.pt-bay__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px;
+}
+
+.pt-bay__label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(34, 40, 48, 0.58);
+  text-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.72);
+}
+
+.pt-bay__led {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #444952 0%, #1c1f24 100%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, 0.65),
+    0 0.5px 0 rgba(255, 255, 255, 0.75);
+  transition: background 180ms ease, box-shadow 220ms ease;
+}
+
+.pt-bay[data-armed='true'] .pt-bay__led {
+  background: #ff7b47;
+  box-shadow: 0 0 8px rgba(255, 68, 0, 0.7);
+}
+
+.pt-bay[data-docked='true'] .pt-bay__led {
+  background: #ff4400;
+  box-shadow:
+    0 0 6px #ff4400,
+    0 0 14px rgba(255, 68, 0, 0.62),
+    inset 0 0.5px 1px rgba(255, 210, 190, 0.8);
+}
+
+/* Deep CNC-milled chamfered slot cavity */
+.pt-bay__slot {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #131519 0%, #23272e 100%);
+  border: 1px solid rgba(0, 0, 0, 0.34);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.78),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 1.5px 0 rgba(255, 255, 255, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 180ms ease, box-shadow 200ms ease;
+}
+
+.pt-bay[data-armed='true'] .pt-bay__slot {
+  border-color: rgba(255, 68, 0, 0.65);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.78),
+    0 0 0 2px rgba(255, 68, 0, 0.22),
+    0 1.5px 0 rgba(255, 255, 255, 0.78);
+}
+
+.pt-bay[data-docked='true'] .pt-bay__slot {
+  border-color: rgba(255, 68, 0, 0.48);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.82),
+    0 0 10px -2px rgba(255, 68, 0, 0.28),
+    0 1.5px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Internal gold Thunderbolt pins inside empty cavity */
+.pt-bay__pins {
+  width: 68%;
+  height: 4px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    #d4a84f 0px,
+    #d4a84f 3px,
+    transparent 3px,
+    transparent 6px
+  );
+  opacity: 0.55;
+  transition: opacity 180ms ease;
+}
+
+.pt-bay[data-docked='true'] .pt-bay__pins {
+  opacity: 0.18;
+}
+
+/* ---- 4 Tactile Machined Aluminum Project Cartridges ---- */
+.pt-cartridge-tray {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 58px 18px 0;
+}
+
+/* Subtle vertical guide rail tracks between tray & milled bays */
+.pt-cart-lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.pt-cart-lane::before {
+  content: '';
+  position: absolute;
+  top: -54px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 46px;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0.14) 0px,
+    rgba(10, 10, 10, 0.14) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+  pointer-events: none;
+}
+
+.pt-cartridge {
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 9px;
+  padding: 11px 10px 9px;
+  /* Precision anodized aluminum cartridge body */
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 1px,
+      rgba(0, 0, 0, 0.02) 1px,
+      rgba(0, 0, 0, 0.02) 2px
+    ),
+    linear-gradient(180deg, #f6f7f9 0%, #e4e7ec 42%, #d2d7de 100%);
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.12),
+    0 10px 20px -10px rgba(15, 23, 42, 0.34),
+    0 2px 5px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  will-change: transform;
+  transform: translate3d(0, var(--cart-y, 0px), 0);
+  transition: box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.pt-cartridge:hover {
+  border-color: rgba(15, 23, 42, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.12),
+    0 14px 24px -10px rgba(15, 23, 42, 0.38),
+    0 3px 8px rgba(15, 23, 42, 0.14);
+}
+
+.pt-cartridge[data-dragging='true'] {
+  cursor: grabbing;
+  z-index: 12;
+  border-color: rgba(255, 68, 0, 0.45);
+}
+
+.pt-cartridge[data-docked='true'] {
+  border-color: rgba(15, 23, 42, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.14),
+    0 5px 12px -6px rgba(15, 23, 42, 0.28);
+}
+
+/* Precision top Thunderbolt edge-connector tongue that slides INTO milled slot */
+.pt-cart__tongue {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58%;
+  height: 15px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #98a0ab 0%, #c6ccd4 45%, #b2b8c2 100%);
+  border: 1px solid rgba(15, 23, 42, 0.24);
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pt-cart__tongue::after {
+  content: '';
+  width: 66%;
+  height: 5px;
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    #d4a64a 0px,
+    #d4a64a 2.5px,
+    #3b4048 2.5px,
+    #3b4048 5px
+  );
+  opacity: 0.78;
+}
+
+/* Vermilion status indicator bar on cartridge face */
+.pt-cart__led-bar {
+  width: 22px;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.16);
+  transition: background-color 180ms ease, box-shadow 200ms ease, width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pt-cartridge[data-docked='true'] .pt-cart__led-bar {
+  width: 34px;
+  background: #ff4400;
+  box-shadow: 0 0 8px rgba(255, 68, 0, 0.65);
+}
+
+.pt-cart__port {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #16181d;
+  line-height: 1.05;
+}
+
+.pt-cart__project {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #3f4652;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pt-cart__stack {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #6b7280;
+  letter-spacing: 0.02em;
+}
+
+/* Knurled tactile grip grooves */
+.pt-cart__grip {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  padding: 0 4px;
+}
+
+.pt-cart__grip span {
+  display: block;
+  height: 1.5px;
+  border-radius: 1px;
+  background: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 0.8px 0 rgba(255, 255, 255, 0.8);
+}
+
+.pt-cart__cue {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #717682;
+  text-align: center;
+}
+
+.pt-cartridge[data-docked='true'] .pt-cart__cue {
+  color: #d93800;
+  font-weight: 600;
+}
+
+/* ---- Variant B Bottom Control Strip ---- */
+.pt-dock-foot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.pt-dock-hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: #6b7280;
+}
+
+.pt-dock-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pt-dock-btn {
+  appearance: none;
+  border: 1px solid rgba(10, 10, 10, 0.16);
+  background: rgba(255, 255, 255, 0.84);
+  color: #18181b;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pt-dock-btn:hover {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+}
+
+/* ============================================================================
+   RESPONSIVE MOBILE FALLBACK (< 640px)
+   ============================================================================ */
+@media (max-width: 639px) {
+  .ptab-topbar {
+    padding: 0 8px;
+    justify-content: flex-end;
+  }
+
+  .ptab-topbar__meta {
+    display: none;
+  }
+
+  .ptab-seg {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .ptab-seg__btn {
+    flex: 1 1 50%;
+    font-size: 0.65rem;
+    padding: 4px 6px;
+    text-align: center;
+  }
+
+  .pt-menubar__item,
+  .pt-desktop-aside {
+    display: none;
+  }
+
+  .pt-mac-toast {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    top: 32px;
+    z-index: 40;
+  }
+
+  .pt-popover-wrap {
+    top: 31px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100% - 37px);
+  }
+
+  .pt-dock-stage {
+    padding: 10px 10px 8px;
+  }
+
+  .pt-dock-chassis {
+    padding: 10px 10px 11px;
+    border-radius: 11px;
+  }
+
+  .pt-dock-engraving {
+    font-size: 7.5px;
+    padding: 0 4px 6px;
+  }
+
+  .pt-dock-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .pt-dock-display__host {
+    font-size: 11.5px;
+  }
+
+  .pt-dock-display__right {
+    font-size: 9px;
+  }
+
+  .pt-dock-bays {
+    gap: 6px;
+  }
+
+  .pt-bay__label {
+    font-size: 7.5px;
+  }
+
+  .pt-bay__slot {
+    height: 20px;
+  }
+
+  .pt-cartridge-tray {
+    gap: 6px;
+    padding: 42px 10px 0;
+  }
+
+  .pt-cart-lane::before {
+    top: -38px;
+    height: 32px;
+  }
+
+  .pt-cartridge {
+    padding: 8px 5px 6px;
+    border-radius: 7px;
+    gap: 3px;
+  }
+
+  .pt-cart__tongue {
+    top: -11px;
+    height: 11px;
+  }
+
+  .pt-cart__port {
+    font-size: 12px;
+  }
+
+  .pt-cart__project {
+    font-size: 8.5px;
+  }
+
+  .pt-cart__stack {
+    font-size: 7.5px;
+  }
+
+  .pt-cart__cue {
+    display: none;
+  }
+
+  .pt-dock-hint {
+    display: none;
+  }
+
+  .pt-dock-foot {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ptab-stage,
+  .pt-popover-wrap,
+  .pt-listeners__drawer,
+  .pt-listeners__chev,
+  .pt-ctx-menu,
+  .pt-inspector,
+  .pt-dock-chassis {
+    transition: none;
+  }
+}

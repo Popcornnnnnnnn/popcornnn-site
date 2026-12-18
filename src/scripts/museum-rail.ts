@@ -338,7 +338,16 @@ export function initMuseumRail(): void {
       return;
     }
     if (modal?.getAttribute('data-open') === 'true') return;
-    if (document.activeElement?.closest('[data-wordtail-plate], [data-photosearch-plate]')) return;
+    const activeEl = document.activeElement;
+    if (
+      activeEl &&
+      (activeEl.tagName === 'INPUT' ||
+        activeEl.tagName === 'TEXTAREA' ||
+        (activeEl instanceof HTMLElement && activeEl.isContentEditable) ||
+        activeEl.closest('input, textarea, [contenteditable="true"], [contenteditable=""], [data-wordtail-plate]'))
+    ) {
+      return;
+    }
 
     if (e.key === 'ArrowRight') {
       e.preventDefault();

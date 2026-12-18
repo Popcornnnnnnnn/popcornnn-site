@@ -3,13 +3,20 @@
  * - Clean neutral studio softbox PMREM lighting (zero neon, zero additive glow)
  * - Real soft floor contact shadow
  * - Three crisp Swiss daylight screen UI presets on the rounded display
- * - Smooth damped 360° free inertia drag + frame loop paused off-screen
+ * - Smooth damped 360° free inertia drag
+ * - Managed by ContextSlotManager (max 2 active WebGL contexts site-wide)
  */
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {
+  createRoomEnvTexture,
+  createStudioRenderer,
+  disposeThreeObject,
+  getSharedDracoLoader,
+  webglSlotManager,
+  type WebGLSlotInstance,
+} from './webgl-slot-manager';
 
 function createSoftContactShadow(): THREE.CanvasTexture {
   const size = 256;
@@ -321,7 +328,7 @@ const SCREEN_PRESETS: readonly ScreenPreset[] = [
   { id: 'swiss-chronograph', label: 'Swiss Chronograph', draw: drawSwissChronograph },
 ];
 
-function createPhoneScreenTexture(): {
+function createPhoneScreenTexture(initialPreset: number): {
   texture: THREE.CanvasTexture;
   setPreset: (index: number) => number;
 } {
@@ -345,282 +352,328 @@ function createPhoneScreenTexture(): {
     return normalized;
   };
 
-  setPreset(0);
+  setPreset(initialPreset);
   return { texture, setPreset };
 }
 
 export function initPhonePlate3D(): void {
-  const canvas = document.getElementById('phone3d-plate-canvas') as HTMLCanvasElement | null;
-  if (!canvas) return;
+  const initialCanvas = document.getElementById('phone3d-plate-canvas') as HTMLCanvasElement | null;
+  if (!initialCanvas) return;
+
+  const container =
+    initialCanvas.closest<HTMLElement>('[data-phone3d-plate]') ?? initialCanvas.parentElement;
+  if (!container) return;
 
   const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let renderer: THREE.WebGLRenderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
-  } catch {
-    return;
-  }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  const scene = new THREE.Scene();
-
-  // Pure neutral daylight softbox IBL (zero neon colors)
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = 0.9;
-  pmrem.dispose();
-
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
-  camera.position.set(0, 0.1, 5.95);
-
-  // Studio 3-point softbox lighting so both front screen & rear titanium cameras gleam cleanly on 360° spin
-  const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.85);
-  keyLight.position.set(3.5, 5.5, 4.5);
-  scene.add(keyLight);
-
-  const fillLight = new THREE.DirectionalLight(0xf3f5f8, 0.85);
-  fillLight.position.set(-4, 2, 3);
-  scene.add(fillLight);
-
-  const rearRimLight = new THREE.DirectionalLight(0xffffff, 1.35);
-  rearRimLight.position.set(-2.5, 3.8, -5.0);
-  scene.add(rearRimLight);
-
-  // Soft floor contact shadow plane
-  const shadowMat = new THREE.MeshBasicMaterial({
-    map: createSoftContactShadow(),
-    transparent: true,
-    depthWrite: false,
-  });
-  const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.2), shadowMat);
-  shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.set(0, -1.16, 0);
-  scene.add(shadowPlane);
-
-  const pivot = new THREE.Group();
-  pivot.position.y = 0.08;
-  pivot.rotation.z = 0.03;
-  scene.add(pivot);
-
-  const screen = createPhoneScreenTexture();
-  let presetIndex = 0;
-
-  const draco = new DRACOLoader();
-  draco.setDecoderPath('/draco/');
-  const loader = new GLTFLoader();
-  loader.setDRACOLoader(draco);
-
-  loader.load(
-    '/models/iphone-17-pro.glb',
-    (gltf) => {
-      const root = gltf.scene;
-      const box = new THREE.Box3().setFromObject(root);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const scale = 2.02 / maxDim;
-
-      root.scale.setScalar(scale);
-      root.position.sub(center.multiplyScalar(scale));
-
-      // Attach a bright live UI screen plane fitted accurately inside the front display bezel
-      const scaledSize = size.clone().multiplyScalar(scale);
-      const screenW = scaledSize.x * 0.885;
-      const screenH = scaledSize.y * 0.935;
-      const screenZ = scaledSize.z * 0.5 + 0.004;
-
-      const screenMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(screenW, screenH),
-        new THREE.MeshPhysicalMaterial({
-          map: screen.texture,
-          transparent: true,
-          alphaTest: 0.02,
-          roughness: 0.14,
-          metalness: 0.0,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.08,
-        }),
-      );
-      screenMesh.position.set(0, 0, screenZ);
-
-      pivot.add(root);
-      pivot.add(screenMesh);
-      renderOnce();
-    },
-    undefined,
-    () => {
-      /* graceful silent fallback if model fails */
-    },
-  );
-
-  // Full 360° free model inspection with smooth flick inertia (never snaps back on hover)
+  // Persistent inspection state preserved across WebGL slot evictions & remounts
   const DEFAULT_Y = -0.26;
   const DEFAULT_X = -0.06;
+  let presetIndex = 0;
   let targetRotY = DEFAULT_Y;
   let targetRotX = DEFAULT_X;
   let rotY = DEFAULT_Y;
   let rotX = DEFAULT_X;
   let velY = 0;
   let velX = 0;
-  let dragging = false;
   let userHasInteracted = false;
-  let lastX = 0;
-  let lastY = 0;
-  let visible = false;
-  let rafId = 0;
   let t = 0;
 
-  const applyPose = (phase: number) => {
-    pivot.rotation.y = rotY;
-    pivot.rotation.x = rotX;
-    pivot.position.y = 0.08 + Math.sin(phase) * 0.032;
-    const s = 1 - (pivot.position.y - 0.08) * 0.45;
-    shadowPlane.scale.set(s, s, 1);
-  };
+  let activeResetHandler: (() => void) | null = null;
+  let activeScreenHandler: ((index: number) => void) | null = null;
 
-  const renderOnce = () => {
-    applyPose(isReduced ? 0 : t);
-    renderer.render(scene, camera);
-  };
-
-  canvas.style.touchAction = 'none';
-
-  canvas.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    userHasInteracted = true;
-    velY = 0;
-    velX = 0;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
-    startLoop();
-    e.stopPropagation();
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    const stepY = dx * 0.012;
-    const stepX = dy * 0.009;
-    targetRotY += stepY;
-    targetRotX = Math.max(-1.15, Math.min(1.15, targetRotX + stepX));
-    velY = stepY * 0.72;
-    velX = stepX * 0.55;
-    if (isReduced) {
-      rotY = targetRotY;
-      rotX = targetRotX;
-      renderOnce();
-    }
-  });
-
-  const endDrag = () => {
-    dragging = false;
-  };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-
-  const resetView = () => {
+  const triggerReset = (): void => {
     velY = 0;
     velX = 0;
     userHasInteracted = false;
-    // Normalize targetRotY to nearest equivalent angle so reset takes the shortest path
     const turns = Math.round((rotY - DEFAULT_Y) / (Math.PI * 2));
     targetRotY = DEFAULT_Y + turns * Math.PI * 2;
     targetRotX = DEFAULT_X;
     if (isReduced) {
       rotY = targetRotY;
       rotX = targetRotX;
-      renderOnce();
     }
+    activeResetHandler?.();
   };
 
-  canvas.addEventListener('dblclick', resetView);
-  document.querySelector('[data-phone3d-reset]')?.addEventListener('click', resetView);
-
+  document.querySelector('[data-phone3d-reset]')?.addEventListener('click', triggerReset);
   document.querySelector('[data-phone3d-screen]')?.addEventListener('click', () => {
     presetIndex = (presetIndex + 1) % SCREEN_PRESETS.length;
-    screen.setPreset(presetIndex);
-    renderOnce();
+    activeScreenHandler?.(presetIndex);
   });
 
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    renderer.setSize(rect.width, rect.height, false);
-    camera.aspect = rect.width / rect.height;
-    camera.updateProjectionMatrix();
-    renderOnce();
-  };
+  const mountPhoneScene = (canvas: HTMLCanvasElement): WebGLSlotInstance | null => {
+    const renderer = createStudioRenderer(canvas, 1.05);
+    if (!renderer) return null;
 
-  const ro = new ResizeObserver(resize);
-  ro.observe(canvas);
+    let disposed = false;
+    let visible = false;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let rafId = 0;
 
-  const animate = () => {
-    rafId = 0;
-    if (!visible || isReduced) return;
-    t += 0.012;
+    const scene = new THREE.Scene();
 
-    if (!dragging) {
-      if (Math.abs(velY) > 0.0004 || Math.abs(velX) > 0.0004) {
-        targetRotY += velY;
-        targetRotX = Math.max(-1.15, Math.min(1.15, targetRotX + velX));
-        velY *= 0.94;
-        velX *= 0.9;
-      } else if (!userHasInteracted) {
-        // Gentle slow studio showcase rotation before user grabs it
-        targetRotY += 0.0032;
+    // Pure neutral daylight softbox IBL (zero neon colors)
+    const envTex = createRoomEnvTexture(renderer);
+    scene.environment = envTex;
+    scene.environmentIntensity = 0.9;
+
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
+    camera.position.set(0, 0.1, 5.95);
+
+    // Studio 3-point softbox lighting so both front screen & rear titanium cameras gleam cleanly on 360° spin
+    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.85);
+    keyLight.position.set(3.5, 5.5, 4.5);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xf3f5f8, 0.85);
+    fillLight.position.set(-4, 2, 3);
+    scene.add(fillLight);
+
+    const rearRimLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    rearRimLight.position.set(-2.5, 3.8, -5.0);
+    scene.add(rearRimLight);
+
+    // Soft floor contact shadow plane
+    const shadowTex = createSoftContactShadow();
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      depthWrite: false,
+    });
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.2), shadowMat);
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.set(0, -1.16, 0);
+    scene.add(shadowPlane);
+
+    const pivot = new THREE.Group();
+    pivot.position.y = 0.08;
+    pivot.rotation.z = 0.03;
+    scene.add(pivot);
+
+    const screen = createPhoneScreenTexture(presetIndex);
+
+    const applyPose = (phase: number): void => {
+      pivot.rotation.y = rotY;
+      pivot.rotation.x = rotX;
+      pivot.position.y = 0.08 + Math.sin(phase) * 0.032;
+      const s = 1 - (pivot.position.y - 0.08) * 0.45;
+      shadowPlane.scale.set(s, s, 1);
+    };
+
+    const renderOnce = (): void => {
+      if (disposed) return;
+      applyPose(isReduced ? 0 : t);
+      renderer.render(scene, camera);
+    };
+
+    const stopLoop = (): void => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
-    }
+    };
 
-    rotY += (targetRotY - rotY) * (dragging ? 0.28 : 0.12);
-    rotX += (targetRotX - rotX) * (dragging ? 0.28 : 0.12);
-    applyPose(t);
-    renderer.render(scene, camera);
-
-    if (visible) rafId = window.requestAnimationFrame(animate);
-  };
-
-  const startLoop = () => {
-    if (isReduced || !visible || rafId !== 0) return;
-    rafId = window.requestAnimationFrame(animate);
-  };
-
-  const stopLoop = () => {
-    if (rafId !== 0) {
-      window.cancelAnimationFrame(rafId);
+    const animate = (): void => {
       rafId = 0;
-    }
+      if (disposed || !visible || isReduced) return;
+      t += 0.012;
+
+      if (!dragging) {
+        if (Math.abs(velY) > 0.0004 || Math.abs(velX) > 0.0004) {
+          targetRotY += velY;
+          targetRotX = Math.max(-1.15, Math.min(1.15, targetRotX + velX));
+          velY *= 0.94;
+          velX *= 0.9;
+        } else if (!userHasInteracted) {
+          // Gentle slow studio showcase rotation before user grabs it
+          targetRotY += 0.0032;
+        }
+      }
+
+      rotY += (targetRotY - rotY) * (dragging ? 0.28 : 0.12);
+      rotX += (targetRotX - rotX) * (dragging ? 0.28 : 0.12);
+      applyPose(t);
+      renderer.render(scene, camera);
+
+      if (visible && !disposed) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const startLoop = (): void => {
+      if (disposed || isReduced || !visible || rafId !== 0) return;
+      rafId = window.requestAnimationFrame(animate);
+    };
+
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(getSharedDracoLoader());
+    loader.load(
+      '/models/iphone-17-pro.glb',
+      (gltf) => {
+        if (disposed) {
+          disposeThreeObject(gltf.scene);
+          return;
+        }
+        const root = gltf.scene;
+        const box = new THREE.Box3().setFromObject(root);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 2.02 / maxDim;
+
+        root.scale.setScalar(scale);
+        root.position.sub(center.multiplyScalar(scale));
+
+        // Attach a bright live UI screen plane fitted accurately inside the front display bezel
+        const scaledSize = size.clone().multiplyScalar(scale);
+        const screenW = scaledSize.x * 0.885;
+        const screenH = scaledSize.y * 0.935;
+        const screenZ = scaledSize.z * 0.5 + 0.004;
+
+        const screenMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(screenW, screenH),
+          new THREE.MeshPhysicalMaterial({
+            map: screen.texture,
+            transparent: true,
+            alphaTest: 0.02,
+            roughness: 0.14,
+            metalness: 0.0,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.08,
+          }),
+        );
+        screenMesh.position.set(0, 0, screenZ);
+
+        pivot.add(root);
+        pivot.add(screenMesh);
+        renderOnce();
+      },
+      undefined,
+      () => {
+        /* graceful silent fallback if model fails */
+      },
+    );
+
+    canvas.style.touchAction = 'none';
+
+    const onPointerDown = (e: PointerEvent): void => {
+      dragging = true;
+      userHasInteracted = true;
+      velY = 0;
+      velX = 0;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+      startLoop();
+      e.stopPropagation();
+    };
+
+    const onPointerMove = (e: PointerEvent): void => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      const stepY = dx * 0.012;
+      const stepX = dy * 0.009;
+      targetRotY += stepY;
+      targetRotX = Math.max(-1.15, Math.min(1.15, targetRotX + stepX));
+      velY = stepY * 0.72;
+      velX = stepX * 0.55;
+      if (isReduced) {
+        rotY = targetRotY;
+        rotX = targetRotX;
+        renderOnce();
+      }
+    };
+
+    const endDrag = (): void => {
+      dragging = false;
+    };
+
+    const onDblClick = (): void => {
+      triggerReset();
+    };
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('dblclick', onDblClick);
+
+    activeResetHandler = () => {
+      if (isReduced) {
+        renderOnce();
+      } else {
+        startLoop();
+      }
+    };
+
+    activeScreenHandler = (nextPreset: number) => {
+      screen.setPreset(nextPreset);
+      renderOnce();
+    };
+
+    const resize = (): void => {
+      if (disposed) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+      renderOnce();
+    };
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    resize();
+
+    return {
+      setVisible(nextVisible: boolean) {
+        if (disposed) return;
+        visible = nextVisible;
+        if (visible) {
+          if (isReduced) {
+            renderOnce();
+          } else {
+            startLoop();
+          }
+        } else {
+          stopLoop();
+        }
+      },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        visible = false;
+        dragging = false;
+        stopLoop();
+        ro.disconnect();
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerup', endDrag);
+        canvas.removeEventListener('pointercancel', endDrag);
+        canvas.removeEventListener('dblclick', onDblClick);
+        activeResetHandler = null;
+        activeScreenHandler = null;
+        screen.texture.dispose();
+        shadowTex.dispose();
+        scene.environment = null;
+        envTex.dispose();
+        disposeThreeObject(scene);
+        renderer.dispose();
+        renderer.forceContextLoss();
+      },
+    };
   };
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-      if (visible) {
-        if (isReduced) {
-          renderOnce();
-        } else {
-          startLoop();
-        }
-      } else {
-        stopLoop();
-      }
-    },
-    { rootMargin: '200px', threshold: 0.01 },
-  );
-  io.observe(canvas);
-
-  resize();
+  webglSlotManager.register({
+    id: 'phone-plate-3d',
+    container,
+    getCanvas: () => container.querySelector<HTMLCanvasElement>('#phone3d-plate-canvas'),
+    mount: mountPhoneScene,
+  });
 }

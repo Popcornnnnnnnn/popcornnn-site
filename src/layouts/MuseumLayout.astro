@@ -1,5 +1,11 @@
 ---
 import '../styles/museum.css';
+import '../styles/photo-album.css';
+import '../styles/wordtail-3d.css';
+import '../styles/port-tools-ab.css';
+import '../styles/watchpost-gate.css';
+import '../styles/daily-brief-ab.css';
+import '../styles/toolbench-drawer.css';
 import type { GalleryContent } from '../data/gallery-content';
 import MuseumGallery from '../components/MuseumGallery.astro';
 
@@ -48,15 +54,23 @@ const zhUrl = `${siteOrigin}/zh/`;
       import { initPhonePlate3D } from '../scripts/phone-plate-3d';
       import { initEarprintPlate3D } from '../scripts/earprint-plate-3d';
       import { initVisualExhibits } from '../scripts/exhibits-canvas';
-      import { initPhotoSearchLightTable } from '../scripts/photo-search-canvas';
-      import { initDailyBriefFold } from '../scripts/daily-brief-fold';
+      import { initPhotoAlbum } from '../scripts/photo-album';
+      import { initWordTailMacBook3D } from '../scripts/wordtail-macbook-3d';
+      import { initPortToolsAB } from '../scripts/port-tools-ab';
+      import { initWatchpostGate } from '../scripts/watchpost-gate';
+      import { initDailyBriefAB } from '../scripts/daily-brief-ab';
+      import { initToolbenchDrawer } from '../scripts/toolbench-drawer';
 
       initMuseumRail();
       initPhonePlate3D();
       initEarprintPlate3D();
       initVisualExhibits();
-      initPhotoSearchLightTable();
-      initDailyBriefFold();
+      initPhotoAlbum();
+      initWordTailMacBook3D();
+      initPortToolsAB();
+      initWatchpostGate();
+      initDailyBriefAB();
+      initToolbenchDrawer();
     </script>
   </body>
 </html>
