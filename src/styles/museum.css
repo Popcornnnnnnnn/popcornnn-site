@@ -270,10 +270,11 @@ body::after {
 
 .plate-plaque {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 1.15rem;
+  height: 1.25rem;
+  min-height: 1.25rem;
   padding-inline: 1px;
   font-size: 0.78rem;
   line-height: 1;
@@ -310,7 +311,9 @@ body::after {
 .plate-canvas {
   position: relative;
   width: 100%;
-  height: var(--plate-h);
+  height: var(--plate-h) !important;
+  min-height: var(--plate-h);
+  max-height: var(--plate-h);
   background: var(--plate);
   border-radius: 0;
   overflow: hidden;

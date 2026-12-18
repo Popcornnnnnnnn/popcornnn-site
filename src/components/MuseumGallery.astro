@@ -541,7 +541,7 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 07: Port Tools (A · Authentic macOS Menu Bar Popover | B · Milled Aluminum Thunderbolt Dock) -->
+      <!-- PLATE 07: Port Tools (Full-Bleed Photorealistic macOS Desktop + SwiftUI Liquid-Glass Popover) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="6" data-plate-id="porttools">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.porttools.plaque}</span>
@@ -553,48 +553,9 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         <div
           class="plate-canvas plate-porttools-ab"
           data-porttools-ab
-          data-pt-variant="a"
           data-locale={content.locale}
           data-href={content.porttools.href}
-        >
-          <div class="ptab-topbar">
-            <span class="ptab-topbar__meta">
-              <span class="ptab-live-dot" aria-hidden="true"></span>
-              <span data-pt-top-meta>
-                {content.locale === 'zh' ? '本机回环控制面 · v1.0.10' : 'LOCAL LOOPBACK CONTROL PLANE · v1.0.10'}
-              </span>
-            </span>
-            <div class="ptab-seg" role="tablist" aria-label="Port Tools exhibit variants">
-              <button
-                type="button"
-                role="tab"
-                class="ptab-seg__btn"
-                data-pt-switch="a"
-                data-label-en="A · macOS Menu Bar"
-                data-label-zh="A · macOS 菜单栏"
-                aria-selected="true"
-              >
-                {content.locale === 'zh' ? 'A · macOS 菜单栏' : 'A · macOS Menu Bar'}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                class="ptab-seg__btn"
-                data-pt-switch="b"
-                data-label-en="B · Thunderbolt Dock"
-                data-label-zh="B · 雷雳金属底座"
-                aria-selected="false"
-              >
-                {content.locale === 'zh' ? 'B · 雷雳金属底座' : 'B · Thunderbolt Dock'}
-              </button>
-            </div>
-          </div>
-
-          <div class="ptab-stages">
-            <div class="ptab-stage ptab-stage--a" data-pt-stage="a" aria-hidden="false"></div>
-            <div class="ptab-stage ptab-stage--b" data-pt-stage="b" aria-hidden="true"></div>
-          </div>
-        </div>
+        ></div>
       </article>
 
       <!-- PLATE 08: Watchpost (Frosted Glass Quiet Gate + Brushed-Aluminum Approval Bolt) -->
@@ -773,7 +734,7 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
       </article>
 
-      <!-- PLATE 09: Daily Brief (A · Multi-Column Editorial Broadsheet | B · True Curved Canvas 2D Page Curl) -->
+      <!-- PLATE 09: Daily Brief (Unified Archival Swiss Broadsheet + Subtle Curved Corner Curl) -->
       <article class="plate-unit plate-unit--medium" data-plate-index="8" data-plate-id="brief">
         <div class="plate-plaque">
           <span class="plate-plaque__title">{content.brief.plaque}</span>
@@ -785,171 +746,115 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         <div
           class="plate-canvas plate-brief-ab"
           data-brief-ab-root
-          data-db-variant="a"
           data-db-mode="full"
           data-brief-feed={content.brief.feedUrl}
           data-locale={content.locale}
         >
           <script type="application/json" id="brief-fallback-issues" set:html={JSON.stringify(briefFallbackIssues)} />
 
-          <!-- Top Subtle A/B Comparison Chrome -->
-          <div class="db-ab-bar">
+          <!-- Iconic Double-Rule Masthead -->
+          <header class="db-masthead">
             <div
-              class="db-ab-toggle"
+              class="db-issue-pills"
               role="tablist"
-              aria-label={content.locale === 'zh' ? 'Daily Brief 视图方案切换' : 'Daily Brief display mode'}
+              aria-label={content.locale === 'zh' ? '选择近期报刊' : 'Recent issues'}
+              data-db-issue-pills
             >
-              <button type="button" role="tab" class="db-ab-toggle__btn" data-db-switch="a" aria-selected="true">
-                <span class="db-ab-toggle__dot" aria-hidden="true"></span>
-                <span>{content.locale === 'zh' ? 'A · 报刊编辑' : 'A · Editorial'}</span>
-              </button>
-              <button type="button" role="tab" class="db-ab-toggle__btn" data-db-switch="b" aria-selected="false">
-                <span class="db-ab-toggle__dot" aria-hidden="true"></span>
-                <span>{content.locale === 'zh' ? 'B · 物理卷页' : 'B · Paper Curl'}</span>
-              </button>
+              <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="0" aria-selected="true">№ 076</button>
+              <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="1" aria-selected="false">№ 075</button>
+              <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="2" aria-selected="false">№ 074</button>
             </div>
 
-            <div class="db-ab-status">
-              <span class="db-live-dot" data-db-live-dot aria-hidden="true"></span>
-              <span data-db-feed-status>{content.brief.liveTag}</span>
-            </div>
-          </div>
+            <span class="db-paper-name">{content.brief.mastheadTitle}</span>
 
-          <!-- VARIANT A: Lush Interactive Multi-Column Editorial Broadsheet -->
-          <section
-            class="db-panel db-panel--a"
-            data-db-panel="a"
-            aria-label={content.locale === 'zh' ? '方案 A · 交互多栏报刊' : 'Variant A · Editorial Broadsheet'}
-          >
-            <div class="db-sheet" data-db-sheet>
-              <header class="db-masthead">
-                <div
-                  class="db-issue-pills"
-                  role="tablist"
-                  aria-label={content.locale === 'zh' ? '选择近期报刊' : 'Recent issues'}
-                  data-db-issue-pills
-                >
-                  <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="0" aria-selected="true">№ 076</button>
-                  <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="1" aria-selected="false">№ 075</button>
-                  <button type="button" role="tab" class="db-issue-pill" data-db-issue-idx="2" aria-selected="false">№ 074</button>
-                </div>
-
-                <span class="db-paper-name">{content.brief.mastheadTitle}</span>
-
-                <div class="db-masthead-right">
-                  <time class="db-date" data-db-date datetime={content.brief.fallbackDate}>{content.brief.fallbackDate}</time>
-                  <div class="db-mode-switch" role="group" aria-label={content.locale === 'zh' ? '阅读密度' : 'Reading density'}>
-                    <button type="button" class="db-mode-btn" data-db-mode-btn="90s" aria-pressed="false">90s</button>
-                    <button type="button" class="db-mode-btn" data-db-mode-btn="full" aria-pressed="true">
-                      {content.locale === 'zh' ? '全文' : 'Full'}
-                    </button>
-                  </div>
-                </div>
-              </header>
-
-              <div class="db-editorial" data-db-editorial data-swapping="false">
-                <div class="db-lead-col">
-                  <div class="db-kicker-row">
-                    <span class="db-kicker-issue" data-db-issue-label>{content.brief.liveTag}</span>
-                    <span class="db-mode-badge" data-db-mode-badge>
-                      {content.locale === 'zh' ? '90 秒速览' : '90S SCAN'}
-                    </span>
-                  </div>
-                  <h2 class="db-headline" data-db-headline>{content.brief.fallbackTitle}</h2>
-                  <p class="db-deck" data-db-deck>
-                    {content.locale === 'zh'
-                      ? '点击任意条目展开原文深度摘录与一手信源链接。'
-                      : 'Click any dispatch to reveal its full editorial excerpt & primary source.'}
-                  </p>
-                </div>
-
-                <div class="db-dispatches-col">
-                  <ol class="db-dispatches" data-db-dispatches>
-                    {
-                      content.brief.fallbackBullets.map((b, i) => (
-                        <li class="db-dispatch" data-db-dispatch={i} data-expanded="false">
-                          <button type="button" class="db-dispatch__trigger" aria-expanded="false">
-                            <span class="db-dispatch__num">{String(i + 1).padStart(2, '0')}</span>
-                            <span class="db-dispatch__copy">
-                              <span class="db-dispatch__summary">{b}</span>
-                            </span>
-                            <span class="db-dispatch__chevron" aria-hidden="true">+</span>
-                          </button>
-                          <div class="db-dispatch__drawer" data-db-drawer>
-                            <div class="db-dispatch__drawer-inner"></div>
-                          </div>
-                        </li>
-                      ))
-                    }
-                  </ol>
-                </div>
+            <div class="db-masthead-right">
+              <time class="db-date" data-db-date datetime={content.brief.fallbackDate}>{content.brief.fallbackDate}</time>
+              <div class="db-mode-switch" role="group" aria-label={content.locale === 'zh' ? '阅读密度' : 'Reading density'}>
+                <button type="button" class="db-mode-btn" data-db-mode-btn="90s" aria-pressed="false">90s</button>
+                <button type="button" class="db-mode-btn" data-db-mode-btn="full" aria-pressed="true">
+                  {content.locale === 'zh' ? '全文' : 'Full'}
+                </button>
               </div>
-
-              <footer class="db-colophon">
-                <div class="db-colophon__left">
-                  <span class="db-seal-dot" aria-hidden="true"></span>
-                  <span class="db-colophon__seal">{content.brief.sealLabel}</span>
-                  <span class="db-colophon__sep" aria-hidden="true">·</span>
-                  <a class="db-colophon__feed" href="https://brief.popcornnn.xyz/rss.xml" target="_blank" rel="noopener noreferrer">RSS</a>
-                  <span class="db-colophon__sep" aria-hidden="true">·</span>
-                  <a class="db-colophon__feed" href={content.brief.feedUrl} target="_blank" rel="noopener noreferrer">JSON</a>
-                </div>
-                <a
-                  class="db-colophon__read"
-                  data-db-read-link
-                  href={content.brief.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {content.brief.readLabel} →
-                </a>
-              </footer>
             </div>
-          </section>
+          </header>
 
-          <!-- VARIANT B: True Curved Canvas 2D Physical Page Curl -->
-          <section
-            class="db-panel db-panel--b"
-            data-db-panel="b"
-            aria-label={content.locale === 'zh' ? '方案 B · 物理卷页画布' : 'Variant B · Physical Page Curl'}
-            hidden
-          >
-            <div class="db-curl-stage" data-db-curl-stage data-dragging="false">
-              <canvas
-                id="brief-curl-canvas"
-                class="db-curl-canvas"
-                aria-label={content.locale === 'zh' ? '可拖拽卷页的 Daily Brief 实体报刊' : 'Interactive physical page-curl broadsheet'}
-              ></canvas>
-            </div>
-
-            <div class="db-curl-bar">
-              <div class="db-curl-bar__left">
-                <div class="db-curl-dots" data-db-curl-dots role="tablist" aria-label={content.locale === 'zh' ? '往期索引' : 'Recent editions'}>
-                  <button type="button" class="db-curl-dot" data-db-curl-dot="0" aria-current="true" aria-label="Issue 1"></button>
-                  <button type="button" class="db-curl-dot" data-db-curl-dot="1" aria-current="false" aria-label="Issue 2"></button>
-                  <button type="button" class="db-curl-dot" data-db-curl-dot="2" aria-current="false" aria-label="Issue 3"></button>
-                </div>
-                <span class="db-curl-hint">
-                  {content.locale === 'zh' ? '拖拽右下角斜向卷页翻阅' : 'Drag bottom-right corner to curl page'}
+          <!-- Tightly Composed 44% / 56% Top-Aligned Magazine Body -->
+          <div class="db-editorial" data-db-editorial data-swapping="false">
+            <div class="db-lead-col">
+              <div class="db-kicker-row">
+                <span class="db-kicker-group">
+                  <span class="db-live-dot" data-db-live-dot aria-hidden="true"></span>
+                  <span class="db-kicker-issue" data-db-issue-label>{content.brief.liveTag}</span>
+                </span>
+                <span class="db-mode-badge" data-db-mode-badge>
+                  {content.locale === 'zh' ? '90 秒速览' : '90S SCAN'}
                 </span>
               </div>
 
-              <div class="db-curl-bar__actions">
-                <button type="button" class="plate-inline-btn" data-db-next>
-                  {content.locale === 'zh' ? '翻阅下期' : 'Next issue'}
-                </button>
-                <a
-                  class="plate-inline-btn"
-                  data-db-b-read-link
-                  href={content.brief.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {content.brief.readLabel} ↗
-                </a>
-              </div>
+              <h2 class="db-headline" data-db-headline>{content.brief.fallbackTitle}</h2>
+              <div class="db-lead-rule" aria-hidden="true"></div>
+              <p class="db-lead-summary" data-db-lead-summary>{content.brief.fallbackBullets[0]}</p>
+              <p class="db-lead-meta">{content.brief.editionLabel}</p>
+
+              <footer class="db-provenance">
+                <div class="db-provenance__row">
+                  <span class="db-seal-dot" aria-hidden="true"></span>
+                  <span>{content.brief.sealLabel}</span>
+                  <span class="db-provenance__sep" aria-hidden="true">·</span>
+                  <a class="db-provenance__feed" href="https://brief.popcornnn.xyz/rss.xml" target="_blank" rel="noopener noreferrer">RSS</a>
+                  <span class="db-provenance__sep" aria-hidden="true">·</span>
+                  <a class="db-provenance__feed" href={content.brief.feedUrl} target="_blank" rel="noopener noreferrer">JSON</a>
+                </div>
+                <div class="db-provenance__actions">
+                  <a
+                    class="db-read-link"
+                    data-db-read-link
+                    href={content.brief.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {content.brief.readLabel} →
+                  </a>
+                </div>
+              </footer>
             </div>
-          </section>
+
+            <div class="db-dispatches-col">
+              <div class="db-col-eyebrow">
+                <span>{content.locale === 'zh' ? '90 秒速览 · 一手摘录' : '90-SECOND DISPATCHES'}</span>
+                <span>01 — 03</span>
+              </div>
+              <ol class="db-dispatches" data-db-dispatches>
+                {
+                  content.brief.fallbackBullets.map((b, i) => (
+                    <li class="db-dispatch" data-db-dispatch={i} data-expanded={i === 0 ? 'true' : 'false'}>
+                      <button type="button" class="db-dispatch__trigger" aria-expanded={i === 0 ? 'true' : 'false'}>
+                        <span class="db-dispatch__num">{String(i + 1).padStart(2, '0')}</span>
+                        <span class="db-dispatch__copy">
+                          <span class="db-dispatch__summary">{b}</span>
+                        </span>
+                        <span class="db-dispatch__chevron" aria-hidden="true">+</span>
+                      </button>
+                      <div class="db-dispatch__drawer" data-db-drawer>
+                        <div class="db-dispatch__drawer-inner"></div>
+                      </div>
+                    </li>
+                  ))
+                }
+              </ol>
+            </div>
+          </div>
+
+          <!-- Subtle Interactive Curved Paper-Curl Corner Overlay -->
+          <canvas id="brief-curl-overlay" class="db-curl-overlay" aria-hidden="true"></canvas>
+          <button
+            type="button"
+            class="db-corner-handle"
+            data-db-corner-handle
+            data-dragging="false"
+            aria-label={content.brief.nextSheetLabel}
+            title={content.brief.nextSheetLabel}
+          ></button>
         </div>
       </article>
 

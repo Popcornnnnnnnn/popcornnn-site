@@ -1,14 +1,17 @@
 /**
- * Plate 07 · Port Tools A/B Comparison Exhibit
- * - Variant A: Authentic macOS Menu Bar + 360px SwiftUI Popover (Light/Dark Glass, Filter,
- *              Copyable *.localhost pills, Native Context Menu, Process Inspector, Collapsible Drawer)
- * - Variant B: CNC-Milled Anodized Aluminum 4-Bay Thunderbolt Dock (Click OR Drag Spring Cartridges,
- *              #FF4400 Milled Slot LEDs, Laser-Etched OLED Readout)
+ * Plate 07 · Port Tools — Authentic Full-Bleed macOS Desktop Exhibit
+ * - Photorealistic aerial macOS desktop backdrop (/showcase/macos-desktop-bg.webp)
+ * - Full-width translucent dark-frosted macOS Tahoe/Sequoia menu bar with clickable Port Tools icon
+ * - Recessed working developer terminal window on the left half of desktop
+ * - Floating translucent liquid-glass macOS Dock at bottom center
+ * - Authentic 356px SwiftUI Liquid-Glass Port Tools popover (Light/Dark glass toggle,
+ *   live filter, copyable *.localhost pills, native context menu, inspector, collapsible drawer)
  */
 
 interface ProjectService {
   id: string;
   project: string;
+  shortName: string;
   repo: string;
   branch: string;
   framework: string;
@@ -16,6 +19,8 @@ interface ProjectService {
   port: string;
   pid: string;
   cmd: string;
+  readyBanner: string;
+  logLine: string;
 }
 
 interface OtherListener {
@@ -27,14 +32,10 @@ interface OtherListener {
 }
 
 interface CopyStrings {
-  topMeta: string;
-  menuFile: string;
-  menuView: string;
-  menuWindow: string;
+  finderApp: string;
+  menus: readonly string[];
   clockText: string;
-  asideSub: string;
-  asideHintOpen: string;
-  asideHintClosed: string;
+  clockShort: string;
   subtitleAll: string;
   subtitleFiltered: (shown: number, total: number) => string;
   filterPlaceholder: string;
@@ -60,20 +61,22 @@ interface CopyStrings {
   themeToLight: string;
   refreshLabel: string;
   menubarToggleLabel: string;
-  dockStandby: string;
-  dockLockedCount: (n: number) => string;
-  dockHint: string;
-  dockAll: string;
-  ejectAll: string;
-  cartInsert: string;
-  cartLocked: string;
-  openSite: string;
+  workspaceLabel: string;
+  verifiedByPt: string;
+  dockLabels: {
+    finder: string;
+    safari: string;
+    code: string;
+    terminal: string;
+    portTools: string;
+  };
 }
 
 const PROJECTS: readonly ProjectService[] = [
   {
     id: 'popcornnn-site',
     project: 'popcornnn-site',
+    shortName: 'popcornnn-site',
     repo: 'Popcornnnnnnnn/popcornnn-site',
     branch: 'feat/soty',
     framework: 'Astro 5',
@@ -81,10 +84,13 @@ const PROJECTS: readonly ProjectService[] = [
     port: ':4321',
     pid: 'PID 48210',
     cmd: 'pnpm dev --host 127.0.0.1 --port 4321',
+    readyBanner: 'astro v5.1.0  ready in 214 ms',
+    logLine: '10:27:02 [proxy] GET / 200 12ms',
   },
   {
     id: 'phone-3d-ui-studio',
     project: 'phone-3d-ui-studio',
+    shortName: 'phone-3d-ui',
     repo: 'Popcornnnnnnnn/phone-3d-ui-studio',
     branch: 'main',
     framework: 'Three.js',
@@ -92,10 +98,13 @@ const PROJECTS: readonly ProjectService[] = [
     port: ':5173',
     pid: 'PID 51904',
     cmd: 'vite --host 127.0.0.1 --port 5173',
+    readyBanner: 'VITE v6.2.1  ready in 148 ms',
+    logLine: '10:26:54 [vite] hmr update /src/scene.ts',
   },
   {
     id: 'watchpost',
     project: 'watchpost',
+    shortName: 'watchpost',
     repo: 'Popcornnnnnnnn/watchpost',
     branch: 'main',
     framework: 'Python',
@@ -103,10 +112,13 @@ const PROJECTS: readonly ProjectService[] = [
     port: ':8787',
     pid: 'PID 30412',
     cmd: 'uv run uvicorn watchpost.app:app --port 8787',
+    readyBanner: 'Uvicorn running · 10 channels armed',
+    logLine: '10:26:48 [quiet-gate] draft held #ops',
   },
   {
     id: 'wechat-mcp',
     project: 'wechat-mcp',
+    shortName: 'wechat-mcp',
     repo: 'Popcornnnnnnnn/wechat-mcp',
     branch: 'main',
     framework: 'FastMCP',
@@ -114,6 +126,8 @@ const PROJECTS: readonly ProjectService[] = [
     port: ':8300',
     pid: 'PID 61108',
     cmd: 'fastmcp run server.py --transport http --port 8300',
+    readyBanner: 'FastMCP 2.4 · 48 local tools mounted',
+    logLine: '10:26:39 [sqlite] FTS5 index ready 18ms',
   },
 ];
 
@@ -126,14 +140,10 @@ const OTHER_LISTENERS: readonly OtherListener[] = [
 function getStrings(isZh: boolean): CopyStrings {
   if (isZh) {
     return {
-      topMeta: '本机回环控制面 · v1.0.10',
-      menuFile: '文件',
-      menuView: '显示',
-      menuWindow: '窗口',
-      clockText: '周五 09:47',
-      asideSub: 'macOS 14+ · 原生 SwiftUI · 独立 Go 核心',
-      asideHintOpen: '点击右上角菜单栏图标可收起面板',
-      asideHintClosed: '面板已收起 · 点击此处或右上角图标重新打开 ↗',
+      finderApp: '访达',
+      menus: ['文件', '编辑', '显示', '前往', '窗口', '帮助'],
+      clockText: '12月18日 周五 10:27',
+      clockShort: '周五 10:27',
       subtitleAll: '4 个项目 · 4 个 Web 应用',
       subtitleFiltered: (shown, total) => `已筛选 ${shown} / ${total} 个项目`,
       filterPlaceholder: '筛选项目、分支、框架或端口…',
@@ -159,25 +169,22 @@ function getStrings(isZh: boolean): CopyStrings {
       themeToLight: '切换浅色玻璃外观',
       refreshLabel: '重新扫描本地端口',
       menubarToggleLabel: '展开或收起 Port Tools 菜单栏面板',
-      dockStandby: '待机中 · 插入或点击模块挂载',
-      dockLockedCount: (n) => `${n} / 4 已锁定`,
-      dockHint: '点击或向上拖入铝合金模块以挂载本地端口',
-      dockAll: '全部挂载',
-      ejectAll: '全部弹出',
-      cartInsert: '拖入或点击 ▴',
-      cartLocked: '已锁定 · 弹出 ▾',
-      openSite: '官网 ↗',
+      workspaceLabel: '本地工作区',
+      verifiedByPt: 'Port Tools 已验证归属',
+      dockLabels: {
+        finder: '访达',
+        safari: '浏览器',
+        code: '编辑器',
+        terminal: '终端',
+        portTools: 'Port Tools',
+      },
     };
   }
   return {
-    topMeta: 'LOCAL LOOPBACK CONTROL PLANE · v1.0.10',
-    menuFile: 'File',
-    menuView: 'View',
-    menuWindow: 'Window',
-    clockText: 'Fri 09:47',
-    asideSub: 'macOS 14+ · Native SwiftUI · Self-contained Go core',
-    asideHintOpen: 'Click top-right menu bar icon to fold popover',
-    asideHintClosed: 'Popover hidden · Click here or status icon ↗ to reopen',
+    finderApp: 'Finder',
+    menus: ['File', 'Edit', 'View', 'Go', 'Window', 'Help'],
+    clockText: 'Fri 18 Dec 10:27',
+    clockShort: 'Fri 10:27',
     subtitleAll: '4 projects · 4 Web apps',
     subtitleFiltered: (shown, total) => `${shown} of ${total} projects · filtered`,
     filterPlaceholder: 'Filter projects, branch, framework, port…',
@@ -203,14 +210,15 @@ function getStrings(isZh: boolean): CopyStrings {
     themeToLight: 'Switch to Light Glass appearance',
     refreshLabel: 'Re-scan local listeners',
     menubarToggleLabel: 'Toggle Port Tools menu bar popover',
-    dockStandby: 'STANDBY · INSERT CARTRIDGE TO ROUTE',
-    dockLockedCount: (n) => `${n} / 4 LOCKED`,
-    dockHint: 'Click or drag aluminum cartridges upward into milled bays',
-    dockAll: 'Dock all',
-    ejectAll: 'Eject all',
-    cartInsert: 'Insert ▴',
-    cartLocked: 'Locked · Eject ▾',
-    openSite: 'Open ↗',
+    workspaceLabel: 'WORKSPACE',
+    verifiedByPt: 'Verified by Port Tools',
+    dockLabels: {
+      finder: 'Finder',
+      safari: 'Safari',
+      code: 'Code',
+      terminal: 'Terminal',
+      portTools: 'Port Tools',
+    },
   };
 }
 
@@ -223,13 +231,15 @@ function safeCopyText(text: string): void {
 }
 
 /* ---- Crisp Inline SVG Icons ---- */
-const SVG_APPLE = `<svg width="12" height="14" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.63 9.04c-.02-1.88 1.54-2.79 1.61-2.83-.88-1.29-2.25-1.46-2.73-1.48-1.15-.12-2.26.69-2.85.69-.59 0-1.5-.67-2.47-.65-1.27.02-2.45.74-3.1 1.88-1.33 2.31-.34 5.72.95 7.59.63.91 1.38 1.94 2.37 1.9.95-.04 1.31-.61 2.46-.61 1.15 0 1.48.61 2.48.59 1.03-.02 1.67-.93 2.3-1.85.73-1.06 1.03-2.09 1.04-2.14-.02-.01-2.04-.78-2.06-3.09zM9.75 3.45c.52-.64.88-1.52.78-2.41-.76.03-1.69.51-2.23 1.14-.48.56-.91 1.46-.79 2.33.85.07 1.72-.43 2.24-1.06z"/></svg>`;
+const SVG_APPLE = `<svg width="11" height="14" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.63 9.04c-.02-1.88 1.54-2.79 1.61-2.83-.88-1.29-2.25-1.46-2.73-1.48-1.15-.12-2.26.69-2.85.69-.59 0-1.5-.67-2.47-.65-1.27.02-2.45.74-3.1 1.88-1.33 2.31-.34 5.72.95 7.59.63.91 1.38 1.94 2.37 1.9.95-.04 1.31-.61 2.46-.61 1.15 0 1.48.61 2.48.59 1.03-.02 1.67-.93 2.3-1.85.73-1.06 1.03-2.09 1.04-2.14-.02-.01-2.04-.78-2.06-3.09zM9.75 3.45c.52-.64.88-1.52.78-2.41-.76.03-1.69.51-2.23 1.14-.48.56-.91 1.46-.79 2.33.85.07 1.72-.43 2.24-1.06z"/></svg>`;
 
 const SVG_PT_STATUS = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5.5" r="2.5"/><circle cx="6.2" cy="16.5" r="2.5"/><circle cx="17.8" cy="16.5" r="2.5"/><path d="M10.7 7.8 7.5 14.2M13.3 7.8l3.2 6.4M8.8 16.5h6.4"/></svg>`;
 
-const SVG_WIFI = `<svg width="14" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0M4.2 6.9a5.8 5.8 0 0 1 7.6 0M6.8 9.5a2.1 2.1 0 0 1 2.4 0"/><circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none"/></svg>`;
+const SVG_WIFI = `<svg width="14" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0M4.2 6.9a5.8 5.8 0 0 1 7.6 0M6.8 9.5a2.1 2.1 0 0 1 2.4 0"/><circle cx="8" cy="11" r="0.85" fill="currentColor" stroke="none"/></svg>`;
 
-const SVG_APP_ICON = `<svg viewBox="0 0 64 64" width="34" height="34" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#060d36"/><circle cx="32" cy="34" r="20" stroke="#18c5ff" stroke-width="3.2" opacity="0.85"/><path d="M32 16L18 42h28L32 16Z" stroke="#36d6ff" stroke-width="3.4" stroke-linejoin="round"/><circle cx="32" cy="16" r="6.5" fill="#060d36" stroke="#4de0ff" stroke-width="3.4"/><circle cx="18" cy="42" r="6.5" fill="#060d36" stroke="#24ccff" stroke-width="3.4"/><circle cx="46" cy="42" r="6.5" fill="#060d36" stroke="#24ccff" stroke-width="3.4"/><circle cx="48.5" cy="23.5" r="5" fill="#22c55e" stroke="#060d36" stroke-width="2.2"/></svg>`;
+const SVG_CONTROL_CENTER = `<svg width="13" height="12" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><rect x="1.2" y="1.4" width="13.6" height="4.6" rx="2.3"/><circle cx="12.2" cy="3.7" r="1.4" fill="currentColor" stroke="none"/><rect x="1.2" y="8" width="13.6" height="4.6" rx="2.3"/><circle cx="3.8" cy="10.3" r="1.4" fill="currentColor" stroke="none"/></svg>`;
+
+const SVG_SPOTLIGHT = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 3.2 3.2"/></svg>`;
 
 const SVG_MOON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`;
 
@@ -249,13 +259,22 @@ const SVG_DOTS = `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentC
 
 const SVG_CHEVRON = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg>`;
 
-const SVG_BOLT = `<svg width="10" height="12" viewBox="0 0 12 15" fill="currentColor" aria-hidden="true"><path d="M7.4 0 1 8.1h4.4L4.2 15 11 6.4H6.5L7.4 0Z"/></svg>`;
-
 const SVG_EXT = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7M13 3 6.5 9.5M10.5 13H3V5.5"/></svg>`;
 
 const SVG_COPY = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.4"/><path d="M3 10.5V3.9A1.4 1.4 0 0 1 4.4 2.5h5.8"/></svg>`;
 
 const SVG_INSPECT = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.4M8 5.2h.01"/></svg>`;
+
+/* ---- Authentic macOS Dock Squircle App Icons ---- */
+const DOCK_ICON_FINDER = `<svg viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true"><defs><linearGradient id="pt-f-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#58b9ff"/><stop offset="100%" stop-color="#1c7ef2"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#pt-f-bg)"/><path d="M21 0h19v40H19.5c-2.2-6-3-12-2.2-19.5h4.2C20.7 13 21.1 6.2 21 0Z" fill="#e9f5ff" opacity="0.92"/><rect x="12.5" y="12.5" width="2.5" height="5" rx="1.2" fill="#17385c"/><rect x="25" y="12.5" width="2.5" height="5" rx="1.2" fill="#17385c"/><path d="M12.5 25.5c4.5 3.6 10.5 3.6 15 0" stroke="#17385c" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+
+const DOCK_ICON_SAFARI = `<svg viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true"><defs><linearGradient id="pt-s-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7f9fc"/><stop offset="100%" stop-color="#dde3ec"/></linearGradient><linearGradient id="pt-s-dial" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#45b7ff"/><stop offset="100%" stop-color="#0b6be8"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#pt-s-bg)"/><circle cx="20" cy="20" r="14.5" fill="url(#pt-s-dial)"/><path d="M27.2 12.8 22 22l-9.2 5.2L18 18l9.2-5.2Z" fill="#ffffff"/><path d="M27.2 12.8 22 22 18 18l9.2-5.2Z" fill="#ff3b30"/></svg>`;
+
+const DOCK_ICON_CODE = `<svg viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true"><defs><linearGradient id="pt-c-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#222836"/><stop offset="100%" stop-color="#11151e"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#pt-c-bg)"/><path d="m15 14-6 6 6 6M25 14l6 6-6 6M21.5 11.5l-3 17" stroke="#58b9ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const DOCK_ICON_TERM = `<svg viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true"><defs><linearGradient id="pt-t-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#353a44"/><stop offset="100%" stop-color="#191c22"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#pt-t-bg)"/><rect x="3" y="3" width="34" height="34" rx="6.5" fill="#13161c" stroke="rgba(255,255,255,0.14)" stroke-width="1"/><path d="m11 14 5.5 4.8L11 23.6" stroke="#f3f4f6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 23.6h8" stroke="#30d158" stroke-width="2.3" stroke-linecap="round"/></svg>`;
+
+const DOCK_ICON_PORTTOOLS = `<svg viewBox="0 0 64 64" width="32" height="32" fill="none" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#060d36"/><circle cx="32" cy="34" r="20" stroke="#18c5ff" stroke-width="3.2" opacity="0.88"/><path d="M32 16L18 42h28L32 16Z" stroke="#36d6ff" stroke-width="3.4" stroke-linejoin="round"/><circle cx="32" cy="16" r="6.5" fill="#060d36" stroke="#4de0ff" stroke-width="3.4"/><circle cx="18" cy="42" r="6.5" fill="#060d36" stroke="#24ccff" stroke-width="3.4"/><circle cx="46" cy="42" r="6.5" fill="#060d36" stroke="#24ccff" stroke-width="3.4"/><circle cx="48.5" cy="23.5" r="5.2" fill="#22c55e" stroke="#060d36" stroke-width="2.2"/></svg>`;
 
 export function initPortToolsAB(): void {
   const root = document.querySelector<HTMLElement>('[data-porttools-ab]');
@@ -265,58 +284,23 @@ export function initPortToolsAB(): void {
   const localeAttr = root.dataset.locale || document.documentElement.dataset.locale || 'en';
   const isZh = localeAttr.toLowerCase().startsWith('zh');
   const s = getStrings(isZh);
-  const siteHref = root.dataset.href || 'https://port-tools.popcornnn.xyz/';
 
-  /* ---- 1. Top Segmented A/B Toggle ---- */
-  const metaEl = root.querySelector<HTMLElement>('[data-pt-top-meta]');
-  if (metaEl) metaEl.textContent = s.topMeta;
+  const menuItemsHtml = s.menus.map((m) => `<span class="pt-menubar__item">${m}</span>`).join('');
 
-  const switchBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pt-switch]'));
-  switchBtns.forEach((btn) => {
-    const localized = isZh ? btn.dataset.labelZh : btn.dataset.labelEn;
-    if (localized) btn.textContent = localized;
-  });
+  const sidebarTabsHtml = PROJECTS.map(
+    (p, idx) => `
+      <button
+        type="button"
+        class="pt-win-tab"
+        data-pt-win-tab="${idx}"
+        aria-selected="${idx === 0 ? 'true' : 'false'}"
+      >
+        <span class="pt-win-tab__dot" aria-hidden="true"></span>
+        <span>${p.shortName}</span>
+      </button>
+    `,
+  ).join('');
 
-  const setVariant = (variant: 'a' | 'b'): void => {
-    root.setAttribute('data-pt-variant', variant);
-    switchBtns.forEach((btn) => {
-      const active = btn.dataset.ptSwitch === variant;
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-    const stageA = root.querySelector<HTMLElement>('[data-pt-stage="a"]');
-    const stageB = root.querySelector<HTMLElement>('[data-pt-stage="b"]');
-    stageA?.setAttribute('aria-hidden', variant === 'a' ? 'false' : 'true');
-    stageB?.setAttribute('aria-hidden', variant === 'b' ? 'false' : 'true');
-  };
-
-  switchBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.ptSwitch === 'b' ? 'b' : 'a';
-      setVariant(target);
-    });
-  });
-
-  /* ---- 2. Build & Wire Variant A (Authentic macOS Menu Bar Popover) ---- */
-  const stageA = root.querySelector<HTMLElement>('[data-pt-stage="a"]');
-  if (stageA) {
-    mountVariantA(stageA, s, isZh);
-  }
-
-  /* ---- 3. Build & Wire Variant B (Milled Anodized Aluminum Thunderbolt Dock) ---- */
-  const stageB = root.querySelector<HTMLElement>('[data-pt-stage="b"]');
-  if (stageB) {
-    mountVariantB(stageB, s, siteHref);
-  }
-
-  // Ensure initial state is consistent
-  const initialVariant = root.getAttribute('data-pt-variant') === 'b' ? 'b' : 'a';
-  setVariant(initialVariant);
-}
-
-/* ============================================================================
-   VARIANT A IMPLEMENTATION
-   ============================================================================ */
-function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void {
   const cardsHtml = PROJECTS.map(
     (p, idx) => `
       <div class="pt-card" data-pt-card="${idx}" data-search="${(
@@ -381,17 +365,16 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
     `;
   }).join('');
 
-  stage.innerHTML = `
+  root.innerHTML = `
     <div class="pt-mac-desktop" data-pt-desktop data-pt-theme="light">
       <div class="pt-menubar" role="toolbar" aria-label="macOS menu bar">
         <div class="pt-menubar__left">
           <span class="pt-menubar__apple">${SVG_APPLE}</span>
-          <span class="pt-menubar__app">Port Tools</span>
-          <span class="pt-menubar__item">${s.menuFile}</span>
-          <span class="pt-menubar__item">${s.menuView}</span>
-          <span class="pt-menubar__item">${s.menuWindow}</span>
+          <span class="pt-menubar__app">${s.finderApp}</span>
+          ${menuItemsHtml}
         </div>
         <div class="pt-menubar__right">
+          <span class="pt-menubar__icon pt-menubar__spotlight" aria-hidden="true">${SVG_SPOTLIGHT}</span>
           <button
             type="button"
             class="pt-menubar__status"
@@ -404,6 +387,7 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
             <span class="pt-menubar__status-dot" aria-hidden="true"></span>
           </button>
           <span class="pt-menubar__icon" aria-hidden="true">${SVG_WIFI}</span>
+          <span class="pt-menubar__icon pt-menubar__cc" aria-hidden="true">${SVG_CONTROL_CENTER}</span>
           <span class="pt-menubar__clock" data-pt-clock>${s.clockText}</span>
         </div>
       </div>
@@ -413,19 +397,31 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
         <span data-pt-toast-text></span>
       </div>
 
-      <div class="pt-desktop-aside" data-pt-aside>
-        <div class="pt-desktop-badge">
-          <div class="pt-desktop-badge__icon">${SVG_APP_ICON}</div>
-          <div class="pt-desktop-badge__text">
-            <span class="pt-desktop-badge__title">Port Tools</span>
-            <span class="pt-desktop-badge__sub">${s.asideSub}</span>
-          </div>
+      <!-- Authentic Recessed Developer Workspace Window -->
+      <div class="pt-dev-window" data-pt-dev-window aria-label="Local developer terminal">
+        <div class="pt-win-titlebar">
+          <span class="pt-traffic" aria-hidden="true">
+            <span class="pt-traffic__dot pt-traffic__dot--red"></span>
+            <span class="pt-traffic__dot pt-traffic__dot--yellow"></span>
+            <span class="pt-traffic__dot pt-traffic__dot--green"></span>
+          </span>
+          <span class="pt-win-title" data-pt-win-title>popcornnn-site — zsh — 80×24</span>
+          <span></span>
         </div>
-        <button type="button" class="pt-reopen-btn" data-pt-reopen-btn>
-          ${s.asideHintOpen}
-        </button>
+        <div class="pt-win-body">
+          <div class="pt-win-sidebar" role="tablist" aria-label="Active local repositories">
+            <span class="pt-win-sidebar__kicker">${s.workspaceLabel}</span>
+            ${sidebarTabsHtml}
+          </div>
+          <div class="pt-win-term" data-pt-win-term></div>
+        </div>
+        <div class="pt-win-foot">
+          <span data-pt-win-foot-left>127.0.0.1:4321 · Astro 5</span>
+          <span>4 LISTENERS · UTF-8</span>
+        </div>
       </div>
 
+      <!-- Hero 356px Authentic SwiftUI Liquid-Glass Popover -->
       <div class="pt-popover-wrap" data-pt-popover data-open="true">
         <div class="pt-popover-caret" aria-hidden="true"></div>
         <div class="pt-popover" data-pt-popover-panel>
@@ -507,7 +503,7 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
           </div>
 
           <div class="pt-pop-footer">
-            <span data-pt-updated>${s.updatedPrefix} 09:47</span>
+            <span data-pt-updated>${s.updatedPrefix} 10:27</span>
             <span>${s.footerProxy}</span>
           </div>
 
@@ -548,52 +544,127 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
           </div>
         </div>
       </div>
+
+      <!-- Translucent macOS Liquid-Glass Dock -->
+      <div class="pt-mac-dock" role="toolbar" aria-label="macOS Dock">
+        <button type="button" class="pt-dock-app" data-pt-dock-app="finder" title="${s.dockLabels.finder}" aria-label="${s.dockLabels.finder}">
+          <span class="pt-dock-app__icon">${DOCK_ICON_FINDER}</span>
+          <span class="pt-dock-app__dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="pt-dock-app" data-pt-dock-app="safari" title="${s.dockLabels.safari}" aria-label="${s.dockLabels.safari}">
+          <span class="pt-dock-app__icon">${DOCK_ICON_SAFARI}</span>
+          <span class="pt-dock-app__dot pt-dock-app__dot--off" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="pt-dock-app" data-pt-dock-app="code" title="${s.dockLabels.code}" aria-label="${s.dockLabels.code}">
+          <span class="pt-dock-app__icon">${DOCK_ICON_CODE}</span>
+          <span class="pt-dock-app__dot pt-dock-app__dot--off" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="pt-dock-app" data-pt-dock-app="terminal" title="${s.dockLabels.terminal}" aria-label="${s.dockLabels.terminal}">
+          <span class="pt-dock-app__icon">${DOCK_ICON_TERM}</span>
+          <span class="pt-dock-app__dot" aria-hidden="true"></span>
+        </button>
+        <span class="pt-dock-sep" aria-hidden="true"></span>
+        <button type="button" class="pt-dock-app" data-pt-dock-app="porttools" title="${s.dockLabels.portTools}" aria-label="${s.dockLabels.portTools}">
+          <span class="pt-dock-app__icon">${DOCK_ICON_PORTTOOLS}</span>
+          <span class="pt-dock-app__dot" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   `;
 
-  const desktop = stage.querySelector<HTMLElement>('[data-pt-desktop]');
-  const menubarToggle = stage.querySelector<HTMLButtonElement>('[data-pt-menubar-toggle]');
-  const popoverWrap = stage.querySelector<HTMLElement>('[data-pt-popover]');
-  const popoverPanel = stage.querySelector<HTMLElement>('[data-pt-popover-panel]');
-  const reopenBtn = stage.querySelector<HTMLButtonElement>('[data-pt-reopen-btn]');
-  const themeBtn = stage.querySelector<HTMLButtonElement>('[data-pt-theme-toggle]');
-  const refreshBtn = stage.querySelector<HTMLButtonElement>('[data-pt-refresh]');
-  const filterInput = stage.querySelector<HTMLInputElement>('[data-pt-filter]');
-  const filterClear = stage.querySelector<HTMLButtonElement>('[data-pt-filter-clear]');
-  const subtitleEl = stage.querySelector<HTMLElement>('[data-pt-subtitle]');
-  const emptyEl = stage.querySelector<HTMLElement>('[data-pt-empty]');
-  const updatedEl = stage.querySelector<HTMLElement>('[data-pt-updated]');
-  const listenersWrap = stage.querySelector<HTMLElement>('[data-pt-listeners]');
-  const listenersToggle = stage.querySelector<HTMLButtonElement>('[data-pt-listeners-toggle]');
-  const listenersCountEl = stage.querySelector<HTMLElement>('[data-pt-listeners-count]');
-  const ctxMenu = stage.querySelector<HTMLElement>('[data-pt-ctx-menu]');
-  const inspector = stage.querySelector<HTMLElement>('[data-pt-inspector]');
-  const inspClose = stage.querySelector<HTMLButtonElement>('[data-pt-insp-close]');
-  const toastEl = stage.querySelector<HTMLElement>('[data-pt-toast]');
-  const toastTextEl = stage.querySelector<HTMLElement>('[data-pt-toast-text]');
+  const desktop = root.querySelector<HTMLElement>('[data-pt-desktop]');
+  const menubarToggle = root.querySelector<HTMLButtonElement>('[data-pt-menubar-toggle]');
+  const clockEl = root.querySelector<HTMLElement>('[data-pt-clock]');
+  const popoverWrap = root.querySelector<HTMLElement>('[data-pt-popover]');
+  const popoverPanel = root.querySelector<HTMLElement>('[data-pt-popover-panel]');
+  const themeBtn = root.querySelector<HTMLButtonElement>('[data-pt-theme-toggle]');
+  const refreshBtn = root.querySelector<HTMLButtonElement>('[data-pt-refresh]');
+  const filterInput = root.querySelector<HTMLInputElement>('[data-pt-filter]');
+  const filterClear = root.querySelector<HTMLButtonElement>('[data-pt-filter-clear]');
+  const subtitleEl = root.querySelector<HTMLElement>('[data-pt-subtitle]');
+  const emptyEl = root.querySelector<HTMLElement>('[data-pt-empty]');
+  const updatedEl = root.querySelector<HTMLElement>('[data-pt-updated]');
+  const listenersWrap = root.querySelector<HTMLElement>('[data-pt-listeners]');
+  const listenersToggle = root.querySelector<HTMLButtonElement>('[data-pt-listeners-toggle]');
+  const listenersCountEl = root.querySelector<HTMLElement>('[data-pt-listeners-count]');
+  const ctxMenu = root.querySelector<HTMLElement>('[data-pt-ctx-menu]');
+  const inspector = root.querySelector<HTMLElement>('[data-pt-inspector]');
+  const inspClose = root.querySelector<HTMLButtonElement>('[data-pt-insp-close]');
+  const toastEl = root.querySelector<HTMLElement>('[data-pt-toast]');
+  const toastTextEl = root.querySelector<HTMLElement>('[data-pt-toast-text]');
+  const devWindow = root.querySelector<HTMLElement>('[data-pt-dev-window]');
+  const winTitleEl = root.querySelector<HTMLElement>('[data-pt-win-title]');
+  const winTermEl = root.querySelector<HTMLElement>('[data-pt-win-term]');
+  const winFootLeft = root.querySelector<HTMLElement>('[data-pt-win-foot-left]');
 
-  const cards = Array.from(stage.querySelectorAll<HTMLElement>('[data-pt-card]'));
-  const listenerRows = Array.from(stage.querySelectorAll<HTMLElement>('[data-pt-listener-row]'));
-  const menuBtns = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-pt-menu-btn]'));
-  const hostPills = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-pt-copy-host]'));
+  const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-pt-card]'));
+  const listenerRows = Array.from(root.querySelectorAll<HTMLElement>('[data-pt-listener-row]'));
+  const menuBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pt-menu-btn]'));
+  const hostPills = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pt-copy-host]'));
+  const winTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pt-win-tab]'));
+  const dockPortToolsBtn = root.querySelector<HTMLButtonElement>('[data-pt-dock-app="porttools"]');
+  const dockTermBtn = root.querySelector<HTMLButtonElement>('[data-pt-dock-app="terminal"]');
 
   let isPopoverOpen = true;
   let activeMenuIdx: number | null = null;
   let toastTimer = 0;
+  let pulseTimer = 0;
   let scanTick = 0;
 
-  const syncCaretToStatusIcon = (): void => {
+  /* ---- Render Recessed Developer Terminal Session ---- */
+  const renderTerminalProject = (idx: number, shouldPulse = false): void => {
+    const p = PROJECTS[idx] || PROJECTS[0];
+    winTabs.forEach((t, i) => t.setAttribute('aria-selected', i === idx ? 'true' : 'false'));
+    if (winTitleEl) winTitleEl.textContent = `${p.project} — zsh — 80×24`;
+    if (winFootLeft) winFootLeft.textContent = `127.0.0.1${p.port} · ${p.framework}`;
+    if (winTermEl) {
+      winTermEl.innerHTML = `
+        <div class="pt-term-line"><span class="pt-term-arrow">➜</span> <span class="pt-term-dir">${p.project}</span> <span class="pt-term-git">git:(${p.branch})</span> <span class="pt-term-cmd">${p.cmd}</span></div>
+        <div class="pt-term-line">&nbsp;</div>
+        <div class="pt-term-line"><span class="pt-term-badge">LIVE</span> <span class="pt-term-cmd">${p.readyBanner}</span></div>
+        <div class="pt-term-line">&nbsp;</div>
+        <div class="pt-term-line"><span class="pt-term-muted">┃ Local   </span><span class="pt-term-cmd">http://localhost${p.port}/</span></div>
+        <div class="pt-term-line"><span class="pt-term-muted">┃ Proxy   </span><span class="pt-term-url">http://${p.host}</span></div>
+        <div class="pt-term-line"><span class="pt-term-muted">┃ Status  </span><span class="pt-term-arrow">●</span> <span>${s.verifiedByPt} (${p.pid})</span></div>
+        <div class="pt-term-line">&nbsp;</div>
+        <div class="pt-term-line"><span class="pt-term-muted">${p.logLine}</span></div>
+        <div class="pt-term-line"><span class="pt-term-muted">10:27:05 [loopback] route pinned → :17890</span></div>
+        <div class="pt-term-line">&nbsp;</div>
+        <div class="pt-term-line"><span class="pt-term-arrow">➜</span> <span class="pt-term-dir">${p.project}</span> <span class="pt-term-git">git:(${p.branch})</span> <span class="pt-term-cursor" aria-hidden="true"></span></div>
+      `;
+    }
+    if (shouldPulse && devWindow) {
+      devWindow.setAttribute('data-pulse', 'true');
+      window.clearTimeout(pulseTimer);
+      pulseTimer = window.setTimeout(() => devWindow.removeAttribute('data-pulse'), 520);
+    }
+  };
+
+  renderTerminalProject(0, false);
+
+  winTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const idx = Number(tab.dataset.ptWinTab || '0');
+      renderTerminalProject(idx, true);
+    });
+  });
+
+  /* ---- Responsive Clock & Pixel-Exact Caret Alignment ---- */
+  const syncResponsiveChrome = (): void => {
+    if (clockEl) {
+      clockEl.textContent = window.innerWidth < 640 ? s.clockShort : s.clockText;
+    }
     if (!popoverWrap || !menubarToggle) return;
     const popRect = popoverWrap.getBoundingClientRect();
     const btnRect = menubarToggle.getBoundingClientRect();
     if (popRect.width <= 0 || btnRect.width <= 0) return;
     const btnCenterX = btnRect.left + btnRect.width / 2;
-    const offsetFromRight = Math.max(24, Math.min(popRect.width - 30, popRect.right - btnCenterX - 5.5));
+    const offsetFromRight = Math.max(22, Math.min(popRect.width - 30, popRect.right - btnCenterX - 5.5));
     popoverWrap.style.setProperty('--pt-caret-right', `${offsetFromRight.toFixed(1)}px`);
   };
 
-  window.requestAnimationFrame(syncCaretToStatusIcon);
-  window.addEventListener('resize', syncCaretToStatusIcon);
+  window.requestAnimationFrame(syncResponsiveChrome);
+  window.addEventListener('resize', syncResponsiveChrome);
 
   const showToast = (msg: string): void => {
     if (!toastEl || !toastTextEl) return;
@@ -615,23 +686,23 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
     isPopoverOpen = open;
     popoverWrap?.setAttribute('data-open', open ? 'true' : 'false');
     menubarToggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (reopenBtn) {
-      reopenBtn.textContent = open ? s.asideHintOpen : s.asideHintClosed;
-    }
-    if (!open) {
+    if (open) {
+      window.requestAnimationFrame(syncResponsiveChrome);
+    } else {
       closeContextMenu();
     }
   };
 
-  menubarToggle?.addEventListener('click', () => {
-    setPopoverOpen(!isPopoverOpen);
+  menubarToggle?.addEventListener('click', () => setPopoverOpen(!isPopoverOpen));
+  dockPortToolsBtn?.addEventListener('click', () => setPopoverOpen(!isPopoverOpen));
+  dockTermBtn?.addEventListener('click', () => {
+    if (!devWindow) return;
+    devWindow.setAttribute('data-pulse', 'true');
+    window.clearTimeout(pulseTimer);
+    pulseTimer = window.setTimeout(() => devWindow.removeAttribute('data-pulse'), 520);
   });
 
-  reopenBtn?.addEventListener('click', () => {
-    setPopoverOpen(!isPopoverOpen);
-  });
-
-  /* ---- Light / Dark Theme Toggle ---- */
+  /* ---- Light / Dark Liquid-Glass Theme Toggle ---- */
   themeBtn?.addEventListener('click', () => {
     if (!desktop) return;
     const isDark = desktop.getAttribute('data-pt-theme') === 'dark';
@@ -647,8 +718,8 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
   refreshBtn?.addEventListener('click', () => {
     refreshBtn.setAttribute('data-spinning', 'true');
     scanTick += 1;
-    const mins = (47 + scanTick) % 60;
-    const hrs = 9 + Math.floor((47 + scanTick) / 60);
+    const mins = (27 + scanTick) % 60;
+    const hrs = 10 + Math.floor((27 + scanTick) / 60);
     const stamp = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
     if (updatedEl) updatedEl.textContent = `${s.updatedPrefix} ${stamp}`;
     window.setTimeout(() => {
@@ -678,19 +749,13 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
       if (match) visibleListeners += 1;
     });
 
-    if (listenersCountEl) {
-      listenersCountEl.textContent = String(visibleListeners);
-    }
-
+    if (listenersCountEl) listenersCountEl.textContent = String(visibleListeners);
     if (subtitleEl) {
       subtitleEl.textContent = query ? s.subtitleFiltered(visibleProjects, PROJECTS.length) : s.subtitleAll;
     }
-
     if (emptyEl) {
       emptyEl.hidden = visibleProjects > 0 || visibleListeners > 0;
     }
-
-    // Auto-expand other listeners if search specifically matched only supporting listeners
     if (query && visibleProjects === 0 && visibleListeners > 0 && listenersWrap) {
       listenersWrap.setAttribute('data-expanded', 'true');
       listenersToggle?.setAttribute('aria-expanded', 'true');
@@ -718,7 +783,7 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
     filterInput.focus();
   });
 
-  /* ---- Copyable *.localhost Address Pills ---- */
+  /* ---- Copyable *.localhost Address Pills & Card Sync ---- */
   const copyHostWithFeedback = (pill: HTMLButtonElement): void => {
     const host = pill.dataset.ptCopyHost || '';
     const defaultLabel = pill.dataset.defaultLabel || host;
@@ -737,8 +802,20 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
     pill.dataset.copyTimer = String(nextTimer);
   };
 
-  hostPills.forEach((pill) => {
-    pill.addEventListener('click', () => copyHostWithFeedback(pill));
+  hostPills.forEach((pill, idx) => {
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyHostWithFeedback(pill);
+      renderTerminalProject(idx, true);
+    });
+  });
+
+  cards.forEach((card, idx) => {
+    card.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('button')) return;
+      renderTerminalProject(idx, true);
+    });
   });
 
   /* ---- Native macOS ••• Context Menu ---- */
@@ -806,6 +883,8 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
     closeContextMenu();
     if (!proj) return;
 
+    renderTerminalProject(idx, true);
+
     if (action === 'open') {
       const card = cards[idx];
       cards.forEach((c) => c.removeAttribute('data-highlight'));
@@ -825,8 +904,7 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
     }
   });
 
-  // Dismiss context menu on outside click or Escape
-  stage.addEventListener('click', (e) => {
+  root.addEventListener('click', (e) => {
     if (activeMenuIdx === null) return;
     const target = e.target as HTMLElement;
     if (!target.closest('[data-pt-ctx-menu]') && !target.closest('[data-pt-menu-btn]')) {
@@ -840,413 +918,5 @@ function mountVariantA(stage: HTMLElement, s: CopyStrings, isZh: boolean): void 
     const expanded = listenersWrap.getAttribute('data-expanded') === 'true';
     listenersWrap.setAttribute('data-expanded', expanded ? 'false' : 'true');
     listenersToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-  });
-}
-
-/* ============================================================================
-   VARIANT B IMPLEMENTATION — MILLED ANODIZED ALUMINUM THUNDERBOLT DOCK
-   ============================================================================ */
-interface CartridgeState {
-  idx: number;
-  docked: boolean;
-  armed: boolean;
-  dragging: boolean;
-  /** Current vertical translation in px (0 = ejected tray, -travelPx = locked inside bay) */
-  y: number;
-  /** Spring velocity in px/sec */
-  vy: number;
-  /** Target y in px */
-  targetY: number;
-  el: HTMLElement;
-  bayEl: HTMLElement;
-  cueEl: HTMLElement | null;
-}
-
-function mountVariantB(stage: HTMLElement, s: CopyStrings, siteHref: string): void {
-  const baysHtml = PROJECTS.map(
-    (p, idx) => `
-      <div class="pt-bay" data-bay-idx="${idx}" data-docked="${idx === 0 ? 'true' : 'false'}" data-armed="false">
-        <div class="pt-bay__head">
-          <span class="pt-bay__label">BAY 0${idx + 1}</span>
-          <span class="pt-bay__led" aria-hidden="true"></span>
-        </div>
-        <div class="pt-bay__slot" title="${p.host} (${p.port})">
-          <span class="pt-bay__pins" aria-hidden="true"></span>
-        </div>
-      </div>
-    `,
-  ).join('');
-
-  const cartridgesHtml = PROJECTS.map(
-    (p, idx) => `
-      <div class="pt-cart-lane">
-        <div
-          class="pt-cartridge"
-          role="button"
-          tabindex="0"
-          data-cart-idx="${idx}"
-          data-docked="${idx === 0 ? 'true' : 'false'}"
-          data-dragging="false"
-          aria-pressed="${idx === 0 ? 'true' : 'false'}"
-          aria-label="${p.project} ${p.port}"
-        >
-          <span class="pt-cart__tongue" aria-hidden="true"></span>
-          <span class="pt-cart__led-bar" aria-hidden="true"></span>
-          <span class="pt-cart__port">${p.port}</span>
-          <span class="pt-cart__project">${p.project}</span>
-          <span class="pt-cart__stack">${p.framework}</span>
-          <span class="pt-cart__grip" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </span>
-          <span class="pt-cart__cue" data-cart-cue>${idx === 0 ? s.cartLocked : s.cartInsert}</span>
-        </div>
-      </div>
-    `,
-  ).join('');
-
-  const first = PROJECTS[0];
-
-  stage.innerHTML = `
-    <div class="pt-dock-stage" data-pt-dock-stage>
-      <div class="pt-dock-assembly">
-        <div class="pt-dock-chassis" data-dock-chassis>
-          <span class="pt-dock-screw pt-dock-screw--tl" aria-hidden="true"></span>
-          <span class="pt-dock-screw pt-dock-screw--tr" aria-hidden="true"></span>
-          <span class="pt-dock-screw pt-dock-screw--bl" aria-hidden="true"></span>
-          <span class="pt-dock-screw pt-dock-screw--br" aria-hidden="true"></span>
-
-          <div class="pt-dock-engraving">
-            <span class="pt-dock-engraving__brand">
-              ${SVG_BOLT}
-              <span>PORT TOOLS · TB4 LOCAL DOCK</span>
-            </span>
-            <span data-dock-count>${s.dockLockedCount(1)}</span>
-          </div>
-
-          <div class="pt-dock-display" data-dock-display data-active="true">
-            <div class="pt-dock-display__left">
-              <span class="pt-dock-display__led" aria-hidden="true"></span>
-              <button
-                type="button"
-                class="pt-dock-display__host"
-                data-dock-host
-                title="Copy http://${first.host}"
-              >${first.host}</button>
-            </div>
-            <div class="pt-dock-display__right">
-              <span data-dock-meta>${first.framework} · ${first.pid}</span>
-              <span class="pt-dock-display__port" data-dock-port>${first.port}</span>
-            </div>
-          </div>
-
-          <div class="pt-dock-bays">
-            ${baysHtml}
-          </div>
-        </div>
-
-        <div class="pt-cartridge-tray" data-cart-tray>
-          ${cartridgesHtml}
-        </div>
-      </div>
-
-      <div class="pt-dock-foot">
-        <span class="pt-dock-hint">${s.dockHint}</span>
-        <div class="pt-dock-actions">
-          <button type="button" class="pt-dock-btn" data-dock-all>${s.dockAll}</button>
-          <button type="button" class="pt-dock-btn" data-eject-all>${s.ejectAll}</button>
-          <a class="pt-dock-btn" href="${siteHref}" target="_blank" rel="noopener noreferrer">${s.openSite}</a>
-        </div>
-      </div>
-    </div>
-  `;
-
-  const chassis = stage.querySelector<HTMLElement>('[data-dock-chassis]');
-  const display = stage.querySelector<HTMLElement>('[data-dock-display]');
-  const hostBtn = stage.querySelector<HTMLButtonElement>('[data-dock-host]');
-  const metaEl = stage.querySelector<HTMLElement>('[data-dock-meta]');
-  const portEl = stage.querySelector<HTMLElement>('[data-dock-port]');
-  const countEl = stage.querySelector<HTMLElement>('[data-dock-count]');
-  const dockAllBtn = stage.querySelector<HTMLButtonElement>('[data-dock-all]');
-  const ejectAllBtn = stage.querySelector<HTMLButtonElement>('[data-eject-all]');
-
-  const getTravelPx = (): number => (window.innerWidth < 640 ? 41 : 56);
-  const isReduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const states: CartridgeState[] = PROJECTS.map((_, idx) => {
-    const el = stage.querySelector<HTMLElement>(`[data-cart-idx="${idx}"]`)!;
-    const bayEl = stage.querySelector<HTMLElement>(`[data-bay-idx="${idx}"]`)!;
-    const cueEl = el.querySelector<HTMLElement>('[data-cart-cue]');
-    const docked = idx === 0;
-    const travel = getTravelPx();
-    const initialY = docked ? -travel : 0;
-    el.style.setProperty('--cart-y', `${initialY}px`);
-    return {
-      idx,
-      docked,
-      armed: false,
-      dragging: false,
-      y: initialY,
-      vy: 0,
-      targetY: initialY,
-      el,
-      bayEl,
-      cueEl,
-    };
-  });
-
-  const dockedHistory: number[] = [0];
-  let activeDisplayIdx: number | null = 0;
-  let rafId = 0;
-  let lastTime = 0;
-  let recoilTimer = 0;
-  let hostCopyTimer = 0;
-
-  const triggerChassisRecoil = (): void => {
-    if (!chassis || isReduced()) return;
-    chassis.setAttribute('data-recoil', 'true');
-    window.clearTimeout(recoilTimer);
-    recoilTimer = window.setTimeout(() => {
-      chassis.removeAttribute('data-recoil');
-    }, 130);
-  };
-
-  const updateReadout = (): void => {
-    const dockedCount = states.filter((st) => st.docked).length;
-    if (countEl) countEl.textContent = s.dockLockedCount(dockedCount);
-
-    // Ensure activeDisplayIdx refers to a currently docked cartridge
-    if (activeDisplayIdx === null || !states[activeDisplayIdx]?.docked) {
-      activeDisplayIdx = null;
-      for (let i = dockedHistory.length - 1; i >= 0; i -= 1) {
-        const candidate = dockedHistory[i];
-        if (states[candidate]?.docked) {
-          activeDisplayIdx = candidate;
-          break;
-        }
-      }
-    }
-
-    if (activeDisplayIdx === null) {
-      display?.setAttribute('data-active', 'false');
-      if (hostBtn) {
-        hostBtn.textContent = s.dockStandby;
-        hostBtn.removeAttribute('data-copied');
-      }
-      if (metaEl) metaEl.textContent = '0 / 4 ACTIVE';
-      if (portEl) portEl.textContent = ':----';
-      return;
-    }
-
-    const proj = PROJECTS[activeDisplayIdx];
-    display?.setAttribute('data-active', 'true');
-    if (hostBtn) {
-      hostBtn.textContent = proj.host;
-      hostBtn.removeAttribute('data-copied');
-      hostBtn.title = `Copy http://${proj.host}`;
-    }
-    if (metaEl) metaEl.textContent = `${proj.framework} · ${proj.pid}`;
-    if (portEl) portEl.textContent = proj.port;
-  };
-
-  const stepSprings = (now: number): void => {
-    rafId = 0;
-    const dt = lastTime ? Math.min(0.032, (now - lastTime) / 1000) : 0.016;
-    lastTime = now;
-
-    const stiffness = 390;
-    const damping = 21; // crisp mechanical overshoot then clean lock-in settle
-    let anyMoving = false;
-
-    for (const st of states) {
-      if (st.dragging) continue;
-      const diff = st.targetY - st.y;
-      if (isReduced() || (Math.abs(diff) < 0.08 && Math.abs(st.vy) < 0.4)) {
-        st.y = st.targetY;
-        st.vy = 0;
-      } else {
-        const acc = stiffness * diff - damping * st.vy;
-        st.vy += acc * dt;
-        st.y += st.vy * dt;
-        anyMoving = true;
-      }
-      st.el.style.setProperty('--cart-y', `${st.y.toFixed(2)}px`);
-    }
-
-    if (anyMoving) {
-      rafId = window.requestAnimationFrame(stepSprings);
-    } else {
-      lastTime = 0;
-    }
-  };
-
-  const ensureSpringLoop = (): void => {
-    if (!rafId) {
-      lastTime = 0;
-      rafId = window.requestAnimationFrame(stepSprings);
-    }
-  };
-
-  const setCartridgeDocked = (st: CartridgeState, dock: boolean, initialVelocity = 0): void => {
-    const travel = getTravelPx();
-    const changed = st.docked !== dock;
-    st.docked = dock;
-    st.armed = false;
-    st.targetY = dock ? -travel : 0;
-
-    if (changed && !isReduced()) {
-      // Give a crisp tactile impulse so click-to-dock has satisfying mechanical overshoot
-      st.vy = initialVelocity !== 0 ? initialVelocity : dock ? -280 : 210;
-    }
-
-    st.el.setAttribute('data-docked', dock ? 'true' : 'false');
-    st.el.setAttribute('aria-pressed', dock ? 'true' : 'false');
-    st.bayEl.setAttribute('data-docked', dock ? 'true' : 'false');
-    st.bayEl.setAttribute('data-armed', 'false');
-    if (st.cueEl) st.cueEl.textContent = dock ? s.cartLocked : s.cartInsert;
-
-    if (dock) {
-      const existingPos = dockedHistory.indexOf(st.idx);
-      if (existingPos >= 0) dockedHistory.splice(existingPos, 1);
-      dockedHistory.push(st.idx);
-      activeDisplayIdx = st.idx;
-      if (changed) {
-        triggerChassisRecoil();
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(10);
-        }
-      }
-    }
-
-    updateReadout();
-    ensureSpringLoop();
-  };
-
-  /* ---- Pointer Drag + Click + Keyboard Interaction per Cartridge ---- */
-  states.forEach((st) => {
-    let startClientY = 0;
-    let startCartY = 0;
-    let moved = false;
-    let lastClientY = 0;
-    let lastStamp = 0;
-    let pointerVel = 0;
-
-    st.el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      e.stopPropagation();
-      st.dragging = true;
-      st.vy = 0;
-      moved = false;
-      startClientY = e.clientY;
-      lastClientY = e.clientY;
-      lastStamp = performance.now();
-      pointerVel = 0;
-      startCartY = st.y;
-      st.el.setAttribute('data-dragging', 'true');
-      st.el.setPointerCapture(e.pointerId);
-    });
-
-    st.el.addEventListener('pointermove', (e) => {
-      if (!st.dragging) return;
-      const deltaY = e.clientY - startClientY;
-      if (Math.abs(deltaY) > 5) moved = true;
-
-      const travel = getTravelPx();
-      const rawY = startCartY + deltaY;
-      // Soft rubber-band resistance beyond mechanical stops
-      let clampedY = rawY;
-      if (rawY < -travel) {
-        clampedY = -travel + (rawY + travel) * 0.22;
-      } else if (rawY > 0) {
-        clampedY = rawY * 0.22;
-      }
-
-      const now = performance.now();
-      const dtMs = Math.max(4, now - lastStamp);
-      pointerVel = ((e.clientY - lastClientY) / dtMs) * 1000;
-      lastClientY = e.clientY;
-      lastStamp = now;
-
-      st.y = clampedY;
-      st.el.style.setProperty('--cart-y', `${clampedY.toFixed(2)}px`);
-
-      // Arm bay LED & chamfer glow once cartridge crosses detent threshold
-      const progress = Math.max(0, Math.min(1, -clampedY / travel));
-      const armed = !st.docked && progress >= 0.46;
-      if (armed !== st.armed) {
-        st.armed = armed;
-        st.bayEl.setAttribute('data-armed', armed ? 'true' : 'false');
-      }
-    });
-
-    const endDrag = (e: PointerEvent): void => {
-      if (!st.dragging) return;
-      st.dragging = false;
-      st.el.setAttribute('data-dragging', 'false');
-      if (st.el.hasPointerCapture(e.pointerId)) {
-        st.el.releasePointerCapture(e.pointerId);
-      }
-
-      const travel = getTravelPx();
-      if (!moved) {
-        // Clean click toggles dock/eject
-        setCartridgeDocked(st, !st.docked);
-        return;
-      }
-
-      const progress = -st.y / travel;
-      // Snap based on detent threshold + flick velocity
-      const shouldDock = pointerVel < -260 ? true : pointerVel > 260 ? false : progress >= 0.46;
-      const clampedVel = Math.max(-420, Math.min(420, pointerVel * 0.45));
-      setCartridgeDocked(st, shouldDock, clampedVel);
-    };
-
-    st.el.addEventListener('pointerup', endDrag);
-    st.el.addEventListener('pointercancel', endDrag);
-
-    st.el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setCartridgeDocked(st, !st.docked);
-      }
-    });
-  });
-
-  /* ---- Click OLED Host to Copy ---- */
-  hostBtn?.addEventListener('click', () => {
-    if (activeDisplayIdx === null) return;
-    const proj = PROJECTS[activeDisplayIdx];
-    safeCopyText(`http://${proj.host}`);
-    hostBtn.setAttribute('data-copied', 'true');
-    hostBtn.textContent = `${proj.host} · ${s.copied}`;
-    window.clearTimeout(hostCopyTimer);
-    hostCopyTimer = window.setTimeout(() => {
-      hostBtn.removeAttribute('data-copied');
-      updateReadout();
-    }, 1500);
-  });
-
-  /* ---- Dock All / Eject All Staggered Spring Cascade ---- */
-  dockAllBtn?.addEventListener('click', () => {
-    states.forEach((st, i) => {
-      window.setTimeout(() => setCartridgeDocked(st, true), i * 70);
-    });
-  });
-
-  ejectAllBtn?.addEventListener('click', () => {
-    states.forEach((st, i) => {
-      window.setTimeout(() => setCartridgeDocked(st, false), i * 60);
-    });
-  });
-
-  /* ---- Keep travel synced across viewport resize ---- */
-  window.addEventListener('resize', () => {
-    const travel = getTravelPx();
-    states.forEach((st) => {
-      if (st.dragging) return;
-      st.targetY = st.docked ? -travel : 0;
-      st.y = st.targetY;
-      st.vy = 0;
-      st.el.style.setProperty('--cart-y', `${st.y}px`);
-    });
   });
 }

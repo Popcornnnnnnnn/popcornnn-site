@@ -2,6 +2,7 @@
 
 .plate-wordtail-3d {
   position: relative;
+  height: var(--plate-h);
   background: var(--plate);
   display: grid;
   place-items: center;
