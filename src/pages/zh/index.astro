@@ -1,0 +1,8 @@
+---
+import MuseumLayout from '../../layouts/MuseumLayout.astro';
+import { getGalleryContent } from '../../data/gallery-content';
+
+const content = getGalleryContent('zh');
+---
+
+<MuseumLayout content={content} />

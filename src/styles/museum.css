@@ -1,0 +1,977 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+
+:root {
+  --wall: #ededed;
+  --plate: #ffffff;
+  --plate-paper: #faf9f6;
+  --ink: #0a0a0a;
+  --ink-2: #525252;
+  --muted: #8a8a8a;
+  --hairline: rgba(10, 10, 10, 0.11);
+  --hairline-strong: rgba(10, 10, 10, 0.24);
+  --accent: #ff4400;
+  --green: #16a34a;
+
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, sans-serif;
+  --font-serif: 'Fraunces Variable', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Gallery plate geometry */
+  --plate-h: min(65vh, 38.5rem);
+  --plate-w: min(74vw, 62rem);
+  --plate-gap: clamp(1rem, 2.2vw, 2rem);
+  --ease-museum: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+  overscroll-behavior-x: none;
+}
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+/* Subtle archival grain over gallery wall */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------------- Quiet Top Museum Chrome & Vernier Ruler Scrubber ---------------- */
+.museum-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 4.5rem;
+  padding-inline: clamp(1.25rem, 3vw, 2.75rem);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  pointer-events: none;
+}
+
+.museum-topbar__left,
+.museum-topbar__right,
+.ruler-scrubber {
+  pointer-events: auto;
+}
+
+.museum-topbar__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+}
+
+.studio-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.studio-mark__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.museum-topbar__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15rem;
+  justify-self: end;
+}
+
+.quiet-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--ink-2);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.quiet-action:hover {
+  color: var(--ink);
+}
+
+.ruler-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  pointer-events: auto;
+}
+
+.ruler-scrubber {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.45rem 0.6rem;
+}
+
+.ruler-tooltip {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translate(-50%, -4px);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 220ms var(--ease-museum);
+}
+
+.ruler-tooltip[data-visible='true'] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ruler-tick {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ruler-tick__bar {
+  display: block;
+  width: 1px;
+  height: calc(15px * var(--tick-scale, 1));
+  background: rgba(10, 10, 10, 0.32);
+  transition:
+    width 280ms var(--ease-museum),
+    height 180ms var(--ease-museum),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.ruler-tick:hover .ruler-tick__bar {
+  background: var(--ink);
+}
+
+.ruler-tick[aria-current='true'] .ruler-tick__bar {
+  width: 28px;
+  height: 15px;
+  background: transparent;
+  border: 1px solid rgba(10, 10, 10, 0.58);
+}
+
+/* ---------------- Horizontal Museum Rail Viewport ---------------- */
+.rail-scroll-spacer {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+.rail-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  overscroll-behavior-x: none;
+}
+
+.rail-track {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--plate-gap);
+  /* Opening frame shows Plate 01 flush-left + Plate 02 spinning 3D iPhone peeking immediately */
+  padding-left: clamp(2rem, 5.2vw, 4.75rem);
+  padding-right: calc((100vw - min(44vw, 34rem)) / 2);
+  will-change: transform;
+}
+
+.plate-unit {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transform: scale(var(--plate-scale, 1));
+  opacity: var(--plate-opacity, 1);
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.plate-unit--intro-narrow {
+  width: min(46vw, 40rem);
+}
+
+.plate-unit--hero-wide {
+  width: min(64vw, 54rem);
+}
+
+.plate-unit--medium {
+  width: min(58vw, 48rem);
+}
+
+.plate-unit--narrow {
+  width: min(44vw, 34rem);
+}
+
+.plate-plaque {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 1.25rem;
+  min-height: 1.25rem;
+  padding-inline: 1px;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+.plate-plaque__title {
+  font-weight: 500;
+  color: #444444;
+  white-space: nowrap;
+}
+
+.plate-plaque__caption {
+  color: var(--muted);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plate-plaque__link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.plate-plaque__link:hover {
+  color: var(--ink);
+}
+
+/* Crisp 0px-radius Swiss museum poster plate with archival card-stock shadow */
+.plate-canvas {
+  position: relative;
+  width: 100%;
+  height: var(--plate-h) !important;
+  min-height: var(--plate-h);
+  max-height: var(--plate-h);
+  background: var(--plate);
+  border-radius: 0;
+  overflow: hidden;
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgba(10, 10, 10, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(10, 10, 10, 0.03),
+    0 20px 44px -28px rgba(10, 10, 10, 0.14);
+}
+
+/* Shared minimalist button & indicator primitives */
+.plate-inline-btn {
+  appearance: none;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  padding: 0.34rem 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.plate-inline-btn:hover,
+.plate-inline-btn[data-active='true'],
+.plate-inline-btn[aria-pressed='true'] {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+.util-copy-btn {
+  appearance: none;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  padding: 0.28rem 0.56rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.util-copy-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.util-copy-btn[data-copied='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.porttools-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 9999px;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.brief-masthead__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.stage-telemetry {
+  position: absolute;
+  top: 1.15rem;
+  left: 1.25rem;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 1.15rem;
+  left: 1.25rem;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.stage-controls {
+  position: absolute;
+  bottom: 1.05rem;
+  right: 1.15rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.museum-footbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 3.25rem;
+  padding-inline: clamp(1.25rem, 3vw, 2.75rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.museum-footbar__counter {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+/* ---------------- PLATE 01: Compact Intro Monograph ---------------- */
+.plate-intro {
+  display: flex;
+  align-items: center;
+  padding: clamp(1.85rem, 3.6vw, 3.25rem);
+  isolation: isolate;
+}
+
+.plate-intro__orb {
+  position: absolute;
+  right: clamp(-3.5rem, -1vw, 1.5rem);
+  top: 50%;
+  transform: translate3d(
+    calc(var(--px, 0px) + var(--mag-x, 0px)),
+    calc(-50% + var(--mag-y, 0px)),
+    0
+  );
+  width: min(40vh, 22rem);
+  height: min(40vh, 22rem);
+  border-radius: 9999px;
+  background: radial-gradient(circle at 36% 32%, #ff5a1f 0%, var(--accent) 56%, #e63b00 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  z-index: 0;
+  will-change: transform;
+}
+
+.plate-intro__cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.plate-intro__cross::before,
+.plate-intro__cross::after {
+  content: '';
+  position: absolute;
+  background: rgba(10, 10, 10, 0.48);
+}
+
+.plate-intro__cross::before {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.plate-intro__cross::after {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.plate-intro__heading {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, 2.95vw, 2.75rem);
+  font-weight: 450;
+  line-height: 1.2;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+  transform: translate3d(var(--px, 0px), 0, 0);
+  will-change: transform;
+}
+
+.plate-intro__heading em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+:lang(zh) .plate-intro__heading {
+  font-size: clamp(1.65rem, 2.75vw, 2.55rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+:lang(zh) .plate-intro__heading em {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 68, 0, 0.45);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+
+.plate-intro__line {
+  display: block;
+}
+
+.plate-intro__line:nth-child(2) {
+  padding-left: clamp(1rem, 2.1vw, 2.1rem);
+}
+
+.plate-intro__line:nth-child(4) {
+  padding-left: clamp(1.3rem, 2.6vw, 2.6rem);
+}
+
+/* ---------------- PLATE 02: Phone 3D UI Studio (Lead Hero 360° Stage) ---------------- */
+.plate-phone3d {
+  background: var(--plate);
+  display: grid;
+  place-items: center;
+}
+
+.phone3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.phone3d-canvas:active {
+  cursor: grabbing;
+}
+
+/* ---------------- PLATE 03: Earprint (3D AirPods Max Specimen + Polar Scale) ---------------- */
+.plate-earprint-3d {
+  background: var(--plate);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.earprint-polar {
+  position: absolute;
+  width: min(76%, calc(var(--plate-h) * 0.84));
+  height: min(76%, calc(var(--plate-h) * 0.84));
+  color: var(--ink);
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.polar-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+}
+
+.polar-label--accent {
+  fill: var(--accent);
+  font-weight: 600;
+}
+
+.earprint-3d-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.earprint-3d-canvas:active {
+  cursor: grabbing;
+}
+
+/* ---------------- PLATE 04: WeChat MCP (SQLCipher 4 Optical X-Ray Loupe) ---------------- */
+.plate-mcp-loupe {
+  display: flex;
+  flex-direction: column;
+  background: var(--plate);
+}
+
+.mcp-top,
+.mcp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.9rem 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+
+.mcp-top {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mcp-foot {
+  border-top: 1px solid var(--hairline);
+}
+
+.mcp-repo-stats {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.mcp-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: var(--plate);
+}
+
+.mcp-loupe-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.mcp-hint {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mcp-foot__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ---------------- PLATE 11: Colophon / Contact Poster ---------------- */
+.plate-colophon {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+
+.colophon-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--hairline);
+}
+
+.colophon-links li {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.colophon-links a,
+.colophon-wechat-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.08rem, 1.75vw, 1.45rem);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 180ms ease, padding-left 260ms var(--ease-museum);
+}
+
+.colophon-wechat__left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.colophon-wechat__name {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.86em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.colophon-wechat__hint {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 180ms ease;
+}
+
+.colophon-link__arrow {
+  font-size: 0.65em;
+  color: var(--muted);
+  transition: transform 240ms var(--ease-museum), color 180ms ease;
+}
+
+.colophon-links a:hover,
+.colophon-wechat-btn:hover {
+  color: var(--accent);
+  padding-left: 0.35rem;
+}
+
+.colophon-wechat-btn:hover .colophon-wechat__hint,
+.colophon-wechat-btn[data-copied='true'] .colophon-wechat__hint {
+  color: var(--accent);
+}
+
+.colophon-links a:hover .colophon-link__arrow {
+  color: var(--accent);
+  transform: translate(3px, -3px);
+}
+
+.colophon-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.colophon-year {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.4vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: var(--ink);
+}
+
+.colophon-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.colophon-clock {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+/* ---------------- Quiet ⌘K Index Modal ---------------- */
+.index-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(237, 237, 237, 0.86);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.index-modal[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.index-panel {
+  width: min(100%, 34rem);
+  max-height: 80vh;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid var(--hairline-strong);
+  padding: 1.25rem 1.5rem;
+}
+
+.index-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.index-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.index-list button {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  width: 100%;
+  padding: 0.75rem 0.25rem;
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background-color 140ms ease;
+}
+
+.index-list button:hover {
+  background: #f6f6f6;
+}
+
+.index-list__num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.index-list__title {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.index-list__cap {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* ---------------- Mobile Native Horizontal Gallery (< 768px) ---------------- */
+@media (max-width: 767px) {
+  :root {
+    --plate-w: calc(100vw - 2rem);
+    --plate-h: min(62dvh, 30rem);
+    --plate-gap: 0.85rem;
+  }
+
+  .museum-topbar {
+    height: 3.75rem;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+  }
+
+  .ruler-scrubber {
+    gap: 4px;
+    padding: 0.25rem;
+  }
+
+  .ruler-tick[aria-current='true'] .ruler-tick__bar {
+    width: 18px;
+  }
+
+  .rail-scroll-spacer {
+    height: 100dvh !important;
+  }
+
+  .rail-viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .rail-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-track {
+    padding-inline: 1rem;
+    transform: none !important;
+  }
+
+  .plate-unit,
+  .plate-unit--intro-narrow,
+  .plate-unit--hero-wide,
+  .plate-unit--medium,
+  .plate-unit--narrow {
+    width: var(--plate-w);
+    scroll-snap-align: center;
+  }
+
+  .plate-plaque__caption {
+    display: none;
+  }
+
+  .plate-intro__orb {
+    width: 13.5rem;
+    height: 13.5rem;
+    right: -2.5rem;
+  }
+
+  .plate-intro__heading {
+    font-size: clamp(1.5rem, 6.4vw, 2.15rem);
+  }
+
+  :lang(zh) .plate-intro__heading {
+    font-size: clamp(1.45rem, 6.2vw, 2.05rem);
+  }
+
+  .index-list button {
+    grid-template-columns: 2rem 1fr;
+  }
+
+  .index-list__cap {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-intro__orb,
+  .ruler-tick__bar,
+  .colophon-links a {
+    transition: none;
+  }
+}

@@ -1,0 +1,106 @@
+/* ---------------- PLATE 06: WordTail (3D Aluminum Unibody MacBook Stage) ---------------- */
+
+.plate-wordtail-3d {
+  position: relative;
+  height: var(--plate-h);
+  background: var(--plate);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  outline: none;
+  transition: box-shadow 220ms var(--ease-museum);
+}
+
+.plate-wordtail-3d:focus-visible,
+.plate-wordtail-3d[data-focused='true'] {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 68, 0, 0.42),
+    0 1px 2px rgba(10, 10, 10, 0.03),
+    0 20px 44px -28px rgba(10, 10, 10, 0.14);
+}
+
+.wordtail-3d-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wordtail-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.wordtail-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-2);
+}
+
+.wordtail-focus-pill {
+  position: absolute;
+  top: 1.05rem;
+  right: 1.2rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  pointer-events: none;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.plate-wordtail-3d[data-focused='true'] .wordtail-focus-pill {
+  border-color: rgba(255, 68, 0, 0.42);
+  color: var(--ink);
+  background: rgba(255, 248, 245, 0.94);
+}
+
+.wordtail-tab-btn {
+  border-color: rgba(255, 68, 0, 0.48);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.wordtail-tab-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+@media (max-width: 767px) {
+  .wordtail-focus-pill {
+    display: none;
+  }
+
+  .plate-wordtail-3d .stage-hint {
+    max-width: 44%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-wordtail-3d,
+  .wordtail-focus-pill {
+    transition: none;
+  }
+}
