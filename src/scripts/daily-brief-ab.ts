@@ -218,7 +218,7 @@ const parseRawQuickBullets = (
       const boldMatch = body.match(/^\*\*([^*]+)\*\*\s*(.*)$/);
       if (boldMatch) {
         const kicker = stripMarkdown(boldMatch[1]!);
-        const rest = stripMarkdown(boldMatch[2]!);
+        const rest = stripMarkdown(boldMatch[2]!).replace(/^[，,、；;：:。.\s]+/, '');
         if (kicker.length >= 4) {
           result.push({
             kicker,
