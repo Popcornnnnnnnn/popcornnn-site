@@ -1128,6 +1128,17 @@
     line-height: 1.5;
   }
 
+  .tbd-verify-strip {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.59rem;
+  }
+
+  .tbd-verify-left {
+    white-space: normal;
+    line-height: 1.35;
+    overflow: visible;
+  }
+
   .tbd-skills-body,
   .tbd-linkget-body {
     padding: 0.55rem 0.62rem;
