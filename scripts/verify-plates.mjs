@@ -508,6 +508,274 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
           };
         }
 
+        const buildSelector = (el) => {
+          if (!el || el.nodeType !== 1) return '';
+          let s = el.tagName.toLowerCase();
+          if (el.id) return s + '#' + el.id;
+          const cls = typeof el.className === 'string'
+            ? el.className.trim().split(/\\s+/).filter(Boolean).slice(0, 2)
+            : [];
+          if (cls.length) s += '.' + cls.join('.');
+          for (const attr of Array.from(el.attributes || [])) {
+            if (attr.name.startsWith('data-') && !attr.name.startsWith('data-astro-') && attr.name !== 'data-active') {
+              s += '[' + attr.name + (attr.value ? '="' + attr.value.slice(0, 24) + '"' : '') + ']';
+              break;
+            }
+          }
+          return s;
+        };
+
+        const isBlockContainer = (display) =>
+          !['flex', 'inline-flex', 'grid', 'inline-grid', 'inline'].includes(display);
+
+        const hasEffectiveEllipsis = (el) => {
+          const cs = getComputedStyle(el);
+          return cs.textOverflow === 'ellipsis' && isBlockContainer(cs.display);
+        };
+
+        const parseBgAlpha = (bg) => {
+          if (!bg || bg === 'transparent') return 0;
+          const m = bg.match(/rgba?\\(([^)]+)\\)/);
+          if (!m) return 0;
+          const parts = m[1].split(',').map((p) => parseFloat(p.trim()));
+          if (parts.length < 3) return 0;
+          return parts.length >= 4 && !Number.isNaN(parts[3]) ? parts[3] : 1;
+        };
+
+        const clampRectToClips = (rect, el, root, includeSelf) => {
+          let left = rect.left;
+          let top = rect.top;
+          let right = rect.right;
+          let bottom = rect.bottom;
+          let cur = includeSelf ? el : el.parentElement;
+          while (cur && cur.nodeType === 1) {
+            const cs = getComputedStyle(cur);
+            const clipsX = ['hidden', 'clip', 'auto', 'scroll'].includes(cs.overflowX);
+            const clipsY = ['hidden', 'clip', 'auto', 'scroll'].includes(cs.overflowY);
+            if (clipsX || clipsY) {
+              const r = cur.getBoundingClientRect();
+              if (clipsX) {
+                left = Math.max(left, r.left + (parseFloat(cs.borderLeftWidth) || 0));
+                right = Math.min(right, r.right - (parseFloat(cs.borderRightWidth) || 0));
+              }
+              if (clipsY) {
+                top = Math.max(top, r.top + (parseFloat(cs.borderTopWidth) || 0));
+                bottom = Math.min(bottom, r.bottom - (parseFloat(cs.borderBottomWidth) || 0));
+              }
+            }
+            if (cur === root) break;
+            cur = cur.parentElement;
+          }
+          if (right <= left || bottom <= top) return null;
+          return { left, top, right, bottom, width: right - left, height: bottom - top };
+        };
+
+        const findLCA = (a, b) => {
+          const ancestors = new Set();
+          let cur = a;
+          while (cur) {
+            ancestors.add(cur);
+            cur = cur.parentElement;
+          }
+          cur = b;
+          while (cur) {
+            if (ancestors.has(cur)) return cur;
+            cur = cur.parentElement;
+          }
+          return null;
+        };
+
+        const hasFloatingOverlayBetween = (el, stopExclusive) => {
+          let cur = el.parentElement;
+          let hasOpaqueSurface = false;
+          let hasPositionedLayer = false;
+          while (cur && cur !== stopExclusive) {
+            const cs = getComputedStyle(cur);
+            if (parseBgAlpha(cs.backgroundColor) >= 0.5 || (cs.backdropFilter && cs.backdropFilter !== 'none')) {
+              hasOpaqueSurface = true;
+            }
+            const z = parseInt(cs.zIndex, 10);
+            if ((cs.position === 'absolute' || cs.position === 'fixed') && !Number.isNaN(z) && z > 0) {
+              hasPositionedLayer = true;
+            }
+            cur = cur.parentElement;
+          }
+          return hasOpaqueSurface && hasPositionedLayer;
+        };
+
+        const isVisibleInPlate = (el, root) => {
+          const elRect = el.getBoundingClientRect();
+          if (elRect.width < 1 || elRect.height < 1) return false;
+          let cur = el;
+          while (cur && cur.nodeType === 1) {
+            if (cur.hasAttribute('hidden') || cur.getAttribute('aria-hidden') === 'true') return false;
+            const cs = getComputedStyle(cur);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return false;
+            if (parseFloat(cs.opacity) <= 0.01) return false;
+            const r = cur.getBoundingClientRect();
+            if (r.width < 1 || r.height < 1) return false;
+            if (cur === root) break;
+            cur = cur.parentElement;
+          }
+          return clampRectToClips(elRect, el, root, false) !== null;
+        };
+
+        const getDirectTextRect = (el) => {
+          const textNodes = [];
+          let joined = '';
+          for (const node of Array.from(el.childNodes)) {
+            if (node.nodeType === 3 && node.nodeValue && node.nodeValue.trim().length > 0) {
+              textNodes.push(node);
+              joined += (joined ? ' ' : '') + node.nodeValue.trim();
+            }
+          }
+          if (!textNodes.length) return null;
+          let left = Infinity;
+          let top = Infinity;
+          let right = -Infinity;
+          let bottom = -Infinity;
+          const range = document.createRange();
+          for (const node of textNodes) {
+            range.selectNodeContents(node);
+            const rects = Array.from(range.getClientRects());
+            for (const r of rects) {
+              if (r.width < 0.5 || r.height < 0.5) continue;
+              if (r.left < left) left = r.left;
+              if (r.top < top) top = r.top;
+              if (r.right > right) right = r.right;
+              if (r.bottom > bottom) bottom = r.bottom;
+            }
+          }
+          if (!Number.isFinite(left) || !Number.isFinite(right)) return null;
+          return {
+            left,
+            top,
+            right,
+            bottom,
+            width: right - left,
+            height: bottom - top,
+            text: joined.replace(/\\s+/g, ' ').trim(),
+          };
+        };
+
+        const textTruncations = [];
+        const controlOverlaps = [];
+
+        if (plateEl) {
+          const allEls = Array.from(plateEl.querySelectorAll('*'));
+          const visibleTextEntries = [];
+
+          for (const el of allEls) {
+            const tag = el.tagName.toLowerCase();
+            if (tag === 'script' || tag === 'style' || tag === 'noscript' || tag === 'canvas' || tag === 'svg' || el.closest('svg')) {
+              continue;
+            }
+            if (tag === 'input' || tag === 'textarea') continue;
+            if (!isVisibleInPlate(el, plateEl)) continue;
+
+            const textRect = getDirectTextRect(el);
+            if (!textRect) continue;
+            const visibleTextRect = clampRectToClips(textRect, el, plateEl, true);
+            if (visibleTextRect) {
+              visibleTextEntries.push({ el, textRect: visibleTextRect, text: textRect.text });
+            }
+
+            const cs = getComputedStyle(el);
+            const selfOverflowX = cs.overflowX;
+            if (
+              (selfOverflowX === 'hidden' || selfOverflowX === 'clip') &&
+              el.clientWidth > 0 &&
+              el.scrollWidth > el.clientWidth + 1.5 &&
+              !hasEffectiveEllipsis(el)
+            ) {
+              textTruncations.push({
+                selector: buildSelector(el),
+                text: textRect.text.slice(0, 100),
+                reason: 'scrollWidth > clientWidth',
+                scrollWidth: Math.round(el.scrollWidth),
+                clientWidth: Math.round(el.clientWidth),
+                overflowPx: Math.round(el.scrollWidth - el.clientWidth),
+              });
+              continue;
+            }
+
+            if (selfOverflowX === 'auto' || selfOverflowX === 'scroll') continue;
+
+            let anc = el.parentElement;
+            let ellipsisOnChain = hasEffectiveEllipsis(el);
+            while (anc && anc.nodeType === 1) {
+              const acs = getComputedStyle(anc);
+              if (acs.overflowX === 'auto' || acs.overflowX === 'scroll') break;
+              if (hasEffectiveEllipsis(anc)) {
+                ellipsisOnChain = true;
+              }
+              if (acs.overflowX === 'hidden' || acs.overflowX === 'clip') {
+                if (!ellipsisOnChain) {
+                  const ar = anc.getBoundingClientRect();
+                  const padLeft = ar.left + (parseFloat(acs.borderLeftWidth) || 0);
+                  const padRight = ar.right - (parseFloat(acs.borderRightWidth) || 0);
+                  const rightOver = textRect.right - padRight;
+                  const leftOver = padLeft - textRect.left;
+                  if (rightOver > 1.5 || leftOver > 1.5) {
+                    textTruncations.push({
+                      selector: buildSelector(el),
+                      clipAncestor: buildSelector(anc),
+                      text: textRect.text.slice(0, 100),
+                      reason: 'text range extends beyond clipping ancestor',
+                      overflowPx: Math.round(Math.max(rightOver, leftOver)),
+                    });
+                    break;
+                  }
+                } else {
+                  break;
+                }
+              }
+              if (anc === plateEl) break;
+              anc = anc.parentElement;
+            }
+          }
+
+          const controls = Array.from(
+            plateEl.querySelectorAll('button, a[href], [role="button"]'),
+          ).filter((ctrl) => isVisibleInPlate(ctrl, plateEl));
+
+          const seenOverlaps = new Set();
+          for (const ctrl of controls) {
+            const cr = clampRectToClips(ctrl.getBoundingClientRect(), ctrl, plateEl, false);
+            if (!cr) continue;
+            for (const { el: txt, textRect: tr, text } of visibleTextEntries) {
+              if (ctrl === txt || ctrl.contains(txt) || txt.contains(ctrl)) continue;
+              const overlapW = Math.min(cr.right, tr.right) - Math.max(cr.left, tr.left);
+              const overlapH = Math.min(cr.bottom, tr.bottom) - Math.max(cr.top, tr.top);
+              if (overlapW > 2 && overlapH > 2) {
+                const lca = findLCA(ctrl, txt);
+                if (
+                  lca &&
+                  (hasFloatingOverlayBetween(ctrl, lca) || hasFloatingOverlayBetween(txt, lca))
+                ) {
+                  continue;
+                }
+                const controlSelector = buildSelector(ctrl);
+                const textSelector = buildSelector(txt);
+                const key = controlSelector + '::' + textSelector;
+                if (seenOverlaps.has(key)) continue;
+                seenOverlaps.add(key);
+                controlOverlaps.push({
+                  controlSelector,
+                  controlText: (ctrl.textContent || ctrl.getAttribute('aria-label') || '')
+                    .replace(/\\s+/g, ' ')
+                    .trim()
+                    .slice(0, 60),
+                  textSelector,
+                  text: text.slice(0, 80),
+                  overlapW: Math.round(overlapW),
+                  overlapH: Math.round(overlapH),
+                });
+              }
+            }
+          }
+        }
+
         return {
           scrollWidth,
           innerWidth,
@@ -527,6 +795,8 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
           brokenImages,
           webgl,
           webglLostEvents: Array.isArray(window.__verifyWebglLost) ? window.__verifyWebglLost : [],
+          textTruncations,
+          controlOverlaps,
         };
       })()`,
     );
@@ -609,6 +879,23 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
     }
     if (metrics.webglLostEvents.length > 0) {
       failures.push(`webglcontextlost fired (${metrics.webglLostEvents.length})`);
+    }
+    if (metrics.textTruncations && metrics.textTruncations.length > 0) {
+      const sample = metrics.textTruncations
+        .slice(0, 2)
+        .map((t) => `${t.selector} ("${t.text.slice(0, 36)}", +${t.overflowPx}px)`)
+        .join('; ');
+      failures.push(`text truncation (${metrics.textTruncations.length}): ${sample}`);
+    }
+    if (metrics.controlOverlaps && metrics.controlOverlaps.length > 0) {
+      const sample = metrics.controlOverlaps
+        .slice(0, 2)
+        .map(
+          (o) =>
+            `${o.controlSelector} ("${o.controlText}") overlaps ${o.textSelector} ("${o.text.slice(0, 30)}", ${o.overlapW}x${o.overlapH}px)`,
+        )
+        .join('; ');
+      failures.push(`control overlap (${metrics.controlOverlaps.length}): ${sample}`);
     }
     if (plate.has3D) {
       if (!metrics.webgl) {
@@ -995,6 +1282,8 @@ async function main() {
       browserLogErrors: checks.reduce((n, c) => n + c.browserLogErrors.length, 0),
       sameOriginAssetFailures: checks.reduce((n, c) => n + c.sameOriginFailures.length, 0),
       overflowFailures: checks.filter((c) => c.metrics?.overflowX).length,
+      textTruncationFailures: checks.filter((c) => (c.metrics?.textTruncations?.length || 0) > 0).length,
+      controlOverlapFailures: checks.filter((c) => (c.metrics?.controlOverlaps?.length || 0) > 0).length,
       webglFailures: checks.filter(
         (c) =>
           (c.metrics?.webglLostEvents?.length || 0) > 0 ||
