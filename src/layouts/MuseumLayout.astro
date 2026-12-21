@@ -50,6 +50,7 @@ const zhUrl = `${siteOrigin}/zh/`;
     <MuseumGallery content={content} />
 
     <script>
+      import { applyVerifyFreezeClass } from '../scripts/verify-params';
       import { initMuseumRail } from '../scripts/museum-rail';
       import { initPhonePlate3D } from '../scripts/phone-plate-3d';
       import { initEarprintPlate3D } from '../scripts/earprint-plate-3d';
@@ -61,6 +62,7 @@ const zhUrl = `${siteOrigin}/zh/`;
       import { initDailyBriefAB } from '../scripts/daily-brief-ab';
       import { initToolbenchDrawer } from '../scripts/toolbench-drawer';
 
+      applyVerifyFreezeClass();
       initMuseumRail();
       initPhonePlate3D();
       initEarprintPlate3D();

@@ -17,6 +17,7 @@ import {
   webglSlotManager,
   type WebGLSlotInstance,
 } from './webgl-slot-manager';
+import { isAnimationFrozen } from './verify-params';
 
 function createSoftContactShadow(): THREE.CanvasTexture {
   const size = 256;
@@ -364,7 +365,8 @@ export function initPhonePlate3D(): void {
     initialCanvas.closest<HTMLElement>('[data-phone3d-plate]') ?? initialCanvas.parentElement;
   if (!container) return;
 
-  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isReduced =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches || isAnimationFrozen();
 
   // Persistent inspection state preserved across WebGL slot evictions & remounts
   const DEFAULT_Y = -0.26;
@@ -549,10 +551,12 @@ export function initPhonePlate3D(): void {
 
         pivot.add(root);
         pivot.add(screenMesh);
+        container.dataset.modelLoaded = 'true';
         renderOnce();
       },
       undefined,
       () => {
+        container.dataset.modelLoaded = 'error';
         /* graceful silent fallback if model fails */
       },
     );

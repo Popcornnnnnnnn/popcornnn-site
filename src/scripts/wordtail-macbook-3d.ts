@@ -27,6 +27,7 @@ import {
   webglSlotManager,
   type WebGLSlotInstance,
 } from './webgl-slot-manager';
+import { isAnimationFrozen } from './verify-params';
 
 /* -------------------------------------------------------------------------- */
 /*  78-Key Modern Apple Silicon MacBook Pro 6-Row ANSI Layout (15.0u / row)   */
@@ -860,7 +861,8 @@ export function initWordTailMacBook3D(): void {
   const initialCanvas = plate.querySelector<HTMLCanvasElement>('#wordtail-3d-canvas');
   if (!initialCanvas) return;
 
-  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isReduced =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches || isAnimationFrozen();
   const locale: 'en' | 'zh' =
     document.documentElement.dataset.locale === 'zh' || document.documentElement.lang.startsWith('zh')
       ? 'zh'
@@ -1656,6 +1658,7 @@ export function initWordTailMacBook3D(): void {
         shadowPlane.position.set(0, baseBottomY - 0.025, 0.22);
 
         pivot.add(root);
+        plate.dataset.modelLoaded = 'true';
         screenDirty = true;
         renderOnce();
         if (visible && !isReduced) {
@@ -1664,6 +1667,7 @@ export function initWordTailMacBook3D(): void {
       },
       undefined,
       () => {
+        plate.dataset.modelLoaded = 'error';
         /* graceful silent fallback if model fails */
       },
     );

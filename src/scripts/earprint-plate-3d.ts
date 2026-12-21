@@ -16,6 +16,7 @@ import {
   webglSlotManager,
   type WebGLSlotInstance,
 } from './webgl-slot-manager';
+import { isAnimationFrozen } from './verify-params';
 
 function createSoftContactShadow(): THREE.CanvasTexture {
   const size = 256;
@@ -67,7 +68,8 @@ export function initEarprintPlate3D(): void {
     initialCanvas.closest<HTMLElement>('[data-earprint-plate]') ?? initialCanvas.parentElement;
   if (!container) return;
 
-  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isReduced =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches || isAnimationFrozen();
 
   // Persistent inspection state preserved across WebGL slot evictions & remounts
   const DEFAULT_Y = -0.32;
@@ -234,10 +236,12 @@ export function initEarprintPlate3D(): void {
         shadowPlane.position.y = PIVOT_BASE_Y - targetHeight * 0.5 - 0.14;
 
         pivot.add(root);
+        container.dataset.modelLoaded = 'true';
         renderOnce();
       },
       undefined,
       () => {
+        container.dataset.modelLoaded = 'error';
         /* graceful silent fallback if model fails */
       },
     );

@@ -1,3 +1,5 @@
+import { isAnimationFrozen } from './verify-params';
+
 export interface BriefDispatch {
   kicker: string;
   summary: string;
@@ -45,7 +47,7 @@ const clamp = (value: number, min: number, max: number): number =>
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 const prefersReducedMotion = (): boolean =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches || isAnimationFrozen();
 
 const stripMarkdown = (input: string): string =>
   input

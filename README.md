@@ -19,6 +19,20 @@ Build production output:
 pnpm build
 ```
 
+## Verify
+
+Run the automated plate verification harness across EN (`/`) and ZH (`/zh/`) on desktop (`1440×900`) and mobile (`390×844`):
+
+```sh
+pnpm verify
+```
+
+It builds the site, serves `dist/` via `astro preview` on a free local port, visits every plate with `?plate=NN&freeze=1` in headless Chrome for Testing, asserts zero console/page errors, zero same-origin asset failures, zero horizontal overflow, and healthy WebGL contexts, and writes screenshots, contact sheets, and a JSON report to `/tmp/popcornnn-site-verify/<timestamp>/`.
+
+Optional URL query parameters (no effect when omitted):
+- `?plate=NN` (or `?plate=<id>`, e.g. `?plate=02` / `?plate=phone3d`) jumps directly to that plate.
+- `?freeze=1` freezes animation clocks, Three.js idle loops, and CSS animations/transitions for deterministic screenshots.
+
 ## Deployment (Cloudflare Pages)
 
 - **Production branch:** `main`

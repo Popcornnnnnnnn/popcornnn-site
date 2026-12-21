@@ -6,6 +6,8 @@
  * - Plate 01 magnetic orb, ⌘K index, brew copy, WeChat ID copy, Shanghai clock, locale persistence
  */
 
+import { isAnimationFrozen, resolveRequestedPlateIndex } from './verify-params';
+
 export function initMuseumRail(): void {
   const spacer = document.querySelector<HTMLElement>('[data-rail-spacer]');
   const viewport = document.querySelector<HTMLElement>('[data-rail-viewport]');
@@ -16,7 +18,9 @@ export function initMuseumRail(): void {
 
   if (!spacer || !viewport || !track || !plates.length) return;
 
+  const frozen = isAnimationFrozen();
   const isReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isInstant = () => frozen || isReduced();
   const isDesktop = () => window.innerWidth >= 768;
 
   let maxTranslate = 0;
@@ -128,7 +132,7 @@ export function initMuseumRail(): void {
     rafId = 0;
     if (!isDesktop()) return;
 
-    if (isReduced()) {
+    if (isInstant()) {
       currentX = targetX;
     } else {
       const diff = targetX - currentX;
@@ -150,22 +154,36 @@ export function initMuseumRail(): void {
     }
   };
 
-  const jumpToPlate = (index: number): void => {
+  const jumpToPlate = (index: number, instant = false): void => {
     const clamped = Math.max(0, Math.min(plates.length - 1, index));
     if (isDesktop()) {
       const offset = plateOffsets[clamped] ?? 0;
-      window.scrollTo({
-        top: offset,
-        behavior: isReduced() ? 'auto' : 'smooth',
-      });
+      if (instant) {
+        targetX = offset;
+        currentX = offset;
+        window.scrollTo({ top: offset, behavior: 'auto' });
+        track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
+        updateActiveFromOffset(currentX);
+        updatePlateKinematics(currentX);
+      } else {
+        window.scrollTo({
+          top: offset,
+          behavior: isInstant() ? 'auto' : 'smooth',
+        });
+      }
     } else {
       const plate = plates[clamped];
       if (plate) {
-        plate.scrollIntoView({
-          behavior: isReduced() ? 'auto' : 'smooth',
-          inline: 'center',
-          block: 'nearest',
-        });
+        if (instant) {
+          const left = Math.max(0, plate.offsetLeft + plate.offsetWidth / 2 - viewport.clientWidth / 2);
+          viewport.scrollLeft = left;
+        } else {
+          plate.scrollIntoView({
+            behavior: isInstant() ? 'auto' : 'smooth',
+            inline: 'center',
+            block: 'nearest',
+          });
+        }
       }
     }
     setActive(clamped);
@@ -368,20 +386,29 @@ export function initMuseumRail(): void {
   measure();
   setActive(0);
 
+  const requestedPlate = resolveRequestedPlateIndex(plates);
+  if (requestedPlate !== null) {
+    jumpToPlate(requestedPlate, true);
+  }
+
   // Quiet Shanghai live HH:MM clock on Contact plate
   const clockEl = document.querySelector<HTMLElement>('[data-shanghai-clock]');
   if (clockEl) {
-    const fmt = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Shanghai',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    const tickClock = () => {
-      clockEl.textContent = fmt.format(new Date());
-    };
-    tickClock();
-    window.setInterval(tickClock, 15000);
+    if (frozen) {
+      clockEl.textContent = '09:41';
+    } else {
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Shanghai',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+      const tickClock = () => {
+        clockEl.textContent = fmt.format(new Date());
+      };
+      tickClock();
+      window.setInterval(tickClock, 15000);
+    }
   }
 
   // CLI Homebrew copy button (quiet inline state flip)

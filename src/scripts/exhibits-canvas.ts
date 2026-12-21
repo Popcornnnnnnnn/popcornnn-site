@@ -1,3 +1,5 @@
+import { isAnimationFrozen } from './verify-params';
+
 interface DecodedMcpData {
   header: string;
   contact: string;
@@ -35,7 +37,9 @@ const MCP_FALLBACK_DECODED: DecodedMcpData = {
 };
 
 const prefersReducedMotion = (): boolean =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches || isAnimationFrozen();
+
+const getClockNow = (): number => (isAnimationFrozen() ? 0 : performance.now());
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
@@ -376,8 +380,9 @@ function initMcpLoupe(): void {
     rafId = 0;
     if (!visible) return;
     if (prefersReducedMotion()) {
-      updateLens(now, 16);
-      draw(now);
+      const sample = isAnimationFrozen() ? 0 : now;
+      updateLens(sample, 16);
+      draw(sample);
       return;
     }
     const dt = lastFrame > 0 ? Math.min(50, now - lastFrame) : 16;
@@ -389,7 +394,7 @@ function initMcpLoupe(): void {
 
   const renderStatic = (): void => {
     if (cssW <= 0 || cssH <= 0) return;
-    const now = performance.now();
+    const now = getClockNow();
     updateLens(now, 16);
     draw(now);
   };
@@ -422,7 +427,7 @@ function initMcpLoupe(): void {
       lensX = clamp(targetX, R + 2, cssW - R - 2);
       lensY = clamp(targetY, R + 2, cssH - R - 2);
       hasLens = true;
-      draw(performance.now());
+      draw(getClockNow());
     }
   };
 
@@ -449,7 +454,7 @@ function initMcpLoupe(): void {
     }
     lensX = clamp(lensX, radius + 2, cssW - radius - 2);
     lensY = clamp(lensY, radius + 2, cssH - radius - 2);
-    if (!visible || prefersReducedMotion()) draw(performance.now());
+    if (!visible || prefersReducedMotion()) draw(getClockNow());
   };
 
   new ResizeObserver(handleResize).observe(canvas);

@@ -8,6 +8,8 @@
  *   bounding boxes, 12-thumbnail interactive filmstrip scrubber, and keyboard nav
  */
 
+import { isAnimationFrozen } from './verify-params';
+
 export interface PhotoAlbumOcrBox {
   label: string;
   x0: number;
@@ -298,9 +300,9 @@ export function initPhotoAlbum(): void {
   const lbNext = plate.querySelector<HTMLButtonElement>('[data-pa-lb-next]');
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let isReduced = motionQuery.matches;
+  let isReduced = motionQuery.matches || isAnimationFrozen();
   motionQuery.addEventListener?.('change', (ev) => {
-    isReduced = ev.matches;
+    isReduced = ev.matches || isAnimationFrozen();
   });
 
   // Active state
