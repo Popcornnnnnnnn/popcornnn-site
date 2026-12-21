@@ -60,7 +60,7 @@ const brewPackages = [
   },
 ];
 
-const briefFallbackIssues = [
+const briefFallbackIssues = content.brief.sampleIssues ?? [
   {
     issue: content.brief.liveTag,
     date: content.brief.fallbackDate,
@@ -747,7 +747,7 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
           class="plate-canvas plate-brief-ab"
           data-brief-ab-root
           data-db-mode="full"
-          data-brief-feed={content.brief.feedUrl}
+          data-brief-feed={content.locale === 'zh' ? content.brief.feedUrl : undefined}
           data-locale={content.locale}
         >
           <script type="application/json" id="brief-fallback-issues" set:html={JSON.stringify(briefFallbackIssues)} />

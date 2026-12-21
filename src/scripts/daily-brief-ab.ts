@@ -1423,68 +1423,69 @@ export function initDailyBriefAB(): void {
     io.observe(root);
   }
 
-  // ================= Single Live Feed Fetch (6s Timeout + Graceful Fallback) =================
+  // ================= Single Live Feed Fetch (ZH Only; EN renders static English sample) =================
 
-  const feedUrl =
-    root.getAttribute('data-brief-feed') || 'https://brief.popcornnn.xyz/feed.json';
+  const feedUrl = root.getAttribute('data-brief-feed');
 
-  fetch(feedUrl, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
-  })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data: unknown) => {
-      if (!data || typeof data !== 'object') return;
-      const items = (data as { items?: unknown }).items;
-      if (!Array.isArray(items)) return;
-
-      const hydrated: BriefIssue[] = [];
-      for (let i = 0; i < Math.min(MAX_ISSUES, items.length); i++) {
-        const rawItem = items[i];
-        if (!rawItem || typeof rawItem !== 'object') continue;
-        const rec = rawItem as Record<string, unknown>;
-        const rawTitle = typeof rec.title === 'string' ? rec.title.trim() : '';
-        if (!rawTitle) continue;
-
-        const prefix = stripIssuePrefix(rawTitle, i);
-        const contentText = typeof rec.content_text === 'string' ? rec.content_text : '';
-        const summary = typeof rec.summary === 'string' ? rec.summary : '';
-        const rawUrl = rec.url ?? rec.link;
-        const url =
-          typeof rawUrl === 'string' && rawUrl.startsWith('https://')
-            ? rawUrl
-            : 'https://brief.popcornnn.xyz/';
-        const date =
-          typeof rec.date_published === 'string' ? rec.date_published.slice(0, 10) : '';
-
-        const built = buildDispatchesFromFeedItem(contentText, summary, url, isZh);
-        if (!built.dispatches.length) continue;
-
-        hydrated.push({
-          issue: prefix.issue,
-          shortNum: prefix.shortNum,
-          date,
-          title: prefix.title,
-          leadSummary: built.leadSummary,
-          dispatches: built.dispatches,
-          url,
-        });
-      }
-
-      if (!hydrated.length) return;
-      issues.length = 0;
-      issues.push(...hydrated);
-      isLiveHydrated = true;
-      if (currentIndex >= issues.length) currentIndex = 0;
-      liveDot?.setAttribute('data-live', 'true');
-
-      renderIssuePills();
-      renderBroadsheet();
-      drawCornerCurl();
+  if (isZh && feedUrl) {
+    fetch(feedUrl, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
     })
-    .catch(() => {
-      /* retain baked-in fallback silently */
-    });
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: unknown) => {
+        if (!data || typeof data !== 'object') return;
+        const items = (data as { items?: unknown }).items;
+        if (!Array.isArray(items)) return;
+
+        const hydrated: BriefIssue[] = [];
+        for (let i = 0; i < Math.min(MAX_ISSUES, items.length); i++) {
+          const rawItem = items[i];
+          if (!rawItem || typeof rawItem !== 'object') continue;
+          const rec = rawItem as Record<string, unknown>;
+          const rawTitle = typeof rec.title === 'string' ? rec.title.trim() : '';
+          if (!rawTitle) continue;
+
+          const prefix = stripIssuePrefix(rawTitle, i);
+          const contentText = typeof rec.content_text === 'string' ? rec.content_text : '';
+          const summary = typeof rec.summary === 'string' ? rec.summary : '';
+          const rawUrl = rec.url ?? rec.link;
+          const url =
+            typeof rawUrl === 'string' && rawUrl.startsWith('https://')
+              ? rawUrl
+              : 'https://brief.popcornnn.xyz/';
+          const date =
+            typeof rec.date_published === 'string' ? rec.date_published.slice(0, 10) : '';
+
+          const built = buildDispatchesFromFeedItem(contentText, summary, url, isZh);
+          if (!built.dispatches.length) continue;
+
+          hydrated.push({
+            issue: prefix.issue,
+            shortNum: prefix.shortNum,
+            date,
+            title: prefix.title,
+            leadSummary: built.leadSummary,
+            dispatches: built.dispatches,
+            url,
+          });
+        }
+
+        if (!hydrated.length) return;
+        issues.length = 0;
+        issues.push(...hydrated);
+        isLiveHydrated = true;
+        if (currentIndex >= issues.length) currentIndex = 0;
+        liveDot?.setAttribute('data-live', 'true');
+
+        renderIssuePills();
+        renderBroadsheet();
+        drawCornerCurl();
+      })
+      .catch(() => {
+        /* retain baked-in fallback silently */
+      });
+  }
 
   // Initial synchronous render
   renderIssuePills();

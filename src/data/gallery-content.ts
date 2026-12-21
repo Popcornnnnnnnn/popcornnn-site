@@ -17,6 +17,24 @@ export interface BlueprintTool {
   href: string;
 }
 
+export interface BriefSampleDispatch {
+  kicker: string;
+  summary: string;
+  detailTitle: string;
+  detailBody: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
+export interface BriefSampleIssue {
+  issue: string;
+  date: string;
+  title: string;
+  summary: string;
+  url: string;
+  dispatches: BriefSampleDispatch[];
+}
+
 export interface GalleryContent {
   locale: Locale;
   htmlLang: string;
@@ -126,6 +144,7 @@ export interface GalleryContent {
     archive3Issue: string;
     archive3Date: string;
     archive3Title: string;
+    sampleIssues?: BriefSampleIssue[];
     feedUrl: string;
     href: string;
     readLabel: string;
@@ -454,25 +473,138 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     brief: {
       plaque: 'Daily Brief',
       caption: 'Automated morning technical broadsheet',
-      hint: 'Click dog-ear corner or stack to flip real issues',
-      liveTag: 'LIVE ISSUE',
+      hint: 'Click dog-ear corner or stack to flip sample issues',
+      liveTag: 'ISSUE № 078 · SAMPLE',
       mastheadTitle: 'THE DAILY BRIEF',
       editionLabel: 'SHANGHAI · 90S DISPATCH',
       pulseLabel: '7-DAY SIGNAL',
       sealLabel: 'COMMIT-PINNED · PRIMARY SOURCES',
-      fallbackDate: '2026-12-17',
-      fallbackTitle: 'Apple Intelligence Connects Qwen in China, Google Ships Gemini Titanium',
+      fallbackDate: '2026-12-21',
+      fallbackTitle: 'Open-Weights Model Ships On-Device Distillation, WebGPU Compute Hits Baseline',
       fallbackBullets: [
-        'Apple launches first Apple Intelligence writing tools in China powered by Qwen on macOS.',
-        'Google introduces Gemini Titanium for audited vulnerability patching partners.',
-        'Redis rotates official package signing keys ahead of upcoming apt/yum updates.',
+        'Open-weights model ships with on-device distillation recipe for 4-bit laptop inference.',
+        'WebGPU compute shaders reach baseline across desktop browsers with faster pipeline warmup.',
+        'Pinned lockfiles and signed build manifests become standard across CLI package taps.',
       ],
-      archive2Issue: 'ISSUE № 074',
-      archive2Date: '2026-12-16',
+      archive2Issue: 'ISSUE № 077',
+      archive2Date: '2026-12-20',
       archive2Title: 'Local-First SQLite Engines & Zero-Dependency Collectors',
-      archive3Issue: 'ISSUE № 073',
-      archive3Date: '2026-12-15',
-      archive3Title: 'Browser WebGPU Physics & SpecPack v0.2 Invariants',
+      archive3Issue: 'ISSUE № 076',
+      archive3Date: '2026-12-19',
+      archive3Title: 'Browser Physics Sandboxes & Spec-Driven Agent Harnesses',
+      sampleIssues: [
+        {
+          issue: 'ISSUE № 078 · SAMPLE',
+          date: '2026-12-21',
+          title: 'Open-Weights Model Ships On-Device Distillation, WebGPU Compute Hits Baseline',
+          summary:
+            'A 7B distilled checkpoint runs at 68 tok/s on laptop GPUs, alongside baseline WebGPU compute and signed CLI taps.',
+          url: 'https://brief.popcornnn.xyz/',
+          dispatches: [
+            {
+              kicker: 'On-Device Distillation',
+              summary: 'Open-weights model ships with an on-device distillation recipe for 4-bit laptop inference.',
+              detailTitle: '4-bit checkpoint memory footprint',
+              detailBody:
+                'Quantized weights and evaluation scripts ship in the same repository so developers can reproduce 68 tok/s local decoding inside 5.2 GB of unified memory without cloud APIs.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+            {
+              kicker: 'Browser Compute',
+              summary: 'WebGPU compute shaders reach baseline across desktop engines with lower warmup overhead.',
+              detailTitle: 'Predictable local shader caching',
+              detailBody:
+                'Persistent pipeline caches cut cold-start latency for interactive 3D viewports and client-side embedding search without native plugins.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+            {
+              kicker: 'Release Hygiene',
+              summary: 'Commit-pinned lockfiles and signed build manifests roll out across developer CLI taps.',
+              detailTitle: 'Auditable binary provenance',
+              detailBody:
+                'Deterministic archives let maintainers verify published bottles against their exact source commits before updating local installs.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+          ],
+        },
+        {
+          issue: 'ISSUE № 077 · SAMPLE',
+          date: '2026-12-20',
+          title: 'Local-First SQLite Engines & Zero-Dependency Collectors',
+          summary:
+            'WAL-mode SQLite paired with FTS5 full-text indexes replaces heavy background services for personal knowledge tools.',
+          url: 'https://brief.popcornnn.xyz/',
+          dispatches: [
+            {
+              kicker: 'Embedded Search',
+              summary: 'FTS5 trigram indexes keep sub-20ms queries inside a single local database file.',
+              detailTitle: 'Single-file retrieval speed',
+              detailBody:
+                'Combining WAL journaling with memory-mapped reads avoids daemon overhead while scaling cleanly past half a million indexed notes.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+            {
+              kicker: 'Zero-Daemon CLIs',
+              summary: 'On-demand socket inspection cuts idle memory to zero for local dev port mappers.',
+              detailTitle: 'Read-only system telemetry',
+              detailBody:
+                'Direct OS table queries resolve active localhost listeners to repository roots in milliseconds without root privileges.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+            {
+              kicker: 'Offline Archives',
+              summary: 'Self-contained Markdown bundles with hashed local assets prevent link rot.',
+              detailTitle: 'Byte-verified media snapshots',
+              detailBody:
+                'Checking downloaded images and audio streams at capture time guarantees archived notes render cleanly years later offline.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+          ],
+        },
+        {
+          issue: 'ISSUE № 076 · SAMPLE',
+          date: '2026-12-19',
+          title: 'Browser Physics Sandboxes & Spec-Driven Agent Harnesses',
+          summary:
+            'Deterministic browser checks and declarative invariant specs turn visual QA into repeatable automated gates.',
+          url: 'https://brief.popcornnn.xyz/',
+          dispatches: [
+            {
+              kicker: 'Deterministic Harnesses',
+              summary: 'Deep-state URL params and frozen animation clocks make WebGL plates repeatable in CI.',
+              detailTitle: 'Zero-flake visual verification',
+              detailBody:
+                'Freezing rAF clocks and CSS transitions lets headless browsers catch text clipping, control overlap, and lost WebGL contexts automatically.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+            {
+              kicker: 'Invariant Specs',
+              summary: 'Declarative YAML contracts keep rebuildable UI surfaces aligned with runtime guarantees.',
+              detailTitle: 'Executable specification packs',
+              detailBody:
+                'Pairing concise behavioral invariants with automated evaluators lets agents rebuild surfaces without drifting from core constraints.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+            {
+              kicker: 'Tactile Micro-Motion',
+              summary: 'Spring-damped controls with reduced-motion fallbacks preserve clarity on every screen.',
+              detailTitle: 'Physics without layout jitter',
+              detailBody:
+                'Compositor-only transforms and strict scroll containment keep interactive hardware previews responsive across desktop and mobile.',
+              sourceLabel: 'brief.popcornnn.xyz',
+              sourceUrl: 'https://brief.popcornnn.xyz/',
+            },
+          ],
+        },
+      ],
       feedUrl: 'https://brief.popcornnn.xyz/feed.json',
       href: 'https://brief.popcornnn.xyz/',
       readLabel: 'Read full issue',

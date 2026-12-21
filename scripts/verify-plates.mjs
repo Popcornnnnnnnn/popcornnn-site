@@ -660,6 +660,9 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
 
         const textTruncations = [];
         const controlOverlaps = [];
+        const unexpectedCjk = [];
+        const isEnLocale = ${JSON.stringify(lang.id === 'en')};
+        const cjkRegex = /[\\u3400-\\u9fff\\uf900-\\ufaff\\u3000-\\u303f\\uff00-\\uffef]/;
 
         if (plateEl) {
           const allEls = Array.from(plateEl.querySelectorAll('*'));
@@ -678,6 +681,12 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
             const visibleTextRect = clampRectToClips(textRect, el, plateEl, true);
             if (visibleTextRect) {
               visibleTextEntries.push({ el, textRect: visibleTextRect, text: textRect.text });
+              if (isEnLocale && cjkRegex.test(textRect.text)) {
+                unexpectedCjk.push({
+                  selector: buildSelector(el),
+                  text: textRect.text.slice(0, 100),
+                });
+              }
             }
 
             const cs = getComputedStyle(el);
@@ -797,6 +806,7 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
           webglLostEvents: Array.isArray(window.__verifyWebglLost) ? window.__verifyWebglLost : [],
           textTruncations,
           controlOverlaps,
+          unexpectedCjk,
         };
       })()`,
     );
@@ -828,6 +838,16 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
   const crossOriginFailures = allReqs.filter(
     (r) => !r.sameOrigin && ((r.failed && !r.canceled) || (r.status !== null && r.status >= 400)),
   );
+  const disallowedRequests =
+    lang.id === 'en'
+      ? allReqs.filter((r) => {
+          try {
+            return new URL(r.url).hostname === 'brief.popcornnn.xyz';
+          } catch {
+            return false;
+          }
+        })
+      : [];
 
   // Separate browser Log.entryAdded network errors for cross-origin URLs from same-origin/runtime errors
   const relevantLogErrors = browserLogErrors.filter((entry) => {
@@ -858,6 +878,13 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
       .map((r) => `${r.status ?? r.errorText} ${new URL(r.url).pathname}`)
       .join(', ');
     failures.push(`same-origin asset failures (${sameOriginFailures.length}): ${sample}`);
+  }
+  if (disallowedRequests.length > 0) {
+    const sample = disallowedRequests
+      .slice(0, 3)
+      .map((r) => r.url)
+      .join(', ');
+    failures.push(`disallowed EN request to brief.popcornnn.xyz (${disallowedRequests.length}): ${sample}`);
   }
   if (metrics) {
     if (!metrics.isFrozen) {
@@ -897,6 +924,13 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
         .join('; ');
       failures.push(`control overlap (${metrics.controlOverlaps.length}): ${sample}`);
     }
+    if (metrics.unexpectedCjk && metrics.unexpectedCjk.length > 0) {
+      const sample = metrics.unexpectedCjk
+        .slice(0, 2)
+        .map((c) => `${c.selector} ("${c.text.slice(0, 36)}")`)
+        .join('; ');
+      failures.push(`unexpected CJK in EN plate (${metrics.unexpectedCjk.length}): ${sample}`);
+    }
     if (plate.has3D) {
       if (!metrics.webgl) {
         failures.push('3D plate missing WebGL metrics');
@@ -935,6 +969,7 @@ async function verifySinglePlate(cdp, sessionId, { baseUrl, baseOrigin, lang, vi
     sameOriginRequestCount: sameOriginReqs.length,
     sameOriginFailures,
     crossOriginFailures,
+    disallowedRequests,
   };
 }
 
@@ -1281,9 +1316,11 @@ async function main() {
       pageErrors: checks.reduce((n, c) => n + c.pageErrors.length, 0),
       browserLogErrors: checks.reduce((n, c) => n + c.browserLogErrors.length, 0),
       sameOriginAssetFailures: checks.reduce((n, c) => n + c.sameOriginFailures.length, 0),
+      disallowedRequestFailures: checks.reduce((n, c) => n + (c.disallowedRequests?.length || 0), 0),
       overflowFailures: checks.filter((c) => c.metrics?.overflowX).length,
       textTruncationFailures: checks.filter((c) => (c.metrics?.textTruncations?.length || 0) > 0).length,
       controlOverlapFailures: checks.filter((c) => (c.metrics?.controlOverlaps?.length || 0) > 0).length,
+      unexpectedCjkFailures: checks.filter((c) => (c.metrics?.unexpectedCjk?.length || 0) > 0).length,
       webglFailures: checks.filter(
         (c) =>
           (c.metrics?.webglLostEvents?.length || 0) > 0 ||
