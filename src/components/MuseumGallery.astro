@@ -128,6 +128,9 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
   </div>
 
   <div class="museum-topbar__right">
+    <a class="quiet-action quiet-action--collab" href={content.chrome.collabHref}>
+      {content.chrome.collabBtn}
+    </a>
     <button type="button" class="quiet-action" data-index-open>
       {content.chrome.indexBtn}
     </button>
@@ -1188,6 +1191,44 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
         </div>
         <div class="plate-canvas plate-colophon">
           <ul class="colophon-links">
+            {
+              content.colophon.collab && (
+                <li>
+                  <a class="colophon-collab-link" href={content.colophon.collab.href}>
+                    <span class="colophon-wechat__left">
+                      <span class="colophon-link__label">{content.colophon.collab.label}</span>
+                      <span class="colophon-wechat__name">{content.colophon.collab.note}</span>
+                    </span>
+                    <span class="colophon-link__arrow colophon-link__arrow--internal" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              )
+            }
+            {
+              content.colophon.email && (
+                <li>
+                  <button
+                    type="button"
+                    class="colophon-wechat-btn colophon-email-btn"
+                    data-copy-email
+                    data-email-user={content.colophon.email.user}
+                    data-email-domain={content.colophon.email.domain}
+                    data-label-default={content.colophon.email.copyHint}
+                    data-label-copied={content.colophon.email.copiedHint}
+                  >
+                    <span class="colophon-wechat__left">
+                      <span class="colophon-link__label">{content.colophon.email.label}</span>
+                      <span class="colophon-email__value" data-email-value>
+                        {`${content.colophon.email.user} [at] ${content.colophon.email.domain}`}
+                      </span>
+                    </span>
+                    <span class="colophon-wechat__hint" data-email-hint>
+                      {content.colophon.email.copyHint}
+                    </span>
+                  </button>
+                </li>
+              )
+            }
             {
               content.colophon.links.map((link) => (
                 <li>

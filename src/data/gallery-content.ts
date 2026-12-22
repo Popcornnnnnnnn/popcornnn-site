@@ -47,6 +47,8 @@ export interface GalleryContent {
   };
   chrome: {
     studioName: string;
+    collabBtn: string;
+    collabHref: string;
     indexBtn: string;
     indexTitle: string;
     indexClose: string;
@@ -159,6 +161,18 @@ export interface GalleryContent {
     plaque: string;
     year: string;
     city: string;
+    collab: {
+      label: string;
+      note: string;
+      href: string;
+    };
+    email: {
+      label: string;
+      user: string;
+      domain: string;
+      copyHint: string;
+      copiedHint: string;
+    };
     wechat: {
       label: string;
       account: string;
@@ -184,6 +198,8 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     chrome: {
       studioName: 'popcornnn',
+      collabBtn: 'Collab',
+      collabHref: '/collab/',
       indexBtn: 'Index',
       indexTitle: 'Exhibition Index',
       indexClose: 'Esc',
@@ -653,6 +669,18 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       plaque: 'Contact',
       year: '2026',
       city: 'Shanghai',
+      collab: {
+        label: 'Collab',
+        note: 'A short note',
+        href: '/collab/',
+      },
+      email: {
+        label: 'Email',
+        user: 'wmax43906',
+        domain: 'gmail.com',
+        copyHint: 'Copy',
+        copiedHint: 'Copied',
+      },
       wechat: {
         label: 'WeChat',
         account: 'Not Quite Tomorrow',
@@ -678,7 +706,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'watchpost', label: 'Watchpost', caption: 'Frosted glass quiet gate & approval bolt', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'brief', label: 'Daily Brief', caption: 'Live archival Swiss broadsheet', href: 'https://brief.popcornnn.xyz/' },
       { id: 'toolbench', label: 'Toolbench', caption: 'Interactive specimen drawer & Homebrew tap', href: 'https://github.com/Popcornnnnnnnn' },
-      { id: 'contact', label: 'Contact', caption: 'GitHub · X · Xiaohongshu · WeChat', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'contact', label: 'Contact', caption: 'Collab · Email · GitHub · X · WeChat', href: '/collab/' },
     ],
   },
   zh: {
@@ -693,6 +721,8 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     chrome: {
       studioName: 'popcornnn',
+      collabBtn: '合作',
+      collabHref: '/zh/collab/',
       indexBtn: '目录',
       indexTitle: '展品目录',
       indexClose: 'Esc',
@@ -1049,6 +1079,18 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       plaque: '联系与关注',
       year: '2026',
       city: '上海',
+      collab: {
+        label: '合作',
+        note: '一页说明',
+        href: '/zh/collab/',
+      },
+      email: {
+        label: '邮箱',
+        user: 'wmax43906',
+        domain: 'gmail.com',
+        copyHint: '复制',
+        copiedHint: '已复制',
+      },
       wechat: {
         label: '公众号',
         account: 'Not Quite Tomorrow',
@@ -1074,7 +1116,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
       { id: 'watchpost', label: 'Watchpost', caption: '磨砂玻璃静默闸门与机械插销', href: 'https://watchpost.popcornnn.xyz/' },
       { id: 'brief', label: 'Daily Brief', caption: '每日一手瑞士报刊与翻页折角', href: 'https://brief.popcornnn.xyz/' },
       { id: 'toolbench', label: '工具台', caption: '交互标本抽屉与 Homebrew 分发', href: 'https://github.com/Popcornnnnnnnn' },
-      { id: 'contact', label: '联系与关注', caption: 'GitHub · X · 小红书 · 公众号', href: 'https://github.com/Popcornnnnnnnn' },
+      { id: 'contact', label: '联系与关注', caption: '合作 · 邮箱 · GitHub · X · 公众号', href: '/zh/collab/' },
     ],
   },
 };

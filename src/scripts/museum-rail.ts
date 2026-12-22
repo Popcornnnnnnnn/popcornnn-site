@@ -433,6 +433,34 @@ export function initMuseumRail(): void {
     });
   });
 
+  // Email copy button (assembled client-side to avoid raw scraper harvesting)
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+    const user = btn.getAttribute('data-email-user') || '';
+    const domain = btn.getAttribute('data-email-domain') || '';
+    const address = user && domain ? `${user}@${domain}` : '';
+    const valueEl = btn.querySelector<HTMLElement>('[data-email-value]');
+    const hint = btn.querySelector<HTMLElement>('[data-email-hint]');
+    if (address && valueEl) {
+      valueEl.textContent = address;
+    }
+    let resetTimer = 0;
+    btn.addEventListener('click', async () => {
+      if (!address || !hint) return;
+      try {
+        await navigator.clipboard.writeText(address);
+        btn.setAttribute('data-copied', 'true');
+        hint.textContent = btn.getAttribute('data-label-copied') || 'Copied';
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          btn.setAttribute('data-copied', 'false');
+          hint.textContent = btn.getAttribute('data-label-default') || 'Copy';
+        }, 2000);
+      } catch {
+        /* ignore clipboard restrictions */
+      }
+    });
+  });
+
   // WeChat Official Account copy button
   document.querySelectorAll<HTMLButtonElement>('[data-copy-wechat]').forEach((btn) => {
     let resetTimer = 0;

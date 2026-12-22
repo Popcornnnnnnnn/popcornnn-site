@@ -686,7 +686,8 @@ body::after {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(1.75rem, 3.2vw, 2.75rem);
+  gap: 0.75rem;
+  padding: clamp(1.1rem, min(2.6vw, 4vh), 2.35rem) clamp(1.35rem, 2.6vw, 2.35rem);
 }
 
 .colophon-links {
@@ -713,10 +714,11 @@ body::after {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0;
+  gap: 0.65rem;
+  padding: clamp(0.16rem, 0.85vh, 0.5rem) 0;
   font-family: var(--font-sans);
-  font-size: clamp(1.08rem, 1.75vw, 1.45rem);
+  font-size: clamp(0.98rem, min(1.48vw, 2.5vh), 1.28rem);
+  line-height: 1.45;
   font-weight: 450;
   letter-spacing: -0.025em;
   color: var(--ink);
@@ -731,10 +733,31 @@ body::after {
   min-width: 0;
 }
 
+.colophon-link__label {
+  flex-shrink: 0;
+}
+
 .colophon-wechat__name {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 0.86em;
+  color: var(--ink-2);
+  /* Room for the italic overhang inside overflow: hidden */
+  padding-right: 0.2em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Songti has no true italic */
+:lang(zh) .colophon-collab-link .colophon-wechat__name {
+  font-style: normal;
+}
+
+.colophon-email__value {
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  letter-spacing: -0.01em;
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -773,6 +796,10 @@ body::after {
   transform: translate(3px, -3px);
 }
 
+.colophon-links a:hover .colophon-link__arrow--internal {
+  transform: translateX(4px);
+}
+
 .colophon-bottom {
   display: flex;
   align-items: flex-end;
@@ -782,7 +809,7 @@ body::after {
 
 .colophon-year {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 4.4vw, 3.75rem);
+  font-size: clamp(2.15rem, min(4.4vw, 7vh), 3.75rem);
   font-weight: 500;
   letter-spacing: -0.05em;
   line-height: 0.9;
@@ -900,6 +927,24 @@ body::after {
     height: 3.75rem;
     grid-template-columns: auto 1fr auto;
     gap: 0.5rem;
+  }
+
+  .quiet-action--collab {
+    display: none;
+  }
+
+  .plate-colophon {
+    padding: 1.15rem 1.25rem;
+  }
+
+  .colophon-links a,
+  .colophon-wechat-btn {
+    padding: clamp(0.16rem, 0.7vh, 0.45rem) 0;
+    font-size: 0.96rem;
+  }
+
+  .colophon-year {
+    font-size: 2.15rem;
   }
 
   .ruler-scrubber {

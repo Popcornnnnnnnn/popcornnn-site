@@ -1,0 +1,8 @@
+---
+import CollabLayout from '../layouts/CollabLayout.astro';
+import { getCollabContent } from '../data/collab-content';
+
+const content = getCollabContent('en');
+---
+
+<CollabLayout content={content} />
