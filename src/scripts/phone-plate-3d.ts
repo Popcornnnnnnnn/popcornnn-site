@@ -12,6 +12,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   createRoomEnvTexture,
   createStudioRenderer,
+  createStudioDrawClock,
   disposeThreeObject,
   getSharedDracoLoader,
   webglSlotManager,
@@ -414,6 +415,7 @@ export function initPhonePlate3D(): void {
     let lastX = 0;
     let lastY = 0;
     let rafId = 0;
+    const shouldDraw = createStudioDrawClock();
 
     const scene = new THREE.Scene();
 
@@ -478,7 +480,7 @@ export function initPhonePlate3D(): void {
       }
     };
 
-    const animate = (): void => {
+    const animate = (now: number): void => {
       rafId = 0;
       if (disposed || !visible || isReduced) return;
       t += 0.012;
@@ -497,8 +499,9 @@ export function initPhonePlate3D(): void {
 
       rotY += (targetRotY - rotY) * (dragging ? 0.28 : 0.12);
       rotX += (targetRotX - rotX) * (dragging ? 0.28 : 0.12);
-      applyPose(t);
-      renderer.render(scene, camera);
+      const active = dragging || Math.abs(velY) > 0.0004 || Math.abs(velX) > 0.0004 ||
+        Math.abs(targetRotY - rotY) > 0.03 || Math.abs(targetRotX - rotX) > 0.001;
+      if (shouldDraw(now, active)) renderOnce();
 
       if (visible && !disposed) {
         rafId = window.requestAnimationFrame(animate);
