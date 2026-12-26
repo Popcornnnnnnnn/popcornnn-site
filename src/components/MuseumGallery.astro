@@ -160,6 +160,9 @@ const polarTicks = Array.from({ length: 72 }, (_, i) => {
           <h1 class="plate-intro__heading" data-parallax-depth="-0.3">
             {content.intro.lines.map((line) => <span class="plate-intro__line" set:html={line} />)}
           </h1>
+          <a class="plate-intro__featured quiet-action" href={content.intro.featured.href} target="_blank" rel="noopener noreferrer">
+            {content.intro.featured.label} ↗
+          </a>
         </div>
       </article>
 

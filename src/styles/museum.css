@@ -452,6 +452,23 @@ body::after {
   isolation: isolate;
 }
 
+.plate-intro__featured {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  max-width: calc(100% - 2.5rem);
+  text-wrap: balance;
+  text-align: right;
+}
+
+.plate-intro__featured:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .plate-intro__orb {
   position: absolute;
   right: clamp(-3.5rem, -1vw, 1.5rem);
@@ -1029,6 +1046,26 @@ body::after {
   .stage-controls .plate-inline-btn {
     padding: 0.28rem 0.56rem;
     font-size: 0.65rem;
+  }
+}
+
+@media (max-height: 38rem) {
+  .plate-intro {
+    padding-block: 0 3rem;
+  }
+
+  .plate-intro__featured {
+    bottom: 0;
+  }
+
+  .plate-intro__orb {
+    top: calc(50% - 1.5rem);
+    max-width: 40dvh;
+    max-height: 40dvh;
+  }
+
+  .plate-intro .plate-intro__heading {
+    font-size: min(6.1dvh, 7vw, 1.75rem);
   }
 }
 

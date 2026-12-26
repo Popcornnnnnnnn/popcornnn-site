@@ -60,6 +60,7 @@ export interface GalleryContent {
   };
   intro: {
     plaque: string;
+    featured: { label: string; href: string };
     lines: string[];
   };
   phone3d: {
@@ -211,6 +212,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     intro: {
       plaque: 'Popcornnn',
+      featured: { label: 'Peek · Feishu message previews for Mac', href: 'https://peek.popcornnn.xyz/?lang=en' },
       lines: [
         'Popcornnn',
         'crafts <em>local-first</em>',
@@ -740,6 +742,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     intro: {
       plaque: 'Popcornnn',
+      featured: { label: '偷瞄 Peek · 在 Mac 菜单栏预览飞书消息', href: 'https://peek.popcornnn.xyz/' },
       lines: [
         'Popcornnn',
         '在上海打造',
