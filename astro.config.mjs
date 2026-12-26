@@ -26,6 +26,18 @@ export default defineConfig({
     }),
   ],
   vite: {
+    // Production verification must not evict a running dev server's Three.js dependencies.
+    cacheDir: process.env.NODE_ENV === 'production' ? 'node_modules/.vite-build' : 'node_modules/.vite',
     plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.endsWith('/three/build/three.core.js')) return 'three-core';
+            if (id.endsWith('/three/build/three.module.js')) return 'three-webgl';
+          },
+        },
+      },
+    },
   },
 });

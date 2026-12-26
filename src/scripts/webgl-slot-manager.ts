@@ -35,7 +35,7 @@ interface ManagedSlot {
   getCanvas: () => HTMLCanvasElement | null;
   mount: (canvas: HTMLCanvasElement) => WebGLSlotInstance | null;
   instance: WebGLSlotInstance | null;
-  intersecting: boolean;
+  inViewport: boolean;
   lastActivatedAt: number;
 }
 
@@ -140,11 +140,28 @@ function replaceCanvasElement(canvas: HTMLCanvasElement | null): void {
   canvas.parentNode.replaceChild(fresh, canvas);
 }
 
+// Keep the original simulation ticks, including inertia and damping. Only skip
+// expensive WebGL draws during slow ambient motion. Reset on interaction.
+export function createStudioDrawClock() {
+  let nextDraw = 0;
+  const interval = 1000 / 30;
+  return (now: number, interactive: boolean): boolean => {
+    if (interactive) {
+      nextDraw = 0;
+      return true;
+    }
+    if (now + 1 < nextDraw) return false;
+    nextDraw = (now - nextDraw >= interval ? now : nextDraw) + interval;
+    return true;
+  };
+}
+
 export class ContextSlotManager {
   private readonly maxSlots: number;
   private readonly slots = new Map<string, ManagedSlot>();
   private readonly activeIds: string[] = [];
   private observer: IntersectionObserver | null = null;
+  private viewportObserver: IntersectionObserver | null = null;
   private activationClock = 0;
   private docHidden = typeof document !== 'undefined' ? document.hidden : false;
   private visibilityBound = false;
@@ -172,13 +189,14 @@ export class ContextSlotManager {
       getCanvas: reg.getCanvas,
       mount: reg.mount,
       instance: null,
-      intersecting: false,
+      inViewport: false,
       lastActivatedAt: 0,
     };
 
     this.slots.set(reg.id, slot);
     this.ensureObserver();
     this.observer?.observe(reg.container);
+    this.viewportObserver?.observe(reg.container);
 
     return () => {
       this.unregister(reg.id);
@@ -189,6 +207,7 @@ export class ContextSlotManager {
     const slot = this.slots.get(id);
     if (!slot) return;
     this.observer?.unobserve(slot.container);
+    this.viewportObserver?.unobserve(slot.container);
     this.evictSlot(slot);
     this.slots.delete(id);
     this.syncDataset();
@@ -202,11 +221,25 @@ export class ContextSlotManager {
         for (const entry of entries) {
           const slot = this.findSlotByContainer(entry.target as HTMLElement);
           if (!slot) continue;
-          this.handleIntersection(slot, entry.isIntersecting);
+          if (entry.isIntersecting && !slot.instance) this.activateSlot(slot);
         }
       },
       { rootMargin: '250px', threshold: 0.01 },
     );
+
+    // Warm up models in the margin, but only animate inside the actual viewport.
+    this.viewportObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const slot = this.findSlotByContainer(entry.target as HTMLElement);
+        if (!slot) continue;
+        slot.inViewport = entry.isIntersecting;
+        if (slot.instance) slot.instance.setVisible(!this.docHidden && slot.inViewport);
+      }
+      // Apply exits before choosing an eviction victim on large scroll jumps.
+      for (const slot of this.slots.values()) {
+        if (slot.inViewport && !slot.instance) this.activateSlot(slot);
+      }
+    });
 
     if (!this.visibilityBound && typeof document !== 'undefined') {
       this.visibilityBound = true;
@@ -215,7 +248,7 @@ export class ContextSlotManager {
         for (const id of this.activeIds) {
           const slot = this.slots.get(id);
           if (slot?.instance) {
-            slot.instance.setVisible(!this.docHidden && slot.intersecting);
+            slot.instance.setVisible(!this.docHidden && slot.inViewport);
           }
         }
       });
@@ -229,27 +262,12 @@ export class ContextSlotManager {
     return undefined;
   }
 
-  private handleIntersection(slot: ManagedSlot, isIntersecting: boolean): void {
-    slot.intersecting = isIntersecting;
-
-    if (isIntersecting) {
-      if (slot.instance) {
-        slot.lastActivatedAt = ++this.activationClock;
-        slot.instance.setVisible(!this.docHidden);
-      } else {
-        this.activateSlot(slot);
-      }
-    } else if (slot.instance) {
-      // Keep mounted while within budget, but pause rAF immediately when off-screen
-      slot.instance.setVisible(false);
-    }
-  }
-
   private activateSlot(slot: ManagedSlot): void {
     if (slot.instance) return;
 
     // Enforce strict max active WebGL contexts BEFORE creating the incoming context
     while (this.activeIds.length >= this.maxSlots) {
+      if (!slot.inViewport && this.activeIds.every(id => this.slots.get(id)?.inViewport)) return;
       const victim = this.pickEvictionCandidate(slot.id);
       if (!victim) break;
       this.evictSlot(victim);
@@ -266,7 +284,7 @@ export class ContextSlotManager {
     if (!this.activeIds.includes(slot.id)) {
       this.activeIds.push(slot.id);
     }
-    instance.setVisible(!this.docHidden && slot.intersecting);
+    instance.setVisible(!this.docHidden && slot.inViewport);
     this.syncDataset();
   }
 
@@ -282,7 +300,7 @@ export class ContextSlotManager {
     if (!candidates.length) return null;
 
     // Prefer evicting non-intersecting (off-screen) slots first
-    const offscreen = candidates.filter((s) => !s.intersecting);
+    const offscreen = candidates.filter((s) => !s.inViewport);
     const pool = offscreen.length > 0 ? offscreen : candidates;
 
     const vw = window.innerWidth || 1440;

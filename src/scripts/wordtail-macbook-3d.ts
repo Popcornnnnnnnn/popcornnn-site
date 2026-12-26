@@ -22,6 +22,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import {
   createRoomEnvTexture,
   createStudioRenderer,
+  createStudioDrawClock,
   disposeThreeObject,
   getSharedDracoLoader,
   webglSlotManager,
@@ -1240,11 +1241,13 @@ export function initWordTailMacBook3D(): void {
     let disposed = false;
     let visible = false;
     let rafId = 0;
+    const shouldDraw = createStudioDrawClock();
     let lastTime = performance.now();
     let caretVisible = true;
     let lastCaretToggle = performance.now();
     let screenDirty = true;
     let hoveredKeyIndex = -1;
+    let renderedHoverIndex = -1;
 
     // Scene & Pure Neutral Daylight Studio Softbox IBL
     const scene = new THREE.Scene();
@@ -1612,9 +1615,13 @@ export function initWordTailMacBook3D(): void {
       }
 
       stepPhysics(dt, now);
-      redrawLcdIfDirty();
-      applyPose();
-      renderer.render(scene, camera);
+      const active = pointerDown || screenDirty || hoveredKeyIndex !== renderedHoverIndex ||
+        Math.abs(targetYaw - yaw) > 0.001 ||
+        Math.abs(targetPitch - pitch) > 0.001 || keys.some(k => k.glow || k.physicallyHeld);
+      if (shouldDraw(now, active)) {
+        renderOnce();
+        renderedHoverIndex = hoveredKeyIndex;
+      }
 
       if (visible && !disposed) {
         rafId = window.requestAnimationFrame(animate);
