@@ -643,6 +643,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
           href: 'https://github.com/Popcornnnnnnnn/personal-skills',
         },
         {
+          id: 'video-markup',
+          name: 'Video Markup',
+          gloss: 'T3 Code enhancement plugin for direct in-player video circling and live draft sync',
+          href: 'https://github.com/Popcornnnnnnnn/video-markup',
+        },
+        {
           id: 'linkget',
           name: 'Linkget',
           gloss: 'Archive social media & web articles locally',
@@ -1051,6 +1057,12 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
           name: 'Personal Skills',
           gloss: '面向编码 Agent 的模块化工作流与护栏',
           href: 'https://github.com/Popcornnnnnnnn/personal-skills',
+        },
+        {
+          id: 'video-markup',
+          name: 'Video Markup',
+          gloss: 'T3 Code 视频圈画增强插件：边看边圈、真全屏与实时入草稿',
+          href: 'https://github.com/Popcornnnnnnnn/video-markup',
         },
         {
           id: 'linkget',
