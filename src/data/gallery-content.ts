@@ -742,7 +742,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     intro: {
       plaque: 'Popcornnn',
-      featured: { label: '偷瞄 Peek · 在 Mac 菜单栏预览飞书消息', href: 'https://peek.popcornnn.xyz/' },
+      featured: { label: '阅后未读 · 在 Mac 菜单栏预览飞书消息', href: 'https://peek.popcornnn.xyz/' },
       lines: [
         'Popcornnn',
         '在上海打造',
