@@ -1247,6 +1247,7 @@ export function initWordTailMacBook3D(): void {
     let lastCaretToggle = performance.now();
     let screenDirty = true;
     let hoveredKeyIndex = -1;
+    let renderedHoverIndex = -1;
 
     // Scene & Pure Neutral Daylight Studio Softbox IBL
     const scene = new THREE.Scene();
@@ -1614,9 +1615,13 @@ export function initWordTailMacBook3D(): void {
       }
 
       stepPhysics(dt, now);
-      const active = pointerDown || screenDirty || Math.abs(targetYaw - yaw) > 0.001 ||
+      const active = pointerDown || screenDirty || hoveredKeyIndex !== renderedHoverIndex ||
+        Math.abs(targetYaw - yaw) > 0.001 ||
         Math.abs(targetPitch - pitch) > 0.001 || keys.some(k => k.glow || k.physicallyHeld);
-      if (shouldDraw(now, active)) renderOnce();
+      if (shouldDraw(now, active)) {
+        renderOnce();
+        renderedHoverIndex = hoveredKeyIndex;
+      }
 
       if (visible && !disposed) {
         rafId = window.requestAnimationFrame(animate);
