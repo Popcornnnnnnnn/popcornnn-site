@@ -223,7 +223,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     phone3d: {
       plaque: 'Phone 3D UI Studio',
-      caption: '120 Hz browser 3D iPhone physics playground',
+      caption: 'Scan to control a 3D iPhone or Pixel',
       dragHint: '360° · Drag to spin',
       screenBtn: 'Screen',
       href: 'https://phone3d.popcornnn.xyz/',
@@ -705,7 +705,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     plates: [
       { id: 'intro', label: 'Popcornnn', caption: 'Independent Studio · Shanghai' },
-      { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '360° WebGL iPhone playground', href: 'https://phone3d.popcornnn.xyz/' },
+      { id: 'phone3d', label: 'Phone 3D UI Studio', caption: 'iPhone & Pixel in 3D', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'earprint', label: 'Earprint', caption: '3D AirPods Max & acoustic ring', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'wechat-mcp', label: 'WeChat MCP', caption: 'SQLCipher X-Ray decryption lens', href: 'https://github.com/Popcornnnnnnnn/wechat-mcp' },
       { id: 'photo-search', label: 'Photo Search', caption: 'Apple Photos album wall & OCR viewer', href: 'https://github.com/Popcornnnnnnnn/photo-search' },
@@ -753,7 +753,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     phone3d: {
       plaque: 'Phone 3D UI Studio',
-      caption: '浏览器直玩的 120Hz 3D iPhone 物理实验场',
+      caption: '手机扫码操控 3D iPhone 或 Pixel',
       dragHint: '360° · 拖拽旋转',
       screenBtn: '切屏',
       href: 'https://phone3d.popcornnn.xyz/',
@@ -1122,7 +1122,7 @@ export const GALLERY_CONTENT: Record<Locale, GalleryContent> = {
     },
     plates: [
       { id: 'intro', label: 'Popcornnn', caption: '独立软件工作室 · 上海' },
-      { id: 'phone3d', label: 'Phone 3D UI Studio', caption: '360° WebGL 物理真机展台', href: 'https://phone3d.popcornnn.xyz/' },
+      { id: 'phone3d', label: 'Phone 3D UI Studio', caption: 'iPhone 与 Pixel 3D 展台', href: 'https://phone3d.popcornnn.xyz/' },
       { id: 'earprint', label: 'Earprint', caption: '3D AirPods Max 与声学盘', href: 'https://earprint.popcornnn.xyz/' },
       { id: 'wechat-mcp', label: 'WeChat MCP', caption: 'SQLCipher 光学解密透视镜', href: 'https://github.com/Popcornnnnnnnn/wechat-mcp' },
       { id: 'photo-search', label: 'Photo Search', caption: 'Apple 照片相册墙与 OCR 预览', href: 'https://github.com/Popcornnnnnnnn/photo-search' },
